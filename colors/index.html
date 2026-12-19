@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Підбір кольору</title>
+<meta name="claude:search" content="Помічник кондитера для фарбування крему і ганашу: оберіть або напишіть потрібний колір і основу (білий крем, масляний крем, ганаш на білому, молочному чи чорному шоколаді, з діоксидом титану) і отримайте, які гелеві барвники змішати і скільки крапель. Є змішувач власних барвників з попереднім переглядом на торті і кольорове коло Іттена з поєднаннями кольорів. Мобільна сторінка з вкладками і малиновими акцентами.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1a1214);--ink:light-dark(#3a2422,#f6e9e6);--mute:light-dark(#86625d,#c7a8a3);
+--acc:light-dark(#d81b60,#ff6f9c);--on-acc:light-dark(#fff,#1a1214);
+--soft:light-dark(#fde4ec,#3a1f28);--line:light-dark(#f0d3da,#4a2c35);--card:light-dark(#fff7f9,#24181b);--warn:light-dark(#fff3d6,#3a2f14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;
+padding:0 max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+main{max-width:640px;margin:0 auto}
+header{padding:20px 0 8px}
+h1{font:700 clamp(28px,7vw,40px)/1.05 Unbounded,system-ui,sans-serif;margin:0 0 6px}
+h2{font:600 19px/1.2 Unbounded,system-ui,sans-serif;margin:0 0 12px}
+h3{font:800 16px/1.3 Manrope,sans-serif;margin:14px 0 6px}
+header p{margin:0;color:var(--mute)}
+nav{display:flex;gap:8px;overflow-x:auto;padding:14px 0;position:sticky;top:0;background:var(--bg);z-index:2;scrollbar-width:none}
+nav button{flex:none;border:2px solid var(--acc);background:transparent;color:var(--acc);border-radius:999px;padding:0 13px;min-height:44px;font:800 14px Manrope,sans-serif;cursor:pointer}
+nav button[aria-selected=true]{background:var(--acc);color:var(--on-acc)}
+section{display:none}section.on{display:block}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute)}
+input,select{display:block;width:100%;margin-top:4px;font:16px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.res{background:var(--soft);border-radius:18px;padding:16px;margin:0 0 14px}
+.res p{margin:4px 0}
+.small{font-size:13px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}
+.seg button{flex:1 1 auto;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;min-height:44px;padding:6px 12px;font:600 14px/1.2 Manrope,sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px;justify-content:center}
+.seg button[aria-pressed=true]{border-color:var(--acc);background:var(--soft);color:var(--acc);font-weight:800}
+.dot{flex:none;width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.15);display:inline-block}
+.grp{font-size:13px;font-weight:800;color:var(--mute);margin:12px 0 6px}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.sw button{border:2px solid transparent;background:none;color:var(--ink);border-radius:14px;padding:6px 2px;cursor:pointer;font:600 12px/1.2 Manrope,sans-serif;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:44px}
+.sw button i{width:44px;height:44px;border-radius:50%;border:1px solid rgba(0,0,0,.12);display:block}
+.sw button[aria-pressed=true]{border-color:var(--acc);background:var(--soft)}
+.cakes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}
+.cakes figure{margin:0;text-align:center}
+.cakes svg{width:100%;max-width:200px;height:auto;display:block;margin:0 auto}
+.cakes figcaption{font-size:13px;font-weight:600;color:var(--mute)}
+.name{font:700 clamp(24px,6vw,32px)/1.1 Unbounded,system-ui,sans-serif;color:var(--acc);margin:0 0 4px}
+.rec{display:grid;gap:8px;margin:10px 0}
+.rec div{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--bg);border-radius:12px;padding:8px 12px}
+.rec b{font-size:16px}
+.rec span{font-size:14px;color:var(--mute);text-align:right}
+.bar{height:10px;border-radius:6px;margin-top:4px}
+.tips{margin:0;padding-left:20px}.tips li{margin:6px 0}
+.warn{background:var(--warn);border-radius:14px;padding:10px 12px;margin:10px 0;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;min-height:40px;padding:4px 12px 4px 6px;font:600 14px Manrope,sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px}
+.chips button[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+.mix{display:grid;gap:8px}
+.mix div{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--acc);background:transparent;color:var(--acc);font:800 20px Manrope,sans-serif;cursor:pointer}
+.qty span{min-width:28px;text-align:center;font-weight:800}
+.btn{border:0;background:var(--acc);color:var(--on-acc);border-radius:12px;min-height:46px;padding:0 18px;font:800 15px Manrope,sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--acc);border:2px solid var(--acc)}
+svg.wheel{display:block;width:100%;max-width:360px;margin:0 auto}
+svg.wheel path{cursor:pointer;stroke:var(--bg);stroke-width:2}
+svg.wheel path.sel{stroke:var(--ink);stroke-width:4}
+.pal{display:flex;gap:6px;margin:6px 0 4px}
+.pal span{flex:1;height:44px;border-radius:10px;display:flex;align-items:flex-end;padding:4px 5px;font-size:10px;line-height:1.15;overflow-wrap:anywhere;hyphens:auto;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.harm{border-top:1px solid var(--line);padding:10px 0}
+.harm:first-of-type{border-top:0}
+.harm p{margin:2px 0;font-size:14px;color:var(--mute)}
+.hide{display:none}
+@media(prefers-reduced-motion:no-preference){nav button,.seg button,.sw button{transition:background .15s}}
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>.tg-back{display:inline-block;margin:14px 0 0;color:var(--acc);font:800 15px Manrope,sans-serif;text-decoration:none;min-height:44px;line-height:44px}html.in-tg .tg-back{display:none}</style>
+</head>
+<body>
+<main>
+<script>(function(){var t=window.Telegram&&Telegram.WebApp;if(!t||!t.initData)return;document.documentElement.classList.add('in-tg');t.ready();t.expand();t.BackButton.show();t.BackButton.onClick(function(){location.href='../'})})()</script>
+<a class="tg-back" href="../">← Меню</a>
+<header>
+<h1>Підбір кольору</h1>
+<p>Помічник кондитера: які барвники змішати для крему і ганашу</p>
+</header>
+
+<nav role="tablist">
+<button role="tab" data-t="find" aria-selected="true">Знайти колір</button>
+<button role="tab" data-t="mix" aria-selected="false">Змішати</button>
+<button role="tab" data-t="wheel" aria-selected="false">Коло кольорів</button>
+</nav>
+
+<!-- спільна основа -->
+<div class="box" id="baseBox">
+<h2>Куди додаєте барвник</h2>
+<div class="seg" id="base"></div>
+<p class="small" id="baseNote"></p>
+</div>
+
+<!-- 1. Потрібен колір -->
+<section id="find" class="on">
+<div class="box">
+<h2>Який колір потрібен</h2>
+<label>Напишіть колір або оберіть нижче<input id="q" type="search" placeholder="наприклад, фіолетовий" autocomplete="off"></label>
+<p class="small" id="qNone"></p>
+<div id="grid"></div>
+</div>
+
+<div class="res" id="fRes">
+<div class="name" id="fName"></div>
+<p class="small" id="fWheel"></p>
+<div class="cakes">
+<figure><svg id="cIdeal" viewBox="0 0 200 150" aria-label="Колір на білій основі"></svg><figcaption>На білосніжній основі</figcaption></figure>
+<figure><svg id="cReal" viewBox="0 0 200 150" aria-label="Колір на вашій основі"></svg><figcaption id="cRealCap">На вашій основі</figcaption></figure>
+</div>
+<h3>Насиченість</h3>
+<div class="seg" id="lvl"></div>
+<div class="row" style="display:flex;gap:10px;align-items:end;margin-top:10px">
+<label style="flex:1">Скільки крему чи ганашу, г<input id="amt" inputmode="decimal" value="500"></label>
+</div>
+<h3>Що змішати</h3>
+<div class="rec" id="fRec"></div>
+<p class="small" id="fAlt"></p>
+<div id="fWarn"></div>
+<h3>Поради</h3>
+<ul class="tips" id="fTips"></ul>
+<p style="margin-top:14px"><button class="btn ghost" id="toMix">Спробувати в змішувачі</button></p>
+</div>
+
+<div class="box">
+<h2>Мої барвники</h2>
+<p class="small" style="margin-top:-6px">Натисніть на барвник, якого у вас немає. Рецепт перебудується з тих, що є.</p>
+<div class="chips" id="have"></div>
+</div>
+<p class="small">Краплі орієнтовні: у різних виробників барвники різної сили. Додавайте поступово, перемішуйте і дайте кольору 10–15 хвилин проявитися.</p>
+</section>
+
+<!-- 2. Змішати свої -->
+<section id="mix">
+<div class="res">
+<div class="cakes">
+<figure><svg id="mIdeal" viewBox="0 0 200 150" aria-label="Суміш на білій основі"></svg><figcaption>На білосніжній основі</figcaption></figure>
+<figure><svg id="mReal" viewBox="0 0 200 150" aria-label="Суміш на вашій основі"></svg><figcaption id="mRealCap">На вашій основі</figcaption></figure>
+</div>
+<p id="mNear"></p>
+<p class="small" id="mNote"></p>
+</div>
+<div class="box">
+<h2>Краплі барвника</h2>
+<div class="mix" id="mList"></div>
+<h3>Скільки барвника на крем</h3>
+<div class="seg" id="mLvl"></div>
+<p style="margin-top:12px"><button class="btn ghost" id="mClear">Очистити</button></p>
+</div>
+<p class="small">Синій + жовтий = зелений, червоний + жовтий = помаранчевий, червоний + синій = фіолетовий. Спробуйте самі: результат показано приблизно, як фарби змішуються в житті.</p>
+</section>
+
+<!-- 3. Коло -->
+<section id="wheel">
+<div class="box">
+<h2>Кольорове коло Іттена</h2>
+<p class="small" style="margin-top:-6px">Натисніть на колір, щоб побачити, з чого він складається і з якими кольорами поєднується на торті.</p>
+<svg class="wheel" id="wSvg" viewBox="0 0 300 300" role="group" aria-label="Кольорове коло"></svg>
+</div>
+<div class="res">
+<div class="name" id="wName"></div>
+<p id="wType"></p>
+<p id="wHow"></p>
+<p style="margin-top:10px"><button class="btn ghost" id="wMix">Відкрити в змішувачі</button></p>
+</div>
+<div class="box">
+<h2>Поєднання кольорів</h2>
+<div id="wHarm"></div>
+</div>
+<div class="box small">
+<p style="margin:0 0 6px"><b>Первинні</b> — основні: жовтий, червоний, синій. Їх не отримати змішуванням.</p>
+<p style="margin:0 0 6px"><b>Вторинні</b> — первинні, змішані в рівних пропорціях: помаранчевий, фіолетовий, зелений.</p>
+<p style="margin:0 0 6px"><b>Третинні</b> — лежать між первинним і вторинним, змішуються з них двох.</p>
+<p style="margin:0"><b>Ахроматичні</b> — кольори без кольору: білий, сірий, чорний.</p>
+</div>
+</section>
+</main>
+<script>
+/* spectral.js 3.0.0 — MIT License, Copyright (c) 2025 Ronald van Wijnen — https://github.com/rvanwijnen/spectral.js */
+!function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"function"==typeof define&&define.amd?define(["exports"],e):e((t=t||self).spectral={})}(this,(function(t){class e{constructor(...t){1===t.length&&("string"==typeof t[0]&&(this.sRGB=G(t[0]).slice(0,3),this.lRGB=l(this.sRGB),this.R=R(this.lRGB),this.XYZ=g(this.R)),Array.isArray(t[0])&&(38===t[0].length?(this.R=t[0],this.XYZ=g(this.R),this.lRGB=u(this.XYZ),this.sRGB=o(this.lRGB)):(this.sRGB=t[0],this.lRGB=l(this.sRGB),this.R=R(this.lRGB),this.XYZ=g(this.R))))}get OKLab(){return this._OKLab??=c(this.XYZ)}get OKLCh(){return this._OKLCh??=M(this.OKLab)}get KS(){return this._KS??=this.R.map((t=>i(t)))}get luminance(){return this._luminance??=Math.max(Number.EPSILON,this.XYZ[1])}get tintingStrength(){return this._tintingStrength??=1}set tintingStrength(t){this._tintingStrength=t}inGamut=({epsilon:t=0}={})=>r(this.lRGB,t);toGamut=({method:t="map"}={})=>{switch(t.toLowerCase()){case"clip":return new e(this.sRGB.map((t=>B.clamp(t,0,255))));case"map":return a(this);default:throw new TypeError(`Unknown method: '${t}'`)}};toString=({format:t="hex",method:e="map"}={})=>{let r;if(this.inGamut())r=this.sRGB;else switch(e.toLowerCase()){case"clip":r=this.sRGB.map((t=>B.clamp(t,0,255)));break;case"map":r=a(this).sRGB;break;default:throw new TypeError(`Unknown method: '${e}'`)}switch(t.toLowerCase()){case"hex":return`#${r.map((t=>t.toString(16).padStart(2,"0"))).join("").toUpperCase()}`;case"rgb":return`rgb(${r.join(", ")})`;default:throw new TypeError(`Unknown format: '${t}'`)}}}const r=(t,{epsilon:e=0}={})=>t.every((t=>t>=-e&&t<=1+e)),n=(t,e)=>{let[r,n,a]=t,[i,s,h]=e;return((r-i)**2+(n-s)**2+(a-h)**2)**.5},a=(t,{jnd:a=.03,e:i=1e-4}={})=>{let s=t.OKLCh[0];if(s>=1)return new e([255,255,255]);if(s<=0)return new e([0,0,0]);if(r(t.lRGB))return t;let h=t.OKLCh[2],l=0,c=t.OKLCh[1],M=!0,g=t.lRGB,R=m(g.map((t=>B.clamp(t)))),G=n(R,m(g));if(G<a)return new e(o(u(p(R))));for(;c-l>i;){const t=(l+c)/2;let e=f([s,t,h]),o=p(e);if(g=u(o),M&&r(g))l=t;else if(R=m(g.map((t=>B.clamp(t)))),G=n(R,e),G<a){if(a-G<i)break;M=!1,l=t}else c=t}return new e(o(u(p(R))))},i=t=>(1-t)**2/(2*t),s=t=>1+t-(t**2+2*t)**.5,h=(...t)=>{let r=new Array(38);for(let e=0;e<38;e++){let n=0,a=0;for(let[r,i]of t){let t=i**2*r.tintingStrength**2*r.luminance;a+=t,n+=r.KS[e]*t}r[e]=s(n/a)}return new e(r)},l=t=>t.map((t=>(t=>t>.04045?((t+.055)/1.055)**2.4:t/12.92)(t/255))),o=t=>t.map((t=>Math.round(255*(t=>t>.0031308?1.055*t**(1/2.4)-.055:12.92*t)(t)))),u=t=>B.mulMatVec(w.XYZ_RGB,t),m=t=>c((t=>B.mulMatVec(w.RGB_XYZ,t))(t)),c=t=>{let e=B.mulMatVec(w.XYZ_LMS,t).map((t=>Math.cbrt(t)));return B.mulMatVec(w.LMS_LAB,e)},p=t=>{let e=B.mulMatVec(w.LAB_LMS,t).map((t=>t**3));return B.mulMatVec(w.LMS_XYZ,e)},M=t=>{let[e,r,n]=t;const a=(r*r+n*n)**.5,i=180*Math.atan2(n,r)/Math.PI;return[e,a,i>=0?i:i+360]},f=t=>{let[e,r,n]=t;return[e,r*Math.cos(n*Math.PI/180),r*Math.sin(n*Math.PI/180)]},g=t=>B.mulMatVec(d.CMF,t),R=t=>{let e=Math.min(...t);t=[t[0]-e,t[1]-e,t[2]-e];let r=Math.min(t[1],t[2]),n=Math.min(t[0],t[2]),a=Math.min(t[0],t[1]),i=Math.max(0,Math.min(t[0]-t[2],t[0]-t[1])),s=Math.max(0,Math.min(t[1]-t[2],t[1]-t[0])),h=Math.max(0,Math.min(t[2]-t[1],t[2]-t[0]));const l=new Array(38);for(let t=0;t<38;t++)l[t]=Math.max(Number.EPSILON,e*L.W[t]+r*L.C[t]+n*L.M[t]+a*L.Y[t]+i*L.R[t]+s*L.G[t]+h*L.B[t]);return l},B={lerp:(t,e,r)=>t+(e-t)*r,clamp:(t,e=0,r=1)=>Math.min(Math.max(t,e),r),dot:(t,e)=>t.reduce(((t,r,n)=>t+r*e[n]),0),mulMatVec:(t,e)=>t.map((t=>B.dot(t,e)))},G=t=>"#"===t[0]?(t=4===t.length?t.replace(/./g,(t=>t+t)).slice(1):t.slice(1),[parseInt(t.substring(0,2),16),parseInt(t.substring(2,4),16),parseInt(t.substring(4,6),16),8===t.length?parseInt(t.substring(6,8),16)/255:1]):t.startsWith("rgb")?t.slice(t.indexOf("(")+1,-1).split(",").map(((t,e)=>e<3&&t.includes("%")?Math.round(2.55*parseFloat(t)):parseFloat(t))):NaN,L=Object.freeze({W:[1.00116072718764,1.00116065159728,1.00116031922747,1.00115867270789,1.00115259844552,1.00113252528998,1.00108500663327,1.00099687889453,1.00086525152274,1.0006962900094,1.00050496114888,1.00030808187992,1.00011966602013,.999952765968407,.999821836899297,.999738609557593,.999709551639612,.999731930210627,.999799436346195,.999900330316671,1.00002040652611,1.00014478793658,1.00025997903412,1.00035579697089,1.00042753780269,1.00047623344888,1.00050720967508,1.00052519156373,1.00053509606896,1.00054022097482,1.00054272816784,1.00054389569087,1.00054448212151,1.00054476959992,1.00054489887762,1.00054496254689,1.00054498927058,1.000544996993],C:[.970585001322962,.970592498143425,.970625348729891,.970786806119017,.971368673228248,.973163230621252,.976740223158765,.981587605491377,.986280265652949,.989949147689134,.99249270153842,.994145680405256,.995183975033212,.995756750110818,.99591281828671,.995606157834528,.994597600961854,.99221571549237,.986236452783249,.967943337264541,.891285004244943,.536202477862053,.154108119001878,.0574575093228929,.0315349873107007,.0222633920086335,.0182022841492439,.016299055973264,.0153656239334613,.0149111568733976,.0146954339898235,.0145964146717719,.0145470156699655,.0145228771899495,.0145120341118965,.0145066940939832,.0145044507314479,.0145038009464639],M:[.990673557319988,.990671524961979,.990662582353421,.990618107644795,.99045148087871,.989871081400204,.98828660875964,.984290692797504,.973934905625306,.941817838460145,.817390326195156,.432472805065729,.13845397825887,.0537347216940033,.0292174996673231,.021313651750859,.0201349530181136,.0241323096280662,.0372236145223627,.0760506552706601,.205375471942399,.541268903460439,.815841685086486,.912817704123976,.946339830166962,.959927696331991,.966260595230312,.969325970058424,.970854536721399,.971605066528128,.971962769757392,.972127272274509,.972209417745812,.972249577678424,.972267621998742,.97227650946215,.972280243306874,.97228132482656],Y:[.0210523371789306,.0210564627517414,.0210746178695038,.0211649058448753,.0215027957272504,.0226738799041561,.0258235649693629,.0334879385639851,.0519069663740307,.100749014833473,.239129899706847,.534804312272748,.79780757864303,.911449894067384,.953797963004507,.971241615465429,.979303123807588,.983380119507575,.985461246567755,.986435046976605,.986738250670141,.986617882445032,.986277776758643,.985860592444056,.98547492767621,.985176934765558,.984971574014181,.984846303415712,.984775351811199,.984738066625265,.984719648311765,.984711023391939,.984706683300676,.984704554393091,.98470359630937,.984703124077552,.98470292561509,.984702868122795],R:[.0315605737777207,.0315520718330149,.0315148215513658,.0313318044982702,.0306729857725527,.0286480476989607,.0246450407045709,.0192960753663651,.0142066612220556,.0102942608878609,.0076191460521811,.005898041083542,.0048233247781713,.0042298748350633,.0040599171299341,.0043533695594676,.0053434425970201,.0076917201010463,.0135969795736536,.0316975442661115,.107861196355249,.463812603168704,.847055405272011,.943185409393918,.968862150696558,.978030667473603,.982043643854306,.983923623718707,.984845484154382,.985294275814596,.985507295219825,.985605071539837,.985653849933578,.985677685033883,.985688391806122,.985693664690031,.985695879848205,.985696521463762],G:[.0095560747554212,.0095581580120851,.0095673245444588,.0096129126297349,.0097837090401843,.010378622705871,.0120026452378567,.0160977721473922,.026706190223168,.0595555440185881,.186039826532826,.570579820116159,.861467768400292,.945879089767658,.970465486474305,.97841363028445,.979589031411224,.975533536908632,.962288755397813,.92312157451312,.793434018943111,.459270135902429,.185574103666303,.0881774959955372,.05436302287667,.0406288447060719,.034221520431697,.0311185790956966,.0295708898336134,.0288108739348928,.0284486271324597,.0282820301724731,.0281988376490237,.0281581655342037,.0281398910216386,.0281308901665811,.0281271086805816,.0281260133612096],B:[.979404752502014,.97940070684313,.979382903470261,.979294364945594,.97896301460857,.977814466694043,.974724321133836,.967198482343973,.949079657530575,.900850128940977,.76315044546224,.465922171649319,.201263280451005,.0877524413419623,.0457176793291679,.0284706050521843,.020527176756985,.0165302792310211,.0145135107212858,.0136003508637687,.0133604258769571,.013548894314568,.0139594356366992,.014443425575357,.0148854440621406,.0152254296999746,.0154592848180209,.0156018026485961,.0156824871281936,.0157248764360615,.0157458108784121,.0157556123350225,.0157605443964911,.0157629637515278,.0157640525629106,.015764589232951,.0157648147772649,.0157648801149616]}),d=Object.freeze({CMF:[[646919989576e-16,.0002194098998132,.0011205743509343,.0037666134117111,.011880553603799,.0232864424191771,.0345594181969747,.0372237901162006,.0324183761091486,.021233205609381,.0104909907685421,.0032958375797931,.0005070351633801,.0009486742057141,.0062737180998318,.0168646241897775,.028689649025981,.0426748124691731,.0562547481311377,.0694703972677158,.0830531516998291,.0861260963002257,.0904661376847769,.0850038650591277,.0709066691074488,.0506288916373645,.035473961885264,.0214682102597065,.0125164567619117,.0068045816390165,.0034645657946526,.0014976097506959,.000769700480928,.0004073680581315,.0001690104031614,952245150365e-16,490309872958e-16,199961492222e-16],[1844289444e-15,62053235865e-16,310096046799e-16,.0001047483849269,.0003536405299538,.0009514714056444,.0022822631748318,.004207329043473,.0066887983719014,.0098883960193565,.0152494514496311,.0214183109449723,.0334229301575068,.0513100134918512,.070402083939949,.0878387072603517,.0942490536184085,.0979566702718931,.0941521856862608,.0867810237486753,.0788565338632013,.0635267026203555,.05374141675682,.042646064357412,.0316173492792708,.020885205921391,.0138601101360152,.0081026402038399,.004630102258803,.0024913800051319,.0012593033677378,.000541646522168,.0002779528920067,.0001471080673854,610327472927e-16,343873229523e-16,177059860053e-16,7220974913e-15],[.000305017147638,.0010368066663574,.0053131363323992,.0179543925899536,.0570775815345485,.113651618936287,.17335872618355,.196206575558657,.186082370706296,.139950475383207,.0891745294268649,.0478962113517075,.0281456253957952,.0161376622950514,.0077591019215214,.0042961483736618,.0020055092122156,.0008614711098802,.0003690387177652,.0001914287288574,.0001495555858975,923109285104e-16,681349182337e-16,288263655696e-16,157671820553e-16,39406041027e-16,1584012587e-15,0,0,0,0,0,0,0,0,0,0,0]]}),w=Object.freeze({RGB_XYZ:[[.41239079926595934,.357584339383878,.1804807884018343],[.21263900587151027,.715168678767756,.07219231536073371],[.01933081871559182,.11919477979462598,.9505321522496607]],XYZ_RGB:[[3.2409699419045226,-1.537383177570094,-.4986107602930034],[-.9692436362808796,1.8759675015077202,.04155505740717559],[.05563007969699366,-.20397695888897652,1.0569715142428786]],XYZ_LMS:[[.819022437996703,.3619062600528904,-.1288737815209879],[.0329836539323885,.9292868615863434,.0361446663506424],[.0481771893596242,.2642395317527308,.6335478284694309]],LMS_XYZ:[[1.2268798758459243,-.5578149944602171,.2813910456659647],[-.0405757452148008,1.112286803280317,-.0717110580655164],[-.0763729366746601,-.4214933324022432,1.5869240198367816]],LMS_LAB:[[.210454268309314,.7936177747023054,-.0040720430116193],[1.9779985324311684,-2.42859224204858,.450593709617411],[.0259040424655478,.7827717124575296,-.8086757549230774]],LAB_LMS:[[1,.3963377773761749,.2158037573099136],[1,-.1055613458156586,-.0638541728258133],[1,-.0894841775298119,-1.2914855480194092]]});t.Color=e,t.mix=h,t.palette=(t,e,r)=>{let n=new Array(r);for(let a=0;a<r;a++)n[a]=h([t,r-1-a],[e,a]);return n},t.gradient=(t,...e)=>{let r=null,n=null;for(const[a,i]of e)i<=t&&(!r||i>r[1])&&(r=[a,i]),i>=t&&(!n||i<n[1])&&(n=[a,i]);if(!r)return n[0];if(!n)return r[0];if(r[1]===n[1])return r[0];const a=(t-r[1])/(n[1]-r[1]);return h([r[0],1-a],[n[0],a])}}));
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const S = window.spectral;
+const fmt = (x, d = 0) => x.toLocaleString('uk-UA', { maximumFractionDigits: d });
+const norm = s => String(s).toLowerCase().replace(/['’ʼ`]/g, '').replace(/ё/g, 'е').trim();
+
+/* барвники (гелеві), кольори приблизні */
+const DYES = [
+  { id: 'yel', n: 'Жовтий', c: '#FFD100' },
+  { id: 'org', n: 'Помаранчевий', c: '#F57A00' },
+  { id: 'red', n: 'Червоний', c: '#D0102B' },
+  { id: 'pink', n: 'Рожевий', c: '#EE4D8C' },
+  { id: 'vio', n: 'Фіолетовий', c: '#5E2A8C' },
+  { id: 'blue', n: 'Синій', c: '#1446A8' },
+  { id: 'grn', n: 'Зелений', c: '#13924A' },
+  { id: 'brn', n: 'Коричневий', c: '#5E3420' },
+  { id: 'blk', n: 'Чорний', c: '#161616' }
+];
+const DY = Object.fromEntries(DYES.map(d => [d.id, d]));
+const gen = { yel: 'жовтого', org: 'помаранчевого', red: 'червоного', pink: 'рожевого', vio: 'фіолетового', blue: 'синього', grn: 'зеленого', brn: 'коричневого', blk: 'чорного' };
+/* чим замінити барвник, якого немає */
+const SUB = {
+  grn: [['yel', 1], ['blue', 1]],
+  org: [['yel', 2], ['red', 1]],
+  vio: [['pink', 1], ['blue', 1]],
+  pink: [['red', 1]],
+  brn: [['red', 1], ['grn', 1]],
+  blk: [['brn', 2], ['blue', 1]]
+};
+
+const LEVELS = [
+  { n: 'Ледь-ледь', k: 0.03, d: 0.4 },
+  { n: 'Пастельний', k: 0.15, d: 1.5 },
+  { n: 'Середній', k: 0.45, d: 4 },
+  { n: 'Насичений', k: 0.85, d: 8 }
+];
+
+const BASES = [
+  { id: 'cream', n: 'Білий крем', c: '#FFFCF4', yel: 0, note: 'Крем-чіз, вершковий, білково-масляний на світлій основі. Майже білий, кольори виходять близькі до задуманих.' },
+  { id: 'butter', n: 'Масляний крем', c: '#F8EDC9', yel: 1, note: 'Вершкове масло дає жовтуватий відтінок, як у білого шоколаду.' },
+  { id: 'wch', n: 'Ганаш на білому шоколаді', c: '#F2E0B3', yel: 1, note: 'Білий шоколад жовтуватий, тому холодні кольори (блакитний, фіолетовий, рожевий) зсуваються.' },
+  { id: 'titan', n: 'З діоксидом титану', c: '#FFFFFF', yel: 0, note: 'Діоксид титану вибілює основу, тож кольори чисті, а пастель не жовтить.' },
+  { id: 'milk', n: 'Ганаш на молочному', c: '#C4976C', dark: 1, note: 'Бежево-коричнева основа: підходить для насичених і темних кольорів.' },
+  { id: 'dark', n: 'Ганаш на чорному', c: '#5A3424', dark: 2, note: 'Темна основа: підходить для чорного і дуже темних відтінків.' }
+];
+const BA = Object.fromEntries(BASES.map(b => [b.id, b]));
+
+/* бажані кольори: назва, група, рецепт [барвник, частини], рівень, інші назви, порада */
+const G = ['Червоні й рожеві', 'Жовті й помаранчеві', 'Зелені', 'Блакитні й сині', 'Фіолетові', 'Нейтральні'];
+const COLORS = [
+  ['Червоний', 0, [['red', 1]], 3, 'червон алий'],
+  ['Бордовий', 0, [['red', 4], ['vio', 1], ['blk', 0.3]], 3, 'бордо марсала вишневий винний', 'Бордо виходить глибшим, якщо дати крему постояти кілька годин.'],
+  ['Малиновий', 0, [['red', 2], ['pink', 2], ['vio', 0.5]], 3, 'малина'],
+  ['Фуксія', 0, [['pink', 3], ['vio', 1]], 3, 'фуксия маджента пурпуровий пурпурний'],
+  ['Рожевий', 0, [['pink', 1]], 2, 'розовий'],
+  ['Ніжно-рожевий', 0, [['pink', 1]], 1, 'світло-рожевий блідо-рожевий нежно'],
+  ['Пудровий', 0, [['pink', 3], ['brn', 1]], 1, 'пудра пильна троянда нюдовий нюд', 'Коричневий «приглушує» рожевий: додавайте його по краплинці.'],
+  ['Кораловий', 0, [['pink', 2], ['org', 1]], 2, 'корал'],
+  ['Персиковий', 0, [['org', 1], ['pink', 1]], 1, 'персик абрикосовий'],
+  ['Жовтий', 1, [['yel', 1]], 2, 'жовт'],
+  ['Лимонний', 1, [['yel', 4], ['grn', 0.3]], 2, 'лимон', 'Крапелька зеленого робить жовтий холоднішим, «лимонним».'],
+  ['Вершковий', 1, [['yel', 1], ['brn', 0.2]], 1, 'ванільний айворі кремовий молочний слонова кістка'],
+  ['Гірчичний', 1, [['yel', 4], ['brn', 1]], 3, 'гірчиця охра'],
+  ['Золотистий', 1, [['yel', 3], ['org', 1], ['brn', 0.5]], 3, 'золото золотий', 'Це основа під золото: зверху покрийте кандурином або харчовою золотою фарбою.'],
+  ['Помаранчевий', 1, [['org', 1]], 3, 'оранжевий апельсиновий мандариновий'],
+  ['Карамельний', 1, [['brn', 2], ['org', 1]], 2, 'карамель крем-брюле'],
+  ['Зелений', 2, [['grn', 1]], 3, 'зелен'],
+  ['Салатовий', 2, [['yel', 3], ['grn', 1]], 2, 'трав’яний лайм яблучний'],
+  ['М’ятний', 2, [['grn', 2], ['blue', 1]], 1, 'мята мятний', 'На жовтуватій основі м’ятний стає «фісташковим». Для чистого м’ятного потрібна біла основа.'],
+  ['Фісташковий', 2, [['yel', 2], ['grn', 1], ['brn', 0.3]], 1, 'фісташка'],
+  ['Шавлія', 2, [['grn', 1], ['blk', 0.6], ['yel', 0.3]], 1, 'шавлієвий сейдж сіро-зелений евкаліпт'],
+  ['Оливковий', 2, [['grn', 2], ['brn', 1]], 2, 'олива хакі'],
+  ['Смарагдовий', 2, [['grn', 2], ['blue', 1], ['blk', 0.2]], 3, 'смарагд ізумрудний'],
+  ['Темно-зелений', 2, [['grn', 2], ['blk', 0.5]], 3, 'ялинковий пляшковий'],
+  ['Блакитний', 3, [['blue', 1]], 1, 'голубий небесний', 'На жовтуватій основі блакитний зеленіє. Додайте діоксид титану або дрібку фіолетового.'],
+  ['Тіффані', 3, [['blue', 2], ['grn', 1]], 2, 'тиффані тіфані тифани'],
+  ['Бірюзовий', 3, [['blue', 1], ['grn', 1]], 3, 'бірюза аква'],
+  ['Синій', 3, [['blue', 1]], 3, 'синь електрик'],
+  ['Джинсовий', 3, [['blue', 2], ['blk', 0.5]], 2, 'деним сіро-блакитний пильно-блакитний'],
+  ['Темно-синій', 3, [['blue', 3], ['blk', 1]], 3, 'нейві navy', 'Синій з крапелькою чорного дає глибокий тон без великої кількості барвника.'],
+  ['Фіолетовий', 4, [['vio', 1]], 3, 'фіолет пурпур'],
+  ['Бузковий', 4, [['vio', 1], ['pink', 1]], 1, 'бузок'],
+  ['Лавандовий', 4, [['vio', 2], ['blue', 1]], 1, 'лаванда'],
+  ['Баклажановий', 4, [['vio', 3], ['blk', 1]], 3, 'темно-фіолетовий сливовий слива'],
+  ['Бежевий', 5, [['brn', 1], ['yel', 0.3]], 1, 'пісочний нюд'],
+  ['Капучино', 5, [['brn', 2], ['org', 0.3]], 2, 'капучіно мокко кавовий'],
+  ['Коричневий', 5, [['brn', 1]], 3, 'шоколадний', 'На молочному чи чорному шоколаді коричневий барвник майже не потрібен.'],
+  ['Сірий', 5, [['blk', 1]], 1, 'сір', 'На жовтуватій основі сірий зеленіє. Дрібка фіолетового повертає чистий сірий.'],
+  ['Графітовий', 5, [['blk', 1], ['blue', 0.3]], 2, 'графіт мокрий асфальт антрацит'],
+  ['Чорний', 5, [['blk', 1]], 3, 'чорн'],
+  ['Білосніжний', 5, [['vio', 1]], 0, 'білий біле прибрати жовтизну', 'Краплинка фіолетового нейтралізує жовтизну крему: фіолетовий і жовтий протилежні на колі. Більше не додавайте, бо крем посіріє.']
+].map(([n, g, r, l, a, t], i) => ({ i, n, g, r, l, a: (n + ' ' + a).split(/\s+/).map(norm), t }));
+
+/* --- змішування (spectral.js, модель Кубелки–Мунка) --- */
+const cache = {};
+const col = hex => cache[hex] || (cache[hex] = new S.Color(hex));
+const dyeMix = parts => S.mix(...parts.map(([d, w]) => [col(DY[d].c), w]));
+const onBase = (dye, k, hex) => S.mix([dye, k], [col(hex), 1 - k]);
+
+/* розкласти рецепт на барвники, що є */
+function expand(recipe, have) {
+  const out = {}, missing = new Set(), used = new Set();
+  let approx = false;
+  const add = (d, w, depth) => {
+    if (have.includes(d) || depth > 4) { out[d] = (out[d] || 0) + w; return; }
+    used.add(d);
+    if (!SUB[d]) { missing.add(d); return; }
+    if (d === 'blk') approx = true;
+    const tot = SUB[d].reduce((s, x) => s + x[1], 0);
+    SUB[d].forEach(([x, v]) => add(x, w * v / tot * (d === 'pink' ? 0.35 : 1), depth + 1));
+  };
+  recipe.forEach(([d, w]) => add(d, w, 0));
+  return { parts: Object.entries(out), missing: [...missing], used: [...used], approx };
+}
+
+/* --- торт --- */
+function cake(svg, hex) {
+  const id = svg.id;
+  svg.innerHTML = `<defs><linearGradient id="${id}g" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>
+<ellipse cx="100" cy="128" rx="92" ry="17" fill="#e9e3e1" stroke="#cfc6c4"/>
+<path d="M30 52v66a70 18 0 0 0 140 0V52z" fill="${hex}"/>
+<path d="M30 52v66a70 18 0 0 0 140 0V52z" fill="url(#${id}g)"/>
+<ellipse cx="100" cy="52" rx="70" ry="18" fill="${hex}" stroke="#000" stroke-opacity=".08"/>
+${[52, 76, 100, 124, 148].map((x, j) => `<circle cx="${x}" cy="${j % 4 ? 41 : 47}" r="9" fill="${hex}" stroke="#000" stroke-opacity=".12"/><circle cx="${x - 3}" cy="${(j % 4 ? 41 : 47) - 3}" r="3" fill="#fff" opacity=".35"/>`).join('')}`;
+}
+
+/* --- стан --- */
+const KEY = 'kozina-colors-v1';
+const DEF = { tab: 'find', base: 'cream', color: 30, lvl: 3, amt: '500', have: DYES.map(d => d.id), mix: { yel: 2, blue: 1 }, mLvl: 2, w: 6, q: '' };
+let st = { ...DEF };
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+
+function seg(el, items, cur, onPick) {
+  el.innerHTML = items.map((x, i) => `<button type="button" data-i="${i}" aria-pressed="${i === cur}">${x}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('button'); if (b) onPick(+b.dataset.i); };
+}
+
+function show(t) {
+  st.tab = t;
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === t));
+  $('baseBox').classList.toggle('hide', t === 'wheel');
+  store();
+}
+document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.t); };
+
+function drawBase() {
+  const i = BASES.findIndex(b => b.id === st.base);
+  seg($('base'), BASES.map(b => `<span class="dot" style="background:${b.c}"></span>${b.n}`), i, j => { st.base = BASES[j].id; all(); });
+  $('baseNote').textContent = BA[st.base].note;
+}
+
+/* --- 1. Потрібен колір --- */
+function match(c, q) {
+  if (q.length < 2) return true;
+  const words = q.split(/\s+/).filter(w => w.length > 2);
+  return c.a.some(t => t.includes(q) || words.some(w => t.startsWith(w.slice(0, Math.max(4, w.length - 3))) || w.startsWith(t.slice(0, Math.max(4, t.length - 3)))));
+}
+const idealHex = (c, l) => c.r.length ? onBase(dyeMix(c.r), LEVELS[l].k, '#FFFFFF').toString() : '#FFFFFF';
+
+function drawGrid() {
+  const q = norm(st.q);
+  const list = COLORS.filter(c => match(c, q));
+  $('qNone').textContent = list.length ? '' : 'Такого кольору поки немає в списку. Спробуйте інше слово або змішайте самі у вкладці «Змішати свої».';
+  $('grid').innerHTML = G.map((g, gi) => {
+    const cs = list.filter(c => c.g === gi);
+    return cs.length ? `<div class="grp">${g}</div><div class="sw">${cs.map(c => `<button type="button" data-c="${c.i}" aria-pressed="${c.i === st.color}"><i style="background:${idealHex(c, c.l)}"></i>${c.n}</button>`).join('')}</div>` : '';
+  }).join('');
+  return list;
+}
+$('grid').onclick = e => { const b = e.target.closest('button'); if (!b) return; pick(+b.dataset.c); };
+function pick(i) { st.color = i; st.lvl = COLORS[i].l; drawGrid(); drawFind(); store(); $('fRes').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+$('q').addEventListener('input', () => {
+  st.q = $('q').value;
+  const list = drawGrid();
+  if (list.length && norm(st.q).length >= 3 && !list.some(c => c.i === st.color)) { st.color = list[0].i; st.lvl = list[0].l; drawGrid(); }
+  drawFind(); store();
+});
+
+const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 10 || h >= 20) ? b : c; };
+function partsTxt(p) {
+  if (p < 0.45) return 'дрібка';
+  if (p < 0.75) return '½ частини';
+  const n = Math.round(p);
+  return `${n} ${plural(n, 'частина', 'частини', 'частин')}`;
+}
+function dropsTxt(x) {
+  if (x < 0.6) return 'на кінчику зубочистки';
+  const n = Math.round(x);
+  return `≈ ${n} ${plural(n, 'крапля', 'краплі', 'крапель')}`;
+}
+const hueOf = c => { const [L, C, h] = c.OKLCh; return { L, C, h }; };
+const isCool = ({ C, h }) => C > 0.03 && (h > 165 || h < 5);
+const isWarm = ({ C, h }) => C > 0.03 && h >= 40 && h <= 125;
+
+function drawFind() {
+  const c = COLORS[st.color], base = BA[st.base], lv = LEVELS[st.lvl];
+  $('fName').textContent = c.n;
+  seg($('lvl'), LEVELS.map(l => l.n), st.lvl, j => { st.lvl = j; drawFind(); store(); });
+  const ex = expand(c.r, st.have);
+  const parts = ex.parts.length ? ex.parts : c.r;
+  const dye = parts.length ? dyeMix(parts) : null;
+  const ideal = dye ? onBase(dye, lv.k, '#FFFFFF') : col('#FFFFFF');
+  const real = dye ? onBase(dye, lv.k, base.c) : col(base.c);
+  cake($('cIdeal'), ideal.toString());
+  cake($('cReal'), real.toString());
+  $('cRealCap').textContent = base.n;
+  const hi = hueOf(ideal);
+
+  /* рецепт */
+  const tot = parts.reduce((s, x) => s + x[1], 0);
+  const amt = Math.max(0, parseFloat(String(st.amt).replace(',', '.')) || 0);
+  const drops = lv.d * amt / 100;
+  const minP = Math.min(...parts.filter(x => x[1] >= 0.75).map(x => x[1]), 99);
+  $('fRec').innerHTML = parts.map(([d, w]) => `<div><span class="dot" style="background:${DY[d].c};width:26px;height:26px"></span><b>${DY[d].n}</b><span>${partsTxt(w / (minP === 99 ? w : minP))}<br>${amt ? dropsTxt(drops * w / tot) : ''}</span></div>`).join('')
+    + (amt ? `<p class="small" style="margin:2px 0 0">Краплі на ${fmt(amt)} г, рівень «${lv.n.toLowerCase()}».</p>` : '');
+
+  /* заміни */
+  const alt = [];
+  if (ex.used.length) alt.push(`У вас немає ${ex.used.map(d => gen[d]).join(', ')}, тому рецепт складено з тих барвників, що є.`);
+  c.r.forEach(([d]) => { if (SUB[d] && st.have.includes(d) && d !== 'blk' && d !== 'pink') alt.push(`Немає ${gen[d]}? Змішайте ${SUB[d].map(([x, v]) => `${DY[x].n.toLowerCase()} ${v}`).join(' + ')}.`); });
+  $('fAlt').textContent = alt.join(' ');
+
+  /* попередження */
+  const warn = [];
+  if (ex.missing.length) warn.push(`Без ${ex.missing.map(d => gen[d]).join(' і ')} цей колір не вийде: це основний колір, його не змішати з інших.`);
+  if (ex.approx) warn.push('Без чорного барвника глибокий темний тон не вийде, буде темно-коричневий. Візьміть основу на чорному шоколаді або додайте чорне какао.');
+  const black = c.n === 'Чорний';
+  if (base.dark === 2 && !black && hi.L > 0.35) warn.push('На чорному шоколаді видно тільки дуже темні відтінки. Для цього кольору візьміть ганаш на білому шоколаді, краще з діоксидом титану.');
+  if (base.dark === 1 && hi.L > 0.62) warn.push('Світлі й пастельні кольори на молочному шоколаді не вийдуть: основа вже бежево-коричнева. Візьміть ганаш на білому шоколаді з діоксидом титану.');
+  if (base.yel && isCool(hi) && hi.L > 0.25) warn.push('Жовтуватий відтінок основи змінить колір: синій піде в зелень, фіолетовий і рожевий стануть брудніші. Додайте діоксид титану або спершу крапельку фіолетового, щоб нейтралізувати жовтий (жовтий і фіолетовий протилежні на колі).');
+  if (black && !base.dark) warn.push('Чорний з білої основи потребує дуже багато барвника: крем може гірчити й плямувати руки. Краще ганаш на чорному шоколаді або додайте какао чи чорне какао, а потім барвник.');
+  $('fWarn').innerHTML = warn.map(w => `<div class="warn">${w}</div>`).join('');
+
+  /* поради */
+  const tips = [];
+  if (c.t) tips.push(c.t);
+  if (black && base.dark === 2) tips.push('З чорного шоколаду чорний виходить найшвидше і з найменшою кількістю барвника.');
+  if (base.dark && hi.L <= 0.62 && !black) tips.push('На шоколадній основі насичені кольори виходять глибшими, а барвника потрібно менше.');
+  if (base.yel && isWarm(hi)) tips.push('Жовтуватий відтінок основи тут не заважає, навіть допомагає.');
+  if (base.id === 'titan') tips.push('Діоксид титану розмішайте в основі до барвника. У країнах ЄС він заборонений як харчова добавка (E171), там беріть білий барвник без E171.');
+  const red = parts.find(x => x[0] === 'red');
+  if (red && red[1] / tot >= 0.4 && st.lvl >= 2) tips.push('Червоний «дозріває»: за кілька годин, а краще за ніч, колір стає глибшим. Фарбуйте заздалегідь.');
+  else if (st.lvl >= 2) tips.push('Колір темнішає, поки крем стоїть: фарбуйте на тон світліше, ніж потрібно.');
+  if (st.lvl === 3 && hi.L < 0.45 && !parts.some(x => x[0] === 'blk') && isCool(hi)) tips.push('Темні синій, фіолетовий і зелений робіть із крапелькою чорного: барвника треба менше, і смак не гірчить.');
+  if (['wch', 'milk', 'dark'].includes(base.id)) tips.push('Для ганашу беріть гелеві барвники. Для чистого шоколаду без вершків підходять тільки жиророзчинні.');
+  $('fTips').innerHTML = tips.map(t => `<li>${t}</li>`).join('');
+
+  /* місце на колі */
+  const wi = nearestWheel(ideal);
+  $('fWheel').textContent = hi.C > 0.04 ? `На кольоровому колі поруч: ${W[wi][0].toLowerCase()}` : 'Ахроматичний або приглушений колір';
+}
+$('amt').addEventListener('input', () => { st.amt = $('amt').value; drawFind(); store(); });
+$('toMix').onclick = () => {
+  const c = COLORS[st.color], ex = expand(c.r, st.have);
+  const parts = ex.parts.length ? ex.parts : c.r;
+  const mn = Math.min(...parts.map(x => x[1]));
+  st.mix = {}; parts.forEach(([d, w]) => st.mix[d] = Math.max(1, Math.round(w / mn)));
+  st.mLvl = Math.max(1, st.lvl);
+  drawMix(); show('mix'); scrollTo(0, 0);
+};
+
+function drawHave() {
+  $('have').innerHTML = DYES.map(d => `<button type="button" data-d="${d.id}" aria-pressed="${st.have.includes(d.id)}"><span class="dot" style="background:${d.c}"></span>${d.n}</button>`).join('');
+}
+$('have').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset.d;
+  st.have = st.have.includes(d) ? st.have.filter(x => x !== d) : [...st.have, d];
+  drawHave(); drawFind(); store();
+};
+
+/* --- 2. Змішати свої --- */
+function drawMix() {
+  $('mList').innerHTML = DYES.map(d => `<div><span class="dot" style="background:${d.c};width:28px;height:28px"></span><b>${d.n}</b><span class="qty"><button type="button" data-d="${d.id}" data-v="-1" aria-label="Менше">−</button><span>${st.mix[d.id] || 0}</span><button type="button" data-d="${d.id}" data-v="1" aria-label="Більше">+</button></span></div>`).join('');
+  seg($('mLvl'), LEVELS.map(l => l.n), st.mLvl, j => { st.mLvl = j; drawMix(); store(); });
+  const parts = Object.entries(st.mix).filter(x => x[1] > 0);
+  const base = BA[st.base], k = LEVELS[st.mLvl].k;
+  $('mRealCap').textContent = base.n;
+  if (!parts.length) {
+    cake($('mIdeal'), '#FFFFFF'); cake($('mReal'), base.c);
+    $('mNear').textContent = 'Додайте краплі барвника кнопкою «+».'; $('mNote').textContent = '';
+    return;
+  }
+  const dye = dyeMix(parts), ideal = onBase(dye, k, '#FFFFFF');
+  cake($('mIdeal'), ideal.toString()); cake($('mReal'), onBase(dye, k, base.c).toString());
+  const lab = ideal.OKLab;
+  let best = null, bd = 9;
+  COLORS.forEach(c => { if (!c.r.length) return; [1, 2, 3].forEach(l => { const o = col(idealHex(c, l)).OKLab, dd = Math.hypot(o[0] - lab[0], o[1] - lab[1], o[2] - lab[2]); if (dd < bd) { bd = dd; best = c; } }); });
+  $('mNear').innerHTML = bd < 0.08 ? `Схоже на: <b>${best.n}</b>` : `Найближче з каталогу: <b>${best.n}</b>`;
+  $('mNote').textContent = `Пропорція: ${parts.map(([d, v]) => `${DY[d].n.toLowerCase()} ${v}`).join(' + ')}.`;
+}
+$('mList').onclick = e => {
+  const b = e.target.closest('button[data-d]'); if (!b) return;
+  const d = b.dataset.d; st.mix[d] = Math.max(0, Math.min(30, (st.mix[d] || 0) + +b.dataset.v));
+  drawMix(); store();
+};
+$('mClear').onclick = () => { st.mix = {}; drawMix(); store(); };
+
+/* --- 3. Кольорове коло --- */
+const W = [
+  ['Жовтий', '#F4E500', { yel: 1 }], ['Жовто-помаранчевий', '#FDC60B', { yel: 1, org: 1 }], ['Помаранчевий', '#F18E1C', { org: 1 }],
+  ['Червоно-помаранчевий', '#EA621F', { red: 1, org: 1 }], ['Червоний', '#E32322', { red: 1 }], ['Червоно-фіолетовий', '#C4037D', { red: 1, vio: 1 }],
+  ['Фіолетовий', '#6D398B', { vio: 1 }], ['Синьо-фіолетовий', '#444E99', { blue: 1, vio: 1 }], ['Синій', '#2A71B0', { blue: 1 }],
+  ['Синьо-зелений', '#0696BB', { blue: 1, grn: 1 }], ['Зелений', '#008E5B', { grn: 1 }], ['Жовто-зелений', '#8CBB26', { yel: 1, grn: 1 }]
+];
+const wAt = i => W[(i % 12 + 12) % 12];
+function nearestWheel(c) {
+  const h = c.OKLCh[2];
+  let bi = 0, bd = 999;
+  W.forEach((w, i) => { const d = Math.abs(((col(w[1]).OKLCh[2] - h + 540) % 360) - 180); if (d < bd) { bd = d; bi = i; } });
+  return bi;
+}
+const HARM = [
+  ['Комплементарне', [0, 6], 'Протилежні кольори на колі. Виглядає жваво й енергійно, особливо в насичених тонах.'],
+  ['Тріада', [0, 4, 8], 'Три кольори на однаковій відстані. Контрастно, але гармонійно, навіть у блідих тонах.'],
+  ['Аналогічне', [-1, 0, 1], 'Два-три сусідні кольори. Спокійне, ніжне враження.'],
+  ['Роздільно-комплементарне', [0, 5, 7], 'Замість протилежного кольору беремо два сусідні з ним. Майже так само контрастно, але м’якше. Гарний вибір, якщо комплементарне здається різким.'],
+  ['Тетрада', [0, 2, 6, 8], 'Один колір основний, два доповнюють, ще один для акцентів.'],
+  ['Квадрат', [0, 3, 6, 9], 'Чотири кольори на однаковій відстані. Динамічно, грайливо, яскраво.']
+];
+const pastel = hex => S.mix([col(hex), 0.3], [col('#FFFFFF'), 0.7]).toString();
+function drawWheel() {
+  const R1 = 145, R0 = 78, cx = 150, cy = 150, P = (r, a) => `${(cx + r * Math.sin(a)).toFixed(1)} ${(cy - r * Math.cos(a)).toFixed(1)}`;
+  $('wSvg').innerHTML = W.map((w, i) => {
+    const a0 = (i * 30 - 15) * Math.PI / 180, a1 = (i * 30 + 15) * Math.PI / 180;
+    return `<path d="M${P(R0, a0)} L${P(R1, a0)} A${R1} ${R1} 0 0 1 ${P(R1, a1)} L${P(R0, a1)} A${R0} ${R0} 0 0 0 ${P(R0, a0)}Z" fill="${w[1]}" data-w="${i}" class="${i === st.w ? 'sel' : ''}" tabindex="0" role="button" aria-label="${w[0]}"><title>${w[0]}</title></path>`;
+  }).join('') + `<circle cx="150" cy="150" r="66" fill="${W[st.w][1]}"/><circle cx="150" cy="150" r="40" fill="${pastel(W[st.w][1])}"/>`;
+  const i = st.w, w = W[i], type = i % 4 === 0 ? 1 : i % 4 === 2 ? 2 : 3;
+  $('wName').textContent = w[0];
+  $('wType').innerHTML = ['', '<b>Первинний</b> колір.', '<b>Вторинний</b> колір.', '<b>Третинний</b> колір.'][type];
+  $('wHow').textContent = type === 1 ? 'Його не отримати змішуванням: потрібен готовий барвник.'
+    : type === 2 ? `Змішайте ${wAt(i - 2)[0].toLowerCase()} і ${wAt(i + 2)[0].toLowerCase()} у рівних частинах або візьміть готовий барвник.`
+    : `Змішайте ${wAt(i - 1)[0].toLowerCase()} і ${wAt(i + 1)[0].toLowerCase()} у рівних частинах.`;
+  $('wHarm').innerHTML = HARM.map(([n, offs, d]) => `<div class="harm"><h3 style="margin-top:0">${n}</h3><div class="pal">${offs.map(o => `<span style="background:${wAt(i + o)[1]}">${wAt(i + o)[0]}</span>`).join('')}</div><div class="pal">${offs.map(o => `<span style="background:${pastel(wAt(i + o)[1])};color:var(--ink);text-shadow:none;height:30px"></span>`).join('')}</div><p>${d}</p></div>`).join('')
+    + '<p class="small">Нижній ряд: ті самі кольори в пастельних тонах, як на торті.</p>';
+}
+$('wSvg').addEventListener('click', e => { const p = e.target.closest('[data-w]'); if (p) { st.w = +p.dataset.w; drawWheel(); store(); } });
+$('wSvg').addEventListener('keydown', e => { const p = e.target.closest('[data-w]'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); st.w = +p.dataset.w; drawWheel(); store(); } });
+$('wMix').onclick = () => { st.mix = { ...W[st.w][2] }; st.mLvl = 2; drawMix(); show('mix'); scrollTo(0, 0); };
+
+function all() { drawBase(); drawGrid(); drawFind(); drawMix(); store(); }
+
+function start(d) {
+  let ls = {};
+  try { ls = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  st = { ...DEF, ...ls, ...(d && d.st ? d.st : {}) };
+  if (!COLORS[st.color]) st.color = DEF.color;
+  $('q').value = st.q || ''; $('amt').value = st.amt;
+  drawHave(); drawWheel(); all(); show(st.tab);
+}
+const hot = window.claude && window.claude.hot;
+if (hot) hot.snapshot(() => ({ st }));
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
+}
+</script>
+</body>
+</html>

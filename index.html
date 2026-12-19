@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Помічник кондитера</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1a1214);--ink:light-dark(#3a2422,#f6e9e6);--mute:light-dark(#86625d,#c7a8a3);
+--acc:light-dark(#d81b60,#ff6f9c);--soft:light-dark(#fde4ec,#3a1f28);--line:light-dark(#f0d3da,#4a2c35);--card:light-dark(#fff7f9,#24181b)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;
+padding:0 max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+main{max-width:640px;margin:0 auto}
+header{padding:28px 0 12px}
+h1{font:700 clamp(28px,7vw,40px)/1.05 Unbounded,system-ui,sans-serif;margin:0 0 8px}
+header p{margin:0;color:var(--mute)}
+a.card{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 12px;min-height:72px}
+a.card:active{background:var(--soft)}
+a.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ic{flex:none;width:52px;height:52px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:28px}
+.t{font:600 18px/1.2 Unbounded,system-ui,sans-serif;margin:0 0 4px}
+.d{margin:0;color:var(--mute);font-size:14px;line-height:1.4}
+.ar{margin-left:auto;color:var(--acc);font:800 22px Manrope,sans-serif}
+footer{margin-top:20px;color:var(--mute);font-size:14px;text-align:center}
+footer a{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Помічник кондитера</h1>
+<p>Оберіть, що потрібно порахувати</p>
+</header>
+<a class="card" href="calculator/"><span class="ic" aria-hidden="true">🎂</span><span><p class="t">Перерахунок форм</p><p class="d">Рецепт на іншу форму, торт на вагу, кругла ↔ квадратна, паска</p></span><span class="ar" aria-hidden="true">›</span></a>
+<a class="card" href="cost/"><span class="ic" aria-hidden="true">🧾</span><span><p class="t">Собівартість</p><p class="d">Торт на вагу і десерти поштучно, ціна з націнкою</p></span><span class="ar" aria-hidden="true">›</span></a>
+<a class="card" href="colors/"><span class="ic" aria-hidden="true">🎨</span><span><p class="t">Підбір кольору</p><p class="d">Як змішати барвники для крему і ганашу</p></span><span class="ar" aria-hidden="true">›</span></a>
+<footer>Людмила Козина · <a href="https://instagram.com/liudmyla.kozina">@liudmyla.kozina</a></footer>
+</main>
+<script>(function(){var t=window.Telegram&&Telegram.WebApp;if(!t||!t.initData)return;t.ready();t.expand();t.BackButton.hide()})()</script>
+</body>
+</html>
