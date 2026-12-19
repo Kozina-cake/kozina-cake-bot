@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Перерахунок форм</title>
+<meta name="claude:search" content="Калькулятор для кондитерів: перерахунок рецепта торта з однієї форми на іншу, підбір форми під потрібну вагу торта, перехід з круглої форми на квадратну чи прямокутну, скільки тіста класти в паперові форми для паски, а також вагу торта за кількістю гостей. Мобільна сторінка з вкладками, малинові акценти і схеми форм у масштабі.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1a1214);--ink:light-dark(#3a2422,#f6e9e6);--mute:light-dark(#86625d,#c7a8a3);
+--acc:light-dark(#d81b60,#ff6f9c);--on-acc:light-dark(#fff,#1a1214);
+--soft:light-dark(#fde4ec,#3a1f28);--line:light-dark(#f0d3da,#4a2c35);--card:light-dark(#fff7f9,#24181b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;
+padding:0 max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+main{max-width:640px;margin:0 auto}
+header{padding:20px 0 8px}
+h1{font:700 clamp(28px,7vw,40px)/1.05 Unbounded,system-ui,sans-serif;margin:0 0 6px}
+h2{font:600 19px/1.2 Unbounded,system-ui,sans-serif;margin:0 0 12px}
+header p{margin:0;color:var(--mute)}
+nav{display:flex;gap:8px;overflow-x:auto;padding:14px 0;position:sticky;top:0;background:var(--bg);z-index:2;scrollbar-width:none}
+nav button{flex:none;border:2px solid var(--acc);background:transparent;color:var(--acc);border-radius:999px;padding:0 16px;min-height:44px;font:800 15px Manrope,sans-serif;cursor:pointer}
+nav button[aria-selected=true]{background:var(--acc);color:var(--on-acc)}
+section{display:none}section.on{display:block}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute)}
+input,select,textarea{display:block;width:100%;margin-top:4px;font:16px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px}
+textarea{min-height:190px;line-height:1.6;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.res{background:var(--soft);border-radius:18px;padding:16px;margin:0 0 14px}
+.big{font:700 clamp(30px,8vw,44px)/1.05 Unbounded,system-ui,sans-serif;color:var(--acc);margin:2px 0 6px}
+.res p{margin:4px 0}
+svg.pic{display:block;width:100%;height:230px;margin:4px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+td.now{font-weight:800;color:var(--acc)}
+tr.sec td{font-weight:800;padding-top:14px}
+.pd{font-weight:600;font-size:14px;color:var(--mute);display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pd input{display:inline-block;width:64px;min-height:40px;margin:0;padding:6px 8px;text-align:center}
+.btn{border:0;background:var(--acc);color:var(--on-acc);border-radius:12px;min-height:46px;padding:0 18px;font:800 15px Manrope,sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--acc);border:2px solid var(--acc)}
+.small{font-size:13px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.seg button{flex:1 1 auto;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;min-height:44px;padding:0 12px;font:600 14px Manrope,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--acc);background:var(--soft);color:var(--acc);font-weight:800}
+.opts{display:grid;gap:10px}
+.opt{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--bg)}
+.opt b{font-size:17px}
+.opt.best{border-color:var(--acc)}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--acc);background:transparent;color:var(--acc);font:800 20px Manrope,sans-serif;cursor:pointer}
+.qty span{min-width:24px;text-align:center;font-weight:800}
+.hide{display:none}
+@media(prefers-reduced-motion:no-preference){nav button,.seg button{transition:background .15s}}
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>.tg-back{display:inline-block;margin:14px 0 0;color:var(--acc);font:800 15px Manrope,sans-serif;text-decoration:none;min-height:44px;line-height:44px}html.in-tg .tg-back{display:none}</style>
+</head>
+<body>
+<main>
+<script>(function(){var t=window.Telegram&&Telegram.WebApp;if(!t||!t.initData)return;document.documentElement.classList.add('in-tg');t.ready();t.expand();t.BackButton.show();t.BackButton.onClick(function(){location.href='../'})})()</script>
+<a class="tg-back" href="../">← Меню</a>
+<header>
+<h1>Перерахунок форм</h1>
+<p>Помічник кондитера: рецепт, вага, форма, паска</p>
+</header>
+
+<nav role="tablist">
+<button role="tab" data-t="recipe" aria-selected="true">Рецепт на іншу форму</button>
+<button role="tab" data-t="weight" aria-selected="false">Торт на вагу</button>
+<button role="tab" data-t="square" aria-selected="false">Кругла ↔ квадратна</button>
+<button role="tab" data-t="paska" aria-selected="false">Паска</button>
+</nav>
+
+<!-- 1. Рецепт -->
+<section id="recipe" class="on">
+<div class="box">
+<h2>Мій рецепт на форму</h2>
+<div class="row">
+<label>Форма<select id="r1s"><option value="r">Кругла</option><option value="q">Квадратна</option><option value="p">Прямокутна</option></select></label>
+<label class="d1">Діаметр, см<input id="r1a" inputmode="decimal" value="16"></label>
+<label class="d2 hide">Друга сторона, см<input id="r1b" inputmode="decimal" value=""></label>
+<label>Висота, см<input id="r1h" inputmode="decimal" value="" placeholder="та сама"></label>
+</div>
+</div>
+<div class="box">
+<h2>Потрібно на форму</h2>
+<div class="row">
+<label>Форма<select id="r2s"><option value="r">Кругла</option><option value="q">Квадратна</option><option value="p">Прямокутна</option></select></label>
+<label class="d1">Діаметр, см<input id="r2a" inputmode="decimal" value="20"></label>
+<label class="d2 hide">Друга сторона, см<input id="r2b" inputmode="decimal" value=""></label>
+<label>Висота, см<input id="r2h" inputmode="decimal" value="" placeholder="та сама"></label>
+</div>
+<p class="small">Висоту можна не заповнювати, якщо вона не змінюється.</p>
+</div>
+<div class="res">
+<svg class="pic" id="rPic" aria-label="Схема форм у масштабі"></svg>
+<p>Рецепт помножити на</p>
+<div class="big" id="rK">×1,56</div>
+<p class="small" id="rNote"></p>
+</div>
+<div class="box">
+<h2>Вставте рецепт</h2>
+<label>Кожен інгредієнт з нового рядка. Частини рецепта (бісквіт, крем, вставка) пишіть окремим рядком; якщо частина на інший діаметр, допишіть, наприклад, «(діаметр 14 см)»
+<textarea id="rText">Бісквіт (діаметр 16 см)
+4 яйця
+150 г цукру
+120 г борошна
+30 г какао
+Вставка (діаметр 14 см)
+190 г пюре малини
+80 г цукру
+3,5 г пектину
+Крем
+400 г вершкового сиру
+150 г вершків 33%
+60 г цукрової пудри</textarea></label>
+<p class="small">Це приклад. Зітріть його і вставте свій рецепт. Вставка, меншa за торт, автоматично збільшується так, щоб лишалась на стільки ж сантиметрів меншою. Діаметр кожної частини можна змінити в таблиці нижче.</p>
+<table id="rTab"><thead><tr><th>Інгредієнт</th><th class="n">Було</th><th class="n">Стало</th></tr></thead><tbody></tbody></table>
+<div class="res" id="rW" style="margin-top:14px"></div>
+<p style="margin-top:14px"><button class="btn" id="rCopy">Скопіювати новий рецепт</button> <button class="btn ghost" id="rToW">Підібрати форму під іншу вагу</button> <span class="small" id="rCopied"></span></p>
+</div>
+</section>
+
+<!-- 2. Вага -->
+<section id="weight">
+<div class="box">
+<h2>Мій торт зараз</h2>
+<div class="row">
+<label>Діаметр форми, см<input id="w1d" inputmode="decimal" value="16"></label>
+<label>Вага торта, кг<input id="w1w" inputmode="decimal" value="2"></label>
+<label>Висота торта, см<input id="w1h" inputmode="decimal" value="12"></label>
+</div>
+</div>
+<div class="box">
+<h2>Замовили</h2>
+<div class="row">
+<label>Потрібна вага, кг<input id="w2w" inputmode="decimal" value="3"></label>
+</div>
+<p class="small" style="margin:12px 0 6px">Не знаєте вагу? Порахуйте за кількістю гостей:</p>
+<div class="row">
+<label>Як подають торт (на дорослого / на дитину)<select id="gF">
+<option value="0.15,0.1">після банкету: 150 г / 100 г</option>
+<option value="0.2,0.12" selected>головний десерт: 200 г / 120 г</option>
+<option value="0.25,0.15">лише чай і торт: 250 г / 150 г</option>
+</select></label>
+</div>
+<div class="row" style="margin-top:10px">
+<label>Дорослих<input id="gA" inputmode="numeric" placeholder="0"></label>
+<label>Дітей<input id="gC" inputmode="numeric" placeholder="0"></label>
+</div>
+<p class="small" id="gNote"></p>
+</div>
+<div class="res">
+<svg class="pic" id="wPic" aria-label="Схема форм у масштабі"></svg>
+<p>При тій самій висоті потрібна форма</p>
+<div class="big" id="wD"></div>
+<p id="wInfo"></p>
+</div>
+<div class="box">
+<h2>Найближчі стандартні форми</h2>
+<div class="opts" id="wOpts"></div>
+</div>
+</section>
+
+<!-- 3. Кругла ↔ квадратна -->
+<section id="square">
+<div class="box">
+<div class="seg" id="sMode">
+<button data-m="rq" aria-pressed="true">Кругла → квадратна</button>
+<button data-m="qr" aria-pressed="false">Квадратна → кругла</button>
+<button data-m="rp" aria-pressed="false">Кругла → прямокутна</button>
+</div>
+<div class="row">
+<label id="sAl">Діаметр круглої, см<input id="sA" inputmode="decimal" value="18"></label>
+<label id="sBl" class="hide">Одна сторона рамки, см<input id="sB" inputmode="decimal" value="20"></label>
+</div>
+</div>
+<div class="res">
+<svg class="pic" id="sPic" aria-label="Схема форм у масштабі"></svg>
+<p id="sLead">Така сама площа, той самий рецепт:</p>
+<div class="big" id="sRes"></div>
+<p class="small">Висота торта при цьому не змінюється.</p>
+</div>
+<div class="box">
+<h2 id="sListH">Якщо взяти стандартну форму</h2>
+<table id="sTab"><thead><tr><th>Форма</th><th class="n">Рецепт помножити на</th></tr></thead><tbody></tbody></table>
+</div>
+</section>
+
+<!-- 4. Паска -->
+<section id="paska">
+<div class="box">
+<div class="seg" id="pMode">
+<button data-m="one" aria-pressed="true">Скільки тіста в форму</button>
+<button data-m="many" aria-pressed="false">Скільки пасок з тіста</button>
+</div>
+<div id="pOne">
+<div class="row">
+<label>Діаметр форми, см<input id="pD" inputmode="decimal" value="11"></label>
+<label>Висота форми, см<input id="pH" inputmode="decimal" value="11"></label>
+</div>
+</div>
+<div id="pMany" class="hide">
+<div class="row">
+<label>У мене тіста, кг<input id="pKg" inputmode="decimal" value="1,7"></label>
+</div>
+</div>
+<div class="row" style="margin-top:10px">
+<label>Тісто займає форму<select id="pFill">
+<option value="0.32" selected>на третину (форма 11×11 см — 335 г тіста)</option>
+<option value="0.4">на 40%</option>
+<option value="0.5">наполовину</option>
+</select></label>
+</div>
+</div>
+
+<div class="res" id="pOneRes">
+<p>Класти тіста приблизно</p>
+<div class="big" id="pG"></div>
+<p class="small" id="pVol"></p>
+</div>
+
+<div class="box" id="pManyRes">
+<h2>Паперові форми</h2>
+<p class="small">Додавайте кнопкою «+» скільки форм кожного розміру хочете, і калькулятор покаже, скільки тіста лишається.</p>
+<div class="res" style="margin:10px 0"><div class="big" id="pLeft" style="font-size:26px"></div><p id="pUsed" class="small"></p></div>
+<table id="pTab"><thead><tr><th>Форма, мм</th><th class="n">Тіста в одну</th><th class="n">Штук</th></tr></thead><tbody></tbody></table>
+</div>
+
+<div class="box">
+<h2>Налаштувати під себе</h2>
+<p class="small">Якщо ви знаєте, скільки тіста кладете у свою форму, впишіть це, і всі розрахунки підлаштуються під вашу пропорцію.</p>
+<div class="row">
+<label>Діаметр, см<input id="cD" inputmode="decimal" placeholder="наприклад 11"></label>
+<label>Висота, см<input id="cH" inputmode="decimal" placeholder="8,5"></label>
+<label>Кладу тіста, г<input id="cG" inputmode="decimal" placeholder="400"></label>
+</div>
+<p class="small" id="cNote"></p>
+</div>
+<p class="small">Розрахунок орієнтовний: тісто буває різне. Після першої випічки підправте пропорцію в «Налаштувати під себе».</p>
+</section>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const num = v => { const x = parseFloat(String(v).replace(',', '.').replace(/\s/g, '')); return isFinite(x) && x > 0 ? x : 0; };
+const fmt = (x, d) => {
+  if (!isFinite(x)) return '—';
+  if (d === undefined) d = x >= 10 ? 0 : x >= 1 ? 1 : 2;
+  return x.toLocaleString('uk-UA', { maximumFractionDigits: d });
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const area = (s, a, b) => s === 'r' ? Math.PI * a * a / 4 : s === 'q' ? a * a : a * b;
+const STD = [10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32];
+const shapeName = (s, a, b) => s === 'r' ? `кругла ${fmt(a, 1)} см` : s === 'q' ? `квадрат ${fmt(a, 1)}×${fmt(a, 1)} см` : `рамка ${fmt(a, 1)}×${fmt(b, 1)} см`;
+
+/* збереження введеного */
+const KEY = 'kozina-forms-v3';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
+document.querySelectorAll('input,select,textarea').forEach(el => {
+  if (el.id && saved[el.id] !== undefined) el.value = saved[el.id];
+});
+
+/* схема форм у масштабі */
+function draw(svg, forms) {
+  const W = svg.clientWidth || 320, H = 230, top = 26, bot = 26;
+  const size = f => f.s === 'p' ? [f.a, f.b] : [f.a, f.a];
+  const max = Math.max(...forms.map(f => Math.max(...size(f))), 1);
+  const sc = Math.min(H - top - bot, W - 20) / max;
+  const cx = W / 2, cy = top + (H - top - bot) / 2;
+  const sorted = forms.slice().sort((x, y) => area(y.s, y.a, y.b) - area(x.s, x.a, x.b));
+  const maxH = Math.max(...sorted.map(f => size(f)[1] * sc));
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const shapes = sorted.map((f, i) => {
+    const [w, h] = size(f).map(v => v * sc);
+    const style = i === 0 ? 'fill="var(--soft)" stroke="var(--acc)" stroke-width="3"' : 'fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5"';
+    return f.s === 'r' ? `<circle cx="${cx}" cy="${cy}" r="${w / 2}" ${style}/>` : `<rect x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" rx="4" ${style}/>`;
+  });
+  const labels = sorted.map((f, i) => {
+    const y = i === 0 ? cy - maxH / 2 - 9 : cy + maxH / 2 + 20;
+    return `<text x="${cx}" y="${y}" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="14" fill="${i === 0 ? 'var(--acc)' : 'var(--ink)'}">${esc(f.label)}</text>`;
+  });
+  svg.innerHTML = shapes.join('') + labels.join('');
+}
+
+/* вкладки */
+const tabs = document.querySelectorAll('nav button');
+function show(t) {
+  tabs.forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === t));
+  saved.tab = t; store(); calc();
+}
+tabs.forEach(b => b.addEventListener('click', () => show(b.dataset.t)));
+
+/* перемикачі режимів */
+function seg(id, key, def) {
+  const box = $(id);
+  const set = m => { box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); saved[key] = m; store(); calc(); };
+  box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => set(b.dataset.m)));
+  box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === (saved[key] || def)));
+}
+const mode = (id) => $(id).querySelector('[aria-pressed=true]').dataset.m;
+
+/* 1. Рецепт на іншу форму */
+function shapeFields(p) {
+  const s = $(p + 's').value, box = $(p + 's').closest('.row');
+  box.querySelector('.d1').firstChild.textContent = s === 'r' ? 'Діаметр, см' : s === 'q' ? 'Сторона, см' : 'Перша сторона, см';
+  box.querySelector('.d2').classList.toggle('hide', s !== 'p');
+  return { s, a: num($(p + 'a').value), b: num($(p + 'b').value) };
+}
+let recipeOut = '', recipeW = 0;
+const partOv = saved.partOv || {};
+const UNIT = /^(кг|гр|г|мл|л|шт|ч\.?\s?л|ст\.?\s?л|g|ml)(?![а-яіїєґa-z])\.?/i;
+const PIECE = /шт|яй|білк|жовт/i;
+const SKIP = /^(інгредієнти|склад|пропорції|приготування)/i;
+function calcRecipe() {
+  const f1 = shapeFields('r1'), f2 = shapeFields('r2');
+  const h1 = num($('r1h').value), h2 = num($('r2h').value);
+  const A1 = area(f1.s, f1.a, f1.b), A2 = area(f2.s, f2.a, f2.b);
+  const hk = h1 && h2 ? h2 / h1 : 1;
+  const k = A1 && A2 ? A2 / A1 * hk : 0;
+  const round = f1.s === 'r' && f2.s === 'r';
+  $('rK').textContent = k ? '×' + fmt(k, 2) : '—';
+  $('rNote').textContent = k ? `З форми «${shapeName(f1.s, f1.a, f1.b)}» на «${shapeName(f2.s, f2.a, f2.b)}»` + (hk !== 1 ? `, висота з ${fmt(h1, 1)} на ${fmt(h2, 1)} см.` : '.') : 'Заповніть розміри обох форм.';
+  draw($('rPic'), [{ ...f1, label: f1.a ? 'було ' + fmt(f1.a, 1) + (f1.s === 'p' ? '×' + fmt(f1.b, 1) : '') + ' см' : '' }, { ...f2, label: f2.a ? 'стало ' + fmt(f2.a, 1) + (f2.s === 'p' ? '×' + fmt(f2.b, 1) : '') + ' см' : '' }]);
+
+  // розбір тексту на частини
+  const parts = [{ name: '', lines: [] }];
+  let cur = parts[0];
+  $('rText').value.split('\n').forEach(raw => {
+    const bullet = /^\s*[•·\-–*]/.test(raw);
+    const l = raw.replace(/^\s*[•·\-–*]\s*/, '').trim();
+    if (!l) return;
+    const dm = l.match(/діаметр\D{0,3}(\d+(?:[.,]\d+)?)/i) || (!UNIT.test(l.replace(/^[\d.,\s]+/, '')) && l.match(/(\d+(?:[.,]\d+)?)\s*см/i));
+    const hasNum = /\d/.test(l);
+    if (!hasNum && !bullet && !l.startsWith('(') && !SKIP.test(l) && (l.endsWith(':') || l === l.toUpperCase() || l.split(/\s+/).length <= 4)) {
+      cur = { name: l.replace(/:$/, ''), lines: [] }; parts.push(cur); return;
+    }
+    if (dm && !/\d\s*(г|мл|шт)/i.test(l.replace(dm[0], ''))) {
+      const rest = l.replace(/\(.*\)/, '').replace(/:$/, '').trim();
+      if (rest && rest !== l) {
+        if (!cur.lines.length && !cur.name) cur.name = rest;
+        else { cur = { name: rest, lines: [] }; parts.push(cur); }
+      }
+      cur.from = num(dm[1]); cur.info = l; return;
+    }
+    if (SKIP.test(l) && !hasNum) return;
+    cur.lines.push(l);
+  });
+
+  const rows = [], out = [`Рецепт на форму: ${shapeName(f2.s, f2.a, f2.b)}${h2 && h1 ? ', висота ' + fmt(h2, 1) + ' см' : ''}`];
+  let t1 = 0, t2 = 0, f1w = 0, f2w = 0;
+  parts.forEach((p, i) => {
+    const baked = /бісквіт|корж|тісто|шифон|брауні|пісочн|медов|сабле|дакуаз|джоконд/i.test(p.name);
+    const loss = baked ? 0.88 : 1;
+    if (!p.lines.length) return;
+    const key = i + ':' + p.name;
+    const ov = partOv[key] || {};
+    let pk = k, from = 0, to = 0;
+    if (p.from && round && k) {
+      from = num(ov.from) || p.from;
+      to = num(ov.to) || Math.max(1, from + (f2.a - f1.a));
+      pk = (to / from) ** 2 * hk;
+    } else if (round && k && (ov.from || ov.to)) {
+      from = num(ov.from) || f1.a; to = num(ov.to) || f2.a; pk = (to / from) ** 2 * hk;
+    }
+    const showD = round && k && p.lines.some(l => /\d/.test(l) && !/\d\s*:\s*\d/.test(l));
+    const dFrom = from || f1.a, dTo = to || f2.a;
+    rows.push(`<tr class="sec"><td colspan="3">${esc(p.name || 'Рецепт')}${showD ? `<div class="pd">з <input class="pt" data-k="${esc(key)}" data-f="from" inputmode="decimal" value="${fmt(dFrom, 1)}"> на <input class="pt" data-k="${esc(key)}" data-f="to" inputmode="decimal" value="${fmt(dTo, 1)}"> см · ×${fmt(pk, 2)}</div>` : ''}</td></tr>`);
+    out.push('', (p.name || 'Рецепт') + (showD ? ` (діаметр ${fmt(dTo, 1)} см)` : ''));
+    p.lines.forEach(l => {
+      const re = /\d+(?:[.,]\d+)?(?!\s*%)(?![.,]?\d)/g;
+      let m, last = null;
+      while ((m = re.exec(l))) last = m;
+      if (!last || !pk || /\d\s*:\s*\d/.test(l) || /^\s*(°|хв|год|см)/i.test(l.slice(last.index + last[0].length))) {
+        rows.push(`<tr><td colspan="3" class="small">${esc(l)}</td></tr>`); out.push(l); return;
+      }
+      const v = num(last[0]), nv = v * pk;
+      const before = l.slice(0, last.index), after = l.slice(last.index + last[0].length);
+      const um = after.trim().match(UNIT);
+      const unit = um ? um[0] : '';
+      const name = (before + ' ' + (um ? after.trim().slice(um[0].length) : after)).replace(/\s+/g, ' ').replace(/[\s:–—-]+$/, '').trim();
+      const piece = !/^(г|гр|кг|мл|л)/i.test(unit) && PIECE.test(unit + ' ' + name);
+      const nvs = piece ? String(Math.max(1, Math.round(nv))) : fmt(nv);
+      if (!piece && /^(г|гр|g|мл|ml)/i.test(unit)) { t1 += v; t2 += nv; f1w += v * loss; f2w += nv * loss; }
+      else if (piece) { const eg = /білк/i.test(name) ? 30 : /жовт/i.test(name) ? 20 : 50; f1w += v * eg * loss; f2w += nv * eg * loss; }
+      const exact = piece && Math.abs(Math.round(nv) - nv) > 0.05 ? `<br><span class="small">точно ${fmt(nv, 1)}</span>` : '';
+      rows.push(`<tr><td>${esc(name)}</td><td class="n">${esc(fmt(v, 2) + (unit ? ' ' + unit : ''))}</td><td class="n now">${esc(nvs + (unit ? ' ' + unit : ''))}${exact}</td></tr>`);
+      out.push(before + nvs + after);
+    });
+  });
+  if (t1) rows.push(`<tr class="sec"><td>Разом (г і мл)</td><td class="n">${fmt(t1)}</td><td class="n now">${fmt(t2)}</td></tr>`);
+  $('rTab').tBodies[0].innerHTML = rows.join('');
+  recipeW = f1w / 1000;
+  $('rW').innerHTML = f1w ? `<p>Орієнтовна вага готового торта</p><div class="big" style="font-size:28px">${fmt(f1w / 1000, 2)} → ${fmt(f2w / 1000, 2)} кг</div><p class="small">Сума інгредієнтів; бісквіти й коржі втрачають близько 12% ваги при випіканні, яйце ≈ 50 г, білок ≈ 30 г, жовток ≈ 20 г. Декор не враховано.</p>` : '';
+  $('rW').classList.toggle('hide', !f1w);
+  recipeOut = out.join('\n');
+}
+$('rTab').addEventListener('change', e => {
+  const t = e.target; if (!t.classList.contains('pt')) return;
+  partOv[t.dataset.k] = { ...(partOv[t.dataset.k] || {}), [t.dataset.f]: t.value };
+  saved.partOv = partOv; store(); calcRecipe();
+});
+$('rToW').addEventListener('click', () => {
+  if (recipeW && $('r1s').value === 'r') { $('w1d').value = $('r1a').value; $('w1w').value = fmt(recipeW, 2); saved.w1d = $('w1d').value; saved.w1w = $('w1w').value; if (num($('r1h').value)) { $('w1h').value = $('r1h').value; saved.w1h = $('w1h').value; } }
+  show('weight'); scrollTo(0, 0);
+});
+$('rCopy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(recipeOut); $('rCopied').textContent = 'Скопійовано'; }
+  catch (e) { $('rCopied').textContent = 'Не вдалося скопіювати, виділіть таблицю вручну'; }
+  setTimeout(() => $('rCopied').textContent = '', 2500);
+});
+
+/* 2. Торт на вагу */
+function guests() {
+  const a = num($('gA').value), c = num($('gC').value);
+  if (!a && !c) { $('gNote').textContent = ''; return; }
+  const [ga, gc] = $('gF').value.split(',').map(Number);
+  const kg = Math.round((a * ga + c * gc) * 10) / 10;
+  $('w2w').value = String(kg).replace('.', ','); saved.w2w = $('w2w').value; store();
+  $('gNote').innerHTML = `${fmt(a)} дорослих і ${fmt(c)} дітей — торт приблизно <b>${fmt(kg, 1)} кг</b>, вписано в «Потрібна вага».`;
+}
+['gA', 'gC'].forEach(id => $(id).addEventListener('input', guests));
+$('gF').addEventListener('change', guests);
+function calcWeight() {
+  const d1 = num($('w1d').value), w1 = num($('w1w').value), h1 = num($('w1h').value), w2 = num($('w2w').value);
+  if (!d1 || !w1 || !w2) { $('wD').textContent = '—'; $('wInfo').textContent = 'Заповніть діаметр і обидві ваги.'; $('wOpts').innerHTML = ''; return; }
+  const d2 = d1 * Math.sqrt(w2 / w1), k = w2 / w1;
+  $('wD').textContent = fmt(d2, 1) + ' см';
+  $('wInfo').innerHTML = `Рецепт помножити на <b>×${fmt(k, 2)}</b>. Квадратна форма такої ж площі: ${fmt(d2 * Math.sqrt(Math.PI) / 2, 1)}×${fmt(d2 * Math.sqrt(Math.PI) / 2, 1)} см. Це приблизно ${fmt(Math.round(w2 / 0.15))} порцій по 150 г.`;
+  draw($('wPic'), [{ s: 'r', a: d1, label: fmt(d1, 1) + ' см · ' + fmt(w1, 2) + ' кг' }, { s: 'r', a: d2, label: fmt(d2, 1) + ' см · ' + fmt(w2, 2) + ' кг' }]);
+  let lo = STD.filter(x => x <= d2).pop(), hi = STD.find(x => x >= d2);
+  const list = [...new Set([lo, hi].filter(Boolean))];
+  const near = list.reduce((a, b) => Math.abs(b - d2) < Math.abs(a - d2) ? b : a, list[0]);
+  $('wOpts').innerHTML = list.map(d => {
+    const w = w1 * (d / d1) ** 2, rk = (d / d1) ** 2;
+    const hNeed = h1 ? h1 * (d2 / d) ** 2 : 0;
+    return `<div class="opt${d === near ? ' best' : ''}"><b>Форма ${d} см</b>${d === near ? ' · найближча' : ''}<br>
+      При висоті ${h1 ? fmt(h1, 1) + ' см' : 'як зараз'} торт важитиме ≈ <b>${fmt(w, 2)} кг</b>, рецепт ×${fmt(rk, 2)}.<br>
+      ${hNeed ? `Щоб вийшло рівно ${fmt(w2, 2)} кг, висота має бути ≈ <b>${fmt(hNeed, 1)} см</b>.` : ''}</div>`;
+  }).join('');
+}
+
+/* 3. Кругла ↔ квадратна */
+function calcSquare() {
+  const m = mode('sMode'), a = num($('sA').value), b = num($('sB').value);
+  $('sAl').firstChild.textContent = m === 'qr' ? 'Сторона квадратної, см' : 'Діаметр круглої, см';
+  $('sBl').classList.toggle('hide', m !== 'rp');
+  const rows = [];
+  if (!a) { $('sRes').textContent = '—'; $('sTab').tBodies[0].innerHTML = ''; return; }
+  if (m === 'rq') {
+    const q = a * Math.sqrt(Math.PI) / 2;
+    $('sRes').textContent = `${fmt(q, 1)}×${fmt(q, 1)} см`;
+    draw($('sPic'), [{ s: 'r', a, label: 'кругла ' + fmt(a, 1) + ' см' }, { s: 'q', a: q, label: fmt(q, 1) + '×' + fmt(q, 1) }]);
+    STD.filter(x => Math.abs(x - q) <= 4).forEach(x => rows.push([`квадрат ${x}×${x} см`, area('q', x) / area('r', a)]));
+  } else if (m === 'qr') {
+    const d = 2 * a / Math.sqrt(Math.PI);
+    $('sRes').textContent = `кругла ${fmt(d, 1)} см`;
+    draw($('sPic'), [{ s: 'q', a, label: fmt(a, 1) + '×' + fmt(a, 1) }, { s: 'r', a: d, label: 'кругла ' + fmt(d, 1) + ' см' }]);
+    STD.filter(x => Math.abs(x - d) <= 4).forEach(x => rows.push([`кругла ${x} см`, area('r', x) / area('q', a)]));
+  } else {
+    const other = b ? area('r', a) / b : 0;
+    $('sRes').textContent = b ? `${fmt(b, 1)}×${fmt(other, 1)} см` : '—';
+    if (b) draw($('sPic'), [{ s: 'r', a, label: 'кругла ' + fmt(a, 1) + ' см' }, { s: 'p', a: b, b: other, label: fmt(b, 1) + '×' + fmt(other, 1) }]);
+    [[20, 30], [25, 35], [30, 40], [20, 20], [30, 30]].forEach(([x, y]) => rows.push([`рамка ${x}×${y} см`, area('p', x, y) / area('r', a)]));
+  }
+  $('sTab').tBodies[0].innerHTML = rows.map(([n, k]) => `<tr><td>${esc(n)}</td><td class="n now">×${fmt(k, 2)}</td></tr>`).join('');
+}
+
+/* 4. Паска */
+const PASKA = [[60, 50], [70, 55], [85, 60], [90, 90], [100, 85], [110, 85], [110, 110], [120, 100], [130, 100], [140, 110]];
+let qty = saved.qty || {};
+const vol = (d, h) => Math.PI * d * d / 4 * h; // см³
+function coef() {
+  const d = num($('cD').value), h = num($('cH').value), g = num($('cG').value);
+  if (d && h && g) { $('cNote').textContent = `Ваша пропорція: ${fmt(g / vol(d, h), 2)} г тіста на 1 см³ форми. Вибір «тісто займає форму» тепер не враховується.`; return g / vol(d, h); }
+  $('cNote').textContent = '';
+  return num($('pFill').value); // щільність тіста ≈ 1 г/см³
+}
+function calcPaska() {
+  const m = mode('pMode'), c = coef();
+  $('pOne').classList.toggle('hide', m !== 'one'); $('pOneRes').classList.toggle('hide', m !== 'one');
+  $('pMany').classList.toggle('hide', m !== 'many'); $('pManyRes').classList.toggle('hide', m !== 'many');
+  if (m === 'one') {
+    const d = num($('pD').value), h = num($('pH').value);
+    const g = d && h ? vol(d, h) * c : 0;
+    $('pG').textContent = g ? `${fmt(Math.round(g / 5) * 5)} г` : '—';
+    $('pVol').textContent = g ? `Об'єм форми ≈ ${fmt(vol(d, h) / 1000, 2)} л.` : 'Впишіть діаметр і висоту форми.';
+    return;
+  }
+  const total = num($('pKg').value) * 1000;
+  let used = 0;
+  $('pTab').tBodies[0].innerHTML = PASKA.map(([d, h]) => {
+    const g = Math.round(vol(d / 10, h / 10) * c / 5) * 5, key = d + 'x' + h, n = qty[key] || 0;
+    used += g * n;
+    const max = total ? Math.floor(total / g) : 0;
+    return `<tr><td><b>${d}×${h}</b><br><span class="small">з усього тіста: ${max} шт</span></td><td class="n">${g} г</td>
+      <td class="n"><div class="qty" style="justify-content:flex-end"><button data-k="${key}" data-d="-1" aria-label="Менше">−</button><span>${n}</span><button data-k="${key}" data-d="1" aria-label="Більше">+</button></div></td></tr>`;
+  }).join('');
+  const left = total - used;
+  $('pLeft').textContent = left >= 0 ? `Залишок тіста: ${fmt(left / 1000, 2)} кг` : `Не вистачає: ${fmt(-left / 1000, 2)} кг`;
+  $('pLeft').style.color = left >= 0 ? '' : 'var(--ink)';
+  $('pUsed').textContent = `Розподілено ${fmt(used / 1000, 2)} кг з ${fmt(total / 1000, 2)} кг. Діаметр × висота форми, у міліметрах.`;
+}
+$('pTab').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  qty[b.dataset.k] = Math.max(0, (qty[b.dataset.k] || 0) + +b.dataset.d);
+  saved.qty = qty; store(); calcPaska();
+});
+
+function calc() { calcRecipe(); calcWeight(); calcSquare(); calcPaska(); }
+document.addEventListener('input', e => { if (e.target.classList.contains('pt')) return; if (e.target.id) { saved[e.target.id] = e.target.value; store(); } calc(); });
+document.addEventListener('change', e => { if (e.target.classList.contains('pt')) return; if (e.target.id) { saved[e.target.id] = e.target.value; store(); } calc(); });
+seg('sMode', 'sMode', 'rq'); seg('pMode', 'pMode', 'one');
+let lastW = 0;
+const ro = new ResizeObserver(() => { const w = document.body.clientWidth; if (w !== lastW) { lastW = w; calc(); } }); ro.observe(document.body);
+show(saved.tab || 'recipe');
+}
+</script>
+</body>
+</html>

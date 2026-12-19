@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Собівартість</title>
+<meta name="claude:search" content="Калькулятор собівартості для кондитерів: торт на вагу або десерти поштучно (мусові тістечка, макарон, капкейки). Рецепт по частинах — бісквіт, просочення, конфі, мус, крем, ганаш — ціни продуктів, упаковка, світло, час і накладні, ціна за кілограм або за штуку з націнкою. Вибір валюти, мобільна сторінка з малиновими акцентами.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1a1214);--ink:light-dark(#3a2422,#f6e9e6);--mute:light-dark(#86625d,#c7a8a3);
+--acc:light-dark(#d81b60,#ff6f9c);--on-acc:light-dark(#fff,#1a1214);
+--soft:light-dark(#fde4ec,#3a1f28);--line:light-dark(#f0d3da,#4a2c35);--card:light-dark(#fff7f9,#24181b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;
+padding:0 max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+main{max-width:640px;margin:0 auto}
+header{padding:20px 0 8px}
+h1{font:700 clamp(28px,7vw,40px)/1.05 Unbounded,system-ui,sans-serif;margin:0 0 6px}
+h2{font:600 19px/1.2 Unbounded,system-ui,sans-serif;margin:0 0 12px}
+header p{margin:0;color:var(--mute)}
+nav{display:flex;gap:8px;overflow-x:auto;padding:14px 0;position:sticky;top:0;background:var(--bg);z-index:2;scrollbar-width:none}
+nav button{flex:none;border:2px solid var(--acc);background:transparent;color:var(--acc);border-radius:999px;padding:0 16px;min-height:44px;font:800 15px Manrope,sans-serif;cursor:pointer}
+nav button[aria-selected=true]{background:var(--acc);color:var(--on-acc)}
+section{display:none}section.on{display:block}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute)}
+input,select,textarea{display:block;width:100%;margin-top:4px;font:16px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px}
+textarea{min-height:190px;line-height:1.6;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.res{background:var(--soft);border-radius:18px;padding:16px;margin:0 0 14px}
+.big{font:700 clamp(30px,8vw,44px)/1.05 Unbounded,system-ui,sans-serif;color:var(--acc);margin:2px 0 6px}
+.res p{margin:4px 0}
+svg.pic{display:block;width:100%;height:230px;margin:4px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+td.now{font-weight:800;color:var(--acc)}
+tr.sec td{font-weight:800;padding-top:14px}
+.pd{font-weight:600;font-size:14px;color:var(--mute);display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pd input{display:inline-block;width:64px;min-height:40px;margin:0;padding:6px 8px;text-align:center}
+.btn{border:0;background:var(--acc);color:var(--on-acc);border-radius:12px;min-height:46px;padding:0 18px;font:800 15px Manrope,sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--acc);border:2px solid var(--acc)}
+.small{font-size:13px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.seg button{flex:1 1 auto;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;min-height:44px;padding:0 12px;font:600 14px Manrope,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--acc);background:var(--soft);color:var(--acc);font-weight:800}
+.opts{display:grid;gap:10px}
+.opt{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--bg)}
+.opt b{font-size:17px}
+.opt.best{border-color:var(--acc)}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--acc);background:transparent;color:var(--acc);font:800 20px Manrope,sans-serif;cursor:pointer}
+.qty span{min-width:24px;text-align:center;font-weight:800}
+.hide{display:none}
+@media(prefers-reduced-motion:no-preference){nav button,.seg button{transition:background .15s}}
+
+.seg.big2{margin:8px 0 14px;position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0}
+.seg.big2 button{min-height:50px;font-size:16px}
+h2.step{font-size:22px;margin:22px 0 8px}
+h2.h3{font-size:16px}
+.part{padding:0;overflow:hidden}
+.part summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;font:600 17px/1.2 Unbounded,system-ui,sans-serif;list-style:none;min-height:52px}
+.part summary::-webkit-details-marker{display:none}
+.part summary::before{content:'▸';color:var(--acc);font-size:16px;transition:transform .15s}
+.part[open] summary::before{transform:rotate(90deg)}
+.part summary .pn{flex:1}
+.part summary .pc{font:800 15px Manrope,sans-serif;color:var(--mute);white-space:nowrap}
+.part.used summary .pc{color:var(--acc)}
+.part:not(.used) summary{color:var(--mute)}
+.items{padding:0 12px;display:grid;gap:8px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) 78px 46px 40px;gap:6px;align-items:center}
+.it input{margin:0;min-height:44px;padding:8px 10px}
+.it input[data-f=q]{text-align:right}
+.u{height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--soft);color:var(--acc);font:800 15px Manrope,sans-serif;cursor:pointer}
+.pbtn{display:flex;gap:6px;flex-wrap:wrap;padding:12px;margin:0}
+.btn.sm{min-height:40px;padding:0 10px;font-size:13px;border-width:1.5px}
+input.ren{margin:10px 12px 0;width:calc(100% - 24px);font-weight:800}
+.pr .prh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.pr .prr{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-top:6px}
+.pr .prr label{font-size:12px}
+.pr .prr input{margin-top:2px}
+.pr .c{color:var(--acc);font-size:16px;min-width:64px;text-align:right;padding-bottom:12px}
+.x{flex:none;width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--mute);font:800 18px Manrope,sans-serif;cursor:pointer}
+.pk{display:grid;grid-template-columns:minmax(0,1fr) 100px 40px;gap:8px;align-items:center}
+.pk input{margin:0}
+td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
+@media(prefers-reduced-motion:reduce){.part summary::before{transition:none}}
+.seg.big2 button[aria-pressed=true]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>.tg-back{display:inline-block;margin:14px 0 0;color:var(--acc);font:800 15px Manrope,sans-serif;text-decoration:none;min-height:44px;line-height:44px}html.in-tg .tg-back{display:none}</style>
+</head>
+<body>
+<main>
+<script>(function(){var t=window.Telegram&&Telegram.WebApp;if(!t||!t.initData)return;document.documentElement.classList.add('in-tg');t.ready();t.expand();t.BackButton.show();t.BackButton.onClick(function(){location.href='../'})})()</script>
+<a class="tg-back" href="../">← Меню</a>
+<header>
+<h1>Собівартість</h1>
+<p>Помічник кондитера: скільки коштує ваш торт чи десерт і за скільки його продавати</p>
+</header>
+
+<div class="seg big2" id="mode">
+<button data-m="cake" aria-pressed="true">Торт на вагу</button>
+<button data-m="piece" aria-pressed="false">Десерти поштучно</button>
+</div>
+
+<div class="box">
+<div class="row">
+<label>Валюта<select id="cCur">
+<option value="UAH">Гривня, грн</option>
+<option value="PLN">Злотий, zł</option>
+<option value="EUR">Євро, €</option>
+<option value="GBP">Фунт, £</option>
+<option value="USD">Долар, $</option>
+<option value="CZK">Чеська крона, Kč</option>
+<option value="RUB">Рубль, ₽</option>
+<option value="KZT">Тенге, ₸</option>
+<option value="MDL">Лей, лей</option>
+<option value="GEL">Ларі, ₾</option>
+<option value="CAD">Канадський долар, C$</option>
+<option value="OTHER">Інша</option>
+</select></label>
+<label id="cCurOwnL" class="hide">Позначення валюти<input id="cCurOwn" placeholder="наприклад CHF" maxlength="6"></label>
+<label id="tplL" class="hide">Що рахуємо<select id="tpl">
+<option value="mousse">Мусові тістечка</option>
+<option value="macaron">Макарон</option>
+<option value="cupcake">Капкейки</option>
+<option value="empty">Свій рецепт з нуля</option>
+</select></label>
+</div>
+</div>
+
+<h2 class="step">1. Рецепт по частинах</h2>
+<p class="small">Впишіть, скільки чого берете. Якщо якоїсь частини у вашому десерті немає, просто залиште її порожньою: вона не порахується. Інгредієнти можна прибрати хрестиком або додати свої.</p>
+<div id="parts"></div>
+<p style="margin:0 0 18px;display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn ghost" id="addPart">+ Додати частину</button>
+<button class="btn ghost" id="resetParts">Почати заново</button>
+</p>
+
+<h2 class="step">2. Ціни продуктів</h2>
+<div class="box">
+<p class="small" id="pricesHint">Тут з'являться продукти, які ви вписали в рецепт. Ціну кожного продукту пишете один раз: калькулятор запам'ятає її на цьому телефоні.</p>
+<div id="prices" class="opts"></div>
+</div>
+
+<h2 class="step">3. Інші витрати</h2>
+<div class="box">
+<h2 class="h3" id="packH">Упаковка, декор, витратні</h2>
+<p class="small" id="packHint">Коробка, підкладка, топер, мішки, пергамент, плівка, рукавички. Складний декор (фігурки, квіти) теж сюди.</p>
+<div id="cPack" class="opts"></div>
+<p style="margin:12px 0 0"><button class="btn ghost" id="cPackAdd">+ Додати</button></p>
+</div>
+<div class="box">
+<h2 class="h3">Світло та комунальні</h2>
+<p class="small">Потужність × години × тариф. Потужність духовки є в інструкції або на наліпці (2 кВт = 2000 Вт).</p>
+<div class="row">
+<label>Духовка, кВт<input id="eKw" inputmode="decimal" value="2"></label>
+<label>Працювала, год<input id="eH" inputmode="decimal" value="1,5"></label>
+<label>Тариф за кВт·год, <span class="cur">грн</span><input id="eT" inputmode="decimal" value="4,32"></label>
+<label>Міксер, вода, газ, <span class="cur">грн</span><input id="eOther" inputmode="decimal" value="20"></label>
+</div>
+</div>
+<div class="box">
+<h2 class="h3">Мій час</h2>
+<p class="small">Тільки активна робота: випікання, крем, складання, декор, пакування, прибирання. Час, поки десерт стабілізується в холодильнику, не рахуйте.</p>
+<div class="row">
+<label>Годин роботи<input id="tH" inputmode="decimal" value="4"></label>
+<label>Моя година, <span class="cur">грн</span><input id="tR" inputmode="decimal" value="150"></label>
+</div>
+</div>
+<div class="box">
+<h2 class="h3">Накладні витрати</h2>
+<p class="small">Реклама, оренда, ремонт і заміна техніки, інтернет, програми за місяць ділимо на кількість замовлень.</p>
+<div class="row">
+<label>За місяць, <span class="cur">грн</span><input id="oM" inputmode="decimal" value="3000"></label>
+<label>Замовлень за місяць<input id="oN" inputmode="decimal" value="30"></label>
+</div>
+</div>
+
+<h2 class="step">4. Результат</h2>
+<div class="box">
+<div class="row">
+<label id="kgL">Вага готового торта, кг<input id="cKg" inputmode="decimal" placeholder=""></label>
+<label id="pcsL" class="hide">Готових штук з рецепта<input id="pcs" inputmode="decimal" value="12"></label>
+</div>
+<p class="small" id="kgNote"></p>
+</div>
+<div class="res">
+<p>Повна собівартість</p>
+<div class="big" id="cTotal">—</div>
+<p id="cUnit"></p>
+<table id="cTab" style="margin-top:8px"><tbody></tbody></table>
+<p class="small" id="cOnlyFood"></p>
+</div>
+<div class="box">
+<h2>Ціна для клієнта</h2>
+<div class="row">
+<label>Націнка, %<input id="mP" inputmode="decimal" value="30"></label>
+</div>
+<div class="opts" id="cPrice" style="margin-top:12px"></div>
+<p class="small">Націнка рахується від собівартості: 1000 + 30% = 1300. Маржа — це частка прибутку в ціні: щоб прибуток був 30% від ціни, треба 1000 ÷ 0,7 = 1429. Не забудьте про податок і комісії, якщо вони у вас є.</p>
+<p style="margin-top:14px"><button class="btn" id="cCopy">Скопіювати розрахунок</button> <span class="small" id="cCopied"></span></p>
+</div>
+<p class="small">Усе, що ви вписали, зберігається тільки на цьому телефоні. Торт і десерти рахуються окремо: можна перемикатися, нічого не зітреться.</p>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const num = v => { const x = parseFloat(String(v).replace(',', '.').replace(/\s/g, '')); return isFinite(x) && x > 0 ? x : 0; };
+const fmt = (x, d) => {
+  if (!isFinite(x)) return '—';
+  if (d === undefined) d = x >= 10 ? 0 : x >= 1 ? 1 : 2;
+  return x.toLocaleString('uk-UA', { maximumFractionDigits: d });
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pkey = n => String(n).toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+
+/* збереження */
+const KEY = 'kozina-cost-v1';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
+document.querySelectorAll('input,select').forEach(el => { if (el.id && saved[el.id] !== undefined) el.value = saved[el.id]; });
+
+/* валюта */
+const CUR = { UAH: ['грн', 0, '4,32'], PLN: ['zł', 2], EUR: ['€', 2], GBP: ['£', 2, '', 1], USD: ['$', 2, '', 1], CZK: ['Kč', 0], RUB: ['₽', 0], KZT: ['₸', 0], MDL: ['лей', 2], GEL: ['₾', 2], CAD: ['C$', 2, '', 1], OTHER: ['', 2] };
+const cur = () => { const k = $('cCur').value, c = CUR[k] || CUR.UAH; return { sym: k === 'OTHER' ? $('cCurOwn').value.trim() : c[0], d: c[1], pre: !!c[3] }; };
+const money = (x, small) => {
+  const c = cur(), d = x < 1000 || small ? c.d : 0;
+  const v = fmt(Math.round(x * 10 ** d) / 10 ** d, d);
+  return !c.sym ? v : c.pre ? c.sym + v : v + ' ' + c.sym;
+};
+let lastCur = $('cCur').value;
+function curUI() {
+  const k = $('cCur').value, c = cur();
+  $('cCurOwnL').classList.toggle('hide', k !== 'OTHER');
+  document.querySelectorAll('.cur').forEach(e => e.textContent = c.sym || 'сума');
+  if (k !== lastCur) {
+    const t = $('eT');
+    if (t.value === (CUR[lastCur][2] || '') || !num(t.value)) { t.value = CUR[k][2] || ''; saved.eT = t.value; }
+    lastCur = k; saved.cCur = k; store();
+  }
+  $('eT').placeholder = k === 'UAH' ? '' : 'з вашого рахунку';
+}
+
+/* шаблони рецептів */
+const P = (name, list) => ({ name, items: list.map(x => { const [n, u] = x.split('|'); return { n, q: '', u: u || 'г' }; }) });
+const TPL = {
+  cake: () => [
+    P('Бісквіт', ['Яйця|шт', 'Цукор', 'Борошно', 'Молоко|мл', 'Олія|мл', 'Розпушувач']),
+    P('Просочення', ['Вода|мл', 'Цукор', 'Ром, алкоголь або сік|мл']),
+    P('Конфі', ['Пюре ягідне', 'Цукор', 'Пектин NH']),
+    P('Мус', ['Пюре ягідне', 'Цукор', 'Вершки 33%|мл']),
+    P('Крем', ['Крем-сир', 'Цукрова пудра', 'Вершки 33%|мл']),
+    P('Ганаш', ['Шоколад', 'Вершки 33%|мл', 'Вершкове масло'])
+  ],
+  mousse: () => [
+    P('Основа (бісквіт або сабле)', ['Яйця|шт', 'Цукор', 'Борошно', 'Вершкове масло']),
+    P('Конфі', ['Пюре ягідне', 'Цукор', 'Пектин NH']),
+    P('Мус', ['Пюре ягідне', 'Цукор', 'Вершки 33%|мл', 'Желатин']),
+    P('Покриття (велюр або глазур)', ['Шоколад', 'Какао-масло', 'Барвник'])
+  ],
+  macaron: () => [
+    P('Черепашки', ['Мигдальне борошно', 'Цукрова пудра', 'Білки', 'Цукор', 'Вода|мл', 'Барвник']),
+    P('Начинка (ганаш)', ['Шоколад', 'Вершки 33%|мл', 'Вершкове масло']),
+    P('Серединка (конфі)', ['Пюре ягідне', 'Цукор', 'Пектин NH'])
+  ],
+  cupcake: () => [
+    P('Тісто', ['Яйця|шт', 'Цукор', 'Борошно', 'Вершкове масло', 'Молоко|мл', 'Розпушувач']),
+    P('Начинка', ['Пюре ягідне', 'Цукор', 'Пектин NH']),
+    P('Крем-шапочка', ['Крем-сир', 'Цукрова пудра', 'Вершки 33%|мл'])
+  ],
+  empty: () => [P('Частина 1', ['', '', ''])]
+};
+const PACK0 = {
+  cake: [{ n: 'Коробка', p: '' }, { n: 'Підкладка', p: '' }, { n: 'Кондитерські мішки, пергамент, плівка', p: '' }, { n: 'Топер, декор', p: '' }],
+  piece: [{ n: 'Коробка на всю партію', p: '' }, { n: 'Капсули, підкладки', p: '' }, { n: 'Мішки, плівка, рукавички', p: '' }]
+};
+saved.rec = saved.rec || {};
+saved.pack = saved.pack || {};
+const prices = saved.prices = saved.prices || {};
+const mode = () => $('mode').querySelector('[aria-pressed=true]').dataset.m;
+const recKey = () => mode() === 'cake' ? 'cake' : $('tpl').value;
+const rec = () => saved.rec[recKey()] || (saved.rec[recKey()] = TPL[recKey()]());
+const pack = () => saved.pack[mode()] || (saved.pack[mode()] = PACK0[mode()].map(o => ({ ...o })));
+
+/* 1. Рецепт */
+const UNITS = ['г', 'мл', 'шт'];
+const itemCost = it => { const p = prices[pkey(it.n)]; return p && num(p.p) && num(p.w) ? num(p.p) / num(p.w) * num(it.q) : 0; };
+const partCost = p => p.items.reduce((s, it) => s + itemCost(it), 0);
+function renderParts() {
+  $('parts').innerHTML = rec().map((p, i) => {
+    const used = p.items.some(it => num(it.q));
+    return `<details class="part box${used ? ' used' : ''}" data-p="${i}"${p.open !== false ? ' open' : ''}>
+    <summary><span class="pn">${esc(p.name || 'Без назви')}</span><b class="pc"></b></summary>
+    <div class="items">${p.items.map((it, j) => `<div class="it" data-j="${j}">
+      <input data-f="n" value="${esc(it.n)}" placeholder="Інгредієнт" aria-label="Інгредієнт">
+      <input data-f="q" inputmode="decimal" value="${esc(it.q)}" placeholder="0" aria-label="Скільки">
+      <button class="u" data-unit="${j}" aria-label="Одиниці, натисніть, щоб змінити">${esc(it.u)}</button>
+      <button class="x" data-del="${j}" aria-label="Прибрати">×</button></div>`).join('')}</div>
+    <p class="pbtn"><button class="btn ghost sm" data-add>+ Інгредієнт</button>
+    <button class="btn ghost sm" data-ren>Змінити назву</button>
+    <button class="btn ghost sm" data-delp aria-label="Прибрати частину">Прибрати</button></p>
+  </details>`;
+  }).join('');
+  updParts();
+}
+function updParts() {
+  document.querySelectorAll('.part').forEach(el => {
+    const p = rec()[+el.dataset.p], c = partCost(p), used = p.items.some(it => num(it.q));
+    el.classList.toggle('used', used);
+    el.querySelector('.pc').textContent = c ? money(c, true) : used ? 'вкажіть ціни ↓' : 'немає';
+  });
+}
+const save = () => store();
+$('parts').addEventListener('input', e => {
+  const t = e.target, row = t.closest('.it'); if (!row) return;
+  const p = rec()[+t.closest('.part').dataset.p];
+  p.items[+row.dataset.j][t.dataset.f] = t.value; save(); updParts(); calc();
+});
+$('parts').addEventListener('change', e => { if (e.target.closest('.it')) renderPrices(); });
+$('parts').addEventListener('toggle', e => { const el = e.target; if (!el.classList || !el.classList.contains('part')) return; rec()[+el.dataset.p].open = el.open; save(); }, true);
+$('parts').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const el = b.closest('.part'), parts = rec(), p = parts[+el.dataset.p];
+  if (b.dataset.unit !== undefined) { const it = p.items[+b.dataset.unit]; it.u = UNITS[(UNITS.indexOf(it.u) + 1) % 3]; b.textContent = it.u; save(); renderPrices(); calc(); return; }
+  if (b.dataset.del !== undefined) p.items.splice(+b.dataset.del, 1);
+  else if (b.hasAttribute('data-add')) p.items.push({ n: '', q: '', u: 'г' });
+  else if (b.hasAttribute('data-delp')) parts.splice(+el.dataset.p, 1);
+  else if (b.hasAttribute('data-ren')) { renamePart(el); return; }
+  else return;
+  save(); renderParts(); renderPrices(); calc();
+  if (b.hasAttribute('data-add')) { const ins = el.parentNode.querySelectorAll(`.part[data-p="${el.dataset.p}"] .it input[data-f=n]`); ins[ins.length - 1]?.focus(); }
+});
+function renamePart(el) {
+  const s = el.querySelector('summary .pn'), p = rec()[+el.dataset.p];
+  const inp = document.createElement('input');
+  inp.value = p.name; inp.className = 'ren'; inp.setAttribute('aria-label', 'Назва частини');
+  el.querySelector('.pbtn').before(inp); inp.focus(); inp.select();
+  const done = () => { p.name = inp.value.trim() || p.name; save(); s.textContent = p.name; inp.remove(); };
+  inp.addEventListener('blur', done); inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') inp.blur(); });
+}
+$('addPart').addEventListener('click', () => {
+  rec().push({ name: 'Нова частина', items: [{ n: '', q: '', u: 'г' }, { n: '', q: '', u: 'г' }, { n: '', q: '', u: 'г' }] });
+  save(); renderParts();
+  const all = document.querySelectorAll('.part'); renamePart(all[all.length - 1]);
+});
+$('resetParts').addEventListener('click', () => {
+  const b = $('resetParts');
+  if (b.dataset.sure) { saved.rec[recKey()] = TPL[recKey()](); delete b.dataset.sure; b.textContent = 'Почати заново'; save(); renderParts(); renderPrices(); calc(); return; }
+  b.dataset.sure = 1; b.textContent = 'Так, очистити кількості';
+  setTimeout(() => { delete b.dataset.sure; b.textContent = 'Почати заново'; }, 4000);
+});
+
+/* 2. Ціни */
+function usedItems() {
+  const m = {};
+  rec().forEach(p => p.items.forEach(it => {
+    if (!it.n.trim() || !num(it.q)) return;
+    const k = pkey(it.n);
+    if (!m[k]) m[k] = { n: it.n.trim(), q: 0, u: it.u };
+    m[k].q += num(it.q);
+  }));
+  return Object.entries(m);
+}
+function renderPrices() {
+  const list = usedItems();
+  $('pricesHint').textContent = list.length ? 'Ціна упаковки і скільки в ній. Наприклад, шоколад 450 за 500 г. Ціну кожного продукту пишете один раз: калькулятор запам\'ятає її на цьому телефоні.' : 'Тут з\'являться продукти, які ви вписали в рецепт. Ціну кожного продукту пишете один раз: калькулятор запам\'ятає її на цьому телефоні.';
+  const box = $('prices'), have = {};
+  box.querySelectorAll('.pr').forEach(el => have[el.dataset.k] = el);
+  let prev = null;
+  list.forEach(([k, it]) => {
+    let el = have[k];
+    if (!el) {
+      const p = prices[k] || {};
+      el = document.createElement('div'); el.className = 'opt pr'; el.dataset.k = k;
+      el.innerHTML = `<div class="prh"><b>${esc(it.n)}</b><span class="small q"></span></div>
+      <div class="prr"><label>Ціна, <span class="cur"></span><input data-f="p" inputmode="decimal" value="${esc(p.p || '')}"></label>
+      <label><span class="wl"></span><input data-f="w" inputmode="decimal" value="${esc(p.w || '')}"></label>
+      <b class="c"></b></div>`;
+    }
+    delete have[k];
+    el.querySelector('.q').textContent = `у рецепті ${fmt(it.q, 1)} ${it.u}`;
+    el.querySelector('.wl').textContent = `за скільки ${it.u}`;
+    el.querySelector('input[data-f=w]').placeholder = it.u === 'шт' ? '10' : '1000';
+    if (prev ? prev.nextSibling !== el : box.firstChild !== el) prev ? prev.after(el) : box.prepend(el);
+    prev = el;
+  });
+  Object.values(have).forEach(el => { if (!el.contains(document.activeElement)) el.remove(); });
+  curUI(); updPrices();
+}
+function updPrices() {
+  const list = Object.fromEntries(usedItems());
+  document.querySelectorAll('.pr').forEach(el => {
+    const it = list[el.dataset.k], p = prices[el.dataset.k];
+    const c = it && p && num(p.p) && num(p.w) ? num(p.p) / num(p.w) * it.q : 0;
+    el.querySelector('.c').textContent = c ? money(c, true) : '—';
+  });
+}
+$('prices').addEventListener('input', e => {
+  const t = e.target, el = t.closest('.pr'); if (!el) return;
+  const k = el.dataset.k; prices[k] = { ...(prices[k] || {}), [t.dataset.f]: t.value };
+  save(); updPrices(); updParts(); calc();
+});
+
+/* 3. Упаковка */
+function renderPack() {
+  $('cPack').innerHTML = pack().map((o, i) => `<div class="pk" data-i="${i}">
+    <input data-f="n" value="${esc(o.n)}" placeholder="Назва" aria-label="Назва">
+    <input data-f="p" inputmode="decimal" value="${esc(o.p)}" placeholder="0" aria-label="Сума">
+    <button class="x" data-del="${i}" aria-label="Прибрати">×</button></div>`).join('');
+}
+$('cPack').addEventListener('input', e => { const t = e.target, el = t.closest('.pk'); if (!el) return; pack()[+el.dataset.i][t.dataset.f] = t.value; save(); calc(); });
+$('cPack').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; pack().splice(+b.dataset.del, 1); save(); renderPack(); calc(); });
+$('cPackAdd').addEventListener('click', () => { pack().push({ n: '', p: '' }); save(); renderPack(); const a = $('cPack').querySelectorAll('input[data-f=n]'); a[a.length - 1].focus(); });
+
+/* 4. Результат */
+let out = '';
+function calc() {
+  curUI();
+  const piece = mode() === 'piece';
+  const food = rec().reduce((s, p) => s + partCost(p), 0);
+  const pk = pack().reduce((s, o) => s + num(o.p), 0);
+  const el = num($('eKw').value) * num($('eH').value) * num($('eT').value) + num($('eOther').value);
+  const work = num($('tH').value) * num($('tR').value);
+  const oN = num($('oN').value), over = oN ? num($('oM').value) / oN : 0;
+  const total = food + pk + el + work + over;
+  const grams = rec().reduce((s, p) => s + p.items.reduce((a, it) => a + (it.u === 'шт' ? (/яй/i.test(it.n) ? 50 : 0) * num(it.q) : num(it.q)), 0), 0);
+  const missing = usedItems().filter(([k]) => !(prices[k] && num(prices[k].p) && num(prices[k].w))).map(([, it]) => it.n);
+  $('cKg').placeholder = grams ? fmt(grams / 1000, 2) : '';
+  const kg = num($('cKg').value) || grams / 1000;
+  const pcs = num($('pcs').value);
+  $('kgNote').textContent = piece ? (pcs && grams ? `Одна штука ≈ ${fmt(grams / pcs)} г тіста й начинок.` : '') :
+    grams ? (num($('cKg').value) ? '' : `Порахувала за сумою інгредієнтів: ${fmt(grams / 1000, 2)} кг (яйце ≈ 50 г). Готовий торт трохи легший через випаровування, тому краще зважте його і впишіть точну вагу.`) : 'Впишіть вагу готового торта або заповніть рецепт.';
+  const unit = piece ? pcs : kg, uName = piece ? '1 шт' : '1 кг';
+  $('cTotal').textContent = total ? money(total) : '—';
+  $('cUnit').innerHTML = total && unit ? `Собівартість ${uName}: <b>${money(total / unit, true)}</b>` + (piece ? ` (усього ${fmt(pcs)} шт)` : '') : '';
+  const items = [['Продукти', food], [piece ? 'Упаковка на партію' : 'Упаковка, декор, витратні', pk], ['Світло та комунальні', el], ['Мій час', work], ['Накладні', over]];
+  $('cTab').tBodies[0].innerHTML = total ? items.map(([n, v]) => `<tr><td>${n}<div class="bar" style="width:${Math.round(v / total * 100)}%"></div></td><td class="n">${money(v)}</td><td class="n small">${fmt(v / total * 100, 0)}%</td></tr>`).join('') : '';
+  $('cOnlyFood').textContent = (missing.length ? `Ще немає ціни для: ${missing.join(', ')}. ` : '') + (total && food ? `Якщо рахувати тільки продукти, вийшло б ${money(food)}, тобто лише ${fmt(food / total * 100, 0)}% справжньої собівартості.` : '');
+  const mp = num($('mP').value);
+  const price = total * (1 + mp / 100), marg = mp < 100 ? total / (1 - mp / 100) : 0;
+  $('cPrice').innerHTML = total ? `<div class="opt best"><b>Ціна з націнкою ${fmt(mp, 1)}%: ${money(price)}</b>${unit ? `<br>За ${uName}: <b>${money(price / unit, true)}</b>` : ''}<br><span class="small">Прибуток понад усі витрати: ${money(price - total)}</span></div>`
+    + (marg ? `<div class="opt"><b>Якщо ${fmt(mp, 1)}% — це маржа: ${money(marg)}</b>${unit ? `<br>За ${uName}: ${money(marg / unit, true)}` : ''}</div>` : '') : '';
+  const recipeLines = rec().filter(p => p.items.some(it => num(it.q))).map(p => `${p.name}: ${money(partCost(p), true)}`);
+  out = [piece ? `Собівартість: ${$('tpl').selectedOptions[0].text.toLowerCase()}, ${fmt(pcs)} шт` : `Собівартість торта ${fmt(kg, 2)} кг`, ...recipeLines.map(l => '  ' + l), ...items.map(([n, v]) => `${n}: ${money(v)}`), `Разом: ${money(total)}`, unit ? `${uName}: ${money(total / unit, true)}` : '', `Ціна з націнкою ${fmt(mp, 1)}%: ${money(price)}` + (unit ? ` (${money(price / unit, true)} за ${uName})` : '')].filter(Boolean).join('\n');
+}
+$('cCopy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(out); $('cCopied').textContent = 'Скопійовано'; }
+  catch (e) { $('cCopied').textContent = 'Не вдалося скопіювати'; }
+  setTimeout(() => $('cCopied').textContent = '', 2500);
+});
+
+/* режими */
+function setMode(m) {
+  $('mode').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
+  saved.mode = m; store();
+  const piece = m === 'piece';
+  $('tplL').classList.toggle('hide', !piece);
+  $('kgL').classList.toggle('hide', piece); $('pcsL').classList.toggle('hide', !piece);
+  $('packHint').textContent = piece ? 'На всю партію: коробки, капсули, підкладки, мішки, плівка. Калькулятор сам поділить на кількість штук.' : 'Коробка, підкладка, топер, мішки, пергамент, плівка, рукавички. Складний декор (фігурки, квіти) теж сюди.';
+  renderParts(); renderPrices(); renderPack(); calc();
+}
+$('mode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); });
+$('tpl').addEventListener('change', () => { saved.tpl = $('tpl').value; store(); renderParts(); renderPrices(); calc(); });
+const isDyn = t => t.closest('#parts,#prices,#cPack');
+document.addEventListener('input', e => { if (isDyn(e.target)) return; if (e.target.id) { saved[e.target.id] = e.target.value; store(); } if (e.target.id === 'cCur' || e.target.id === 'cCurOwn') { renderPrices(); updParts(); } calc(); });
+document.addEventListener('change', e => { if (isDyn(e.target)) return; if (e.target.id) { saved[e.target.id] = e.target.value; store(); } if (e.target.id === 'cCur') { renderPrices(); updParts(); } calc(); });
+setMode(saved.mode || 'cake');
+}
+
+</script>
+</body>
+</html>
