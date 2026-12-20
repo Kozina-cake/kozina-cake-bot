@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Собівартість</title>
-<meta name="claude:search" content="Калькулятор собівартості для кондитерів: торт на вагу або десерти поштучно (мусові тістечка, макарон, капкейки). Рецепт по частинах — бісквіт, просочення, конфі, мус, крем, ганаш — ціни продуктів, упаковка, світло, час і накладні, окремий блок декору (вафельний папір, мастика, фігурки, топери, ламбет) з часом на роботу й логістику, амортизація техніки, відсоток на навчання, податок, ціна за кілограм або за штуку з націнкою. Вибір валюти, мобільна сторінка з малиновими акцентами.">
+<meta name="claude:search" content="Калькулятор собівартості для кондитерів: торт на вагу або десерти поштучно (мусові тістечка, макарон, капкейки). Рецепт по частинах — бісквіт, просочення, конфі, мус, крем, ганаш — ціни продуктів, упаковка, світло, час і накладні, окремий блок декору (вафельний папір, мастика, фігурки, топери, ламбет) з часом на роботу й логістику, амортизація техніки, відсоток на навчання, податок, збереження розрахунків під назвою, ціна за кілограм або за штуку з націнкою. Вибір валюти, мобільна сторінка з малиновими акцентами.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -103,6 +103,13 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 .dk label input{margin-top:2px}
 .note{background:var(--soft);border-left:4px solid var(--acc);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-weight:600;font-size:15px}
 .chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:800}
+.pk2 .pc2{grid-column:1/3;font-size:14px;color:var(--acc);text-align:right}
+.svh{cursor:pointer;font:600 17px/1.2 Unbounded,system-ui,sans-serif;min-height:30px;list-style:none}
+.svh::-webkit-details-marker{display:none}
+.svh::before{content:'▸ ';color:var(--acc)}
+#saves[open] .svh::before{content:'▾ '}
+#saves[open] .svh{margin-bottom:10px}
+.sv{display:grid;grid-template-columns:minmax(0,1fr) auto 40px;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--bg)}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>.tg-back{display:inline-block;margin:14px 0 0;color:var(--acc);font:800 15px Manrope,sans-serif;text-decoration:none;min-height:44px;line-height:44px}html.in-tg .tg-back{display:none}</style>
@@ -115,6 +122,15 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 <h1>Собівартість</h1>
 <p>Помічник кондитера: скільки коштує ваш торт чи десерт і за скільки його продавати</p>
 </header>
+
+<details class="box" id="saves">
+<summary class="svh">Мої розрахунки <span id="savesCount"></span></summary>
+<p class="small">Збережіть розрахунок кожного торта окремо: «Медовик 2 кг», «Фісташка-малина», «Макарон 24 шт». Потім відкривайте його одним натисканням.</p>
+<div class="row"><label>Назва розрахунку<input id="saveName" placeholder="наприклад, Медовик 2 кг" maxlength="60"></label></div>
+<p style="margin:10px 0"><button class="btn" id="saveBtn">Зберегти поточний розрахунок</button></p>
+<p class="small" id="saveMsg" aria-live="polite"></p>
+<div id="savesList" class="opts"></div>
+</details>
 
 <div class="seg big2" id="mode">
 <button data-m="cake" aria-pressed="true">Торт на вагу</button>
@@ -165,6 +181,7 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 <h2 class="step">3. Інші витрати</h2>
 <div class="box">
 <h2 class="h3" id="packH">Упаковка і витратні</h2>
+<p class="small">Ціна за 1 штуку і скільки штук. Наприклад, коробка 45 × 1, підкладка 20 × 1.</p>
 <p class="small" id="packHint">Коробка, підкладка, мішки, пергамент, плівка, рукавички. Декор рахується окремо, у блоці «Декор».</p>
 <div id="cPack" class="opts"></div>
 <p style="margin:12px 0 0"><button class="btn ghost" id="cPackAdd">+ Додати</button></p>
@@ -194,6 +211,7 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 <label>За місяць, <span class="cur">грн</span><input id="oM" inputmode="decimal" value="3000"></label>
 <label>Замовлень за місяць<input id="oN" inputmode="decimal" value="30"></label>
 </div>
+<p class="small">Пишіть, скільки замовлень у вас реально буває за місяць. Якщо 2, так і пишіть 2: тоді кожен торт бере на себе більшу частину витрат, і це чесно.</p>
 </div>
 <div class="box">
 <h2 class="h3">Амортизація техніки</h2>
@@ -262,6 +280,9 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 <div class="row">
 <label>Націнка, %<input id="mP" inputmode="decimal" value="30"></label>
 <label>Податок, % від ціни<input id="tax" inputmode="decimal" value="5"></label>
+</div>
+<p class="small" style="margin-top:6px">Немає ФОП чи податку — поставте 0.</p>
+<div class="row">
 </div>
 <div class="opts" id="cPrice" style="margin-top:12px"></div>
 <p class="small">Націнка рахується від собівартості: 1000 + 30% = 1300. Маржа — це частка прибутку в ціні: щоб прибуток був 30% від ціни, треба 1000 ÷ 0,7 = 1429. Податок рахується від ціни продажу: наприклад, ФОП 3 групи в Україні платить 5% з виручки. Якщо ви платите фіксовану суму або живете в іншій країні, впишіть свій відсоток або 0.</p>
@@ -494,14 +515,21 @@ $('prices').addEventListener('input', e => {
 
 /* 3. Упаковка */
 function renderPack() {
-  $('cPack').innerHTML = pack().map((o, i) => `<div class="pk" data-i="${i}">
-    <input data-f="n" value="${esc(o.n)}" placeholder="Назва" aria-label="Назва">
-    <input data-f="p" inputmode="decimal" value="${esc(o.p)}" placeholder="0" aria-label="Сума">
+  $('cPack').innerHTML = pack().map((o, i) => `<div class="dk pk2" data-i="${i}">
+    <input data-f="n" value="${esc(o.n)}" placeholder="Що саме" aria-label="Що саме">
+    <label>Ціна за 1 шт, <span class="cur">${esc(cur().sym || 'сума')}</span><input data-f="p" inputmode="decimal" value="${esc(o.p)}" placeholder="ціна"></label>
+    <label>Скільки шт<input data-f="q" inputmode="decimal" value="${esc(o.q || '')}" placeholder="1"></label>
+    <b class="pc2"></b>
     <button class="x" data-del="${i}" aria-label="Прибрати">×</button></div>`).join('');
+  updPack();
 }
-$('cPack').addEventListener('input', e => { const t = e.target, el = t.closest('.pk'); if (!el) return; pack()[+el.dataset.i][t.dataset.f] = t.value; save(); calc(); });
+const packCost = o => num(o.p) * (o.q === undefined || o.q === '' ? 1 : num(o.q));
+function updPack() {
+  $('cPack').querySelectorAll('.pk2').forEach(el => { const c = packCost(pack()[+el.dataset.i]); el.querySelector('.pc2').textContent = c ? '= ' + money(c, true) : ''; });
+}
+$('cPack').addEventListener('input', e => { const t = e.target, el = t.closest('.pk2'); if (!el || !t.dataset.f) return; pack()[+el.dataset.i][t.dataset.f] = t.value; save(); updPack(); calc(); });
 $('cPack').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; pack().splice(+b.dataset.del, 1); save(); renderPack(); calc(); });
-$('cPackAdd').addEventListener('click', () => { pack().push({ n: '', p: '' }); save(); renderPack(); const a = $('cPack').querySelectorAll('input[data-f=n]'); a[a.length - 1].focus(); });
+$('cPackAdd').addEventListener('click', () => { pack().push({ n: '', p: '', q: '' }); save(); renderPack(); const a = $('cPack').querySelectorAll('input[data-f=n]'); a[a.length - 1].focus(); });
 
 /* Декор */
 const DEX = {
@@ -551,7 +579,7 @@ function calc() {
   curUI();
   const piece = mode() === 'piece';
   const food = rec().reduce((s, p) => s + partCost(p), 0);
-  const pk = pack().reduce((s, o) => s + num(o.p), 0);
+  const pk = pack().reduce((s, o) => s + packCost(o), 0);
   const el = num($('eKw').value) * num($('eH').value) * num($('eT').value) + num($('eOther').value);
   const work = num($('tH').value) * num($('tR').value);
   const oN = num($('oN').value), over = oN ? num($('oM').value) / oN : 0;
@@ -591,6 +619,48 @@ $('cCopy').addEventListener('click', async () => {
   setTimeout(() => $('cCopied').textContent = '', 2500);
 });
 
+/* Мої розрахунки */
+const FIELDS = ['cKg', 'pcs', 'eKw', 'eH', 'eT', 'eOther', 'tH', 'tR', 'oM', 'oN', 'amC', 'amY', 'edu', 'mP', 'tax'];
+saved.saves = saved.saves || [];
+let lastDeleted = null;
+function renderSaves() {
+  const l = saved.saves;
+  $('savesCount').textContent = l.length ? `(${l.length})` : '';
+  $('savesList').innerHTML = l.length ? l.map((s, i) => `<div class="sv"><div><b>${esc(s.name)}</b><br><span class="small">${s.mode === 'piece' ? 'поштучно' : 'торт на вагу'} · ${esc(s.date)}${s.total ? ' · ' + esc(s.total) : ''}</span></div>
+    <button class="btn sm" data-open="${i}">Відкрити</button><button class="x" data-del="${i}" aria-label="Видалити">×</button></div>`).join('') : '<p class="small">Поки що немає збережених розрахунків.</p>';
+}
+$('saveBtn').addEventListener('click', () => {
+  const name = $('saveName').value.trim();
+  if (!name) { $('saveMsg').textContent = 'Впишіть назву, наприклад «Медовик 2 кг».'; $('saveName').focus(); return; }
+  const m = mode(), d = new Date();
+  const snap = { name, mode: m, tpl: $('tpl').value, date: d.toLocaleDateString('uk-UA'), total: $('cTotal').textContent,
+    rec: JSON.parse(JSON.stringify(rec())), pack: JSON.parse(JSON.stringify(pack())), decor: JSON.parse(JSON.stringify(dec())),
+    f: Object.fromEntries(FIELDS.map(id => [id, $(id).value])) };
+  const i = saved.saves.findIndex(s => s.name.toLowerCase() === name.toLowerCase());
+  if (i >= 0) saved.saves[i] = snap; else saved.saves.unshift(snap);
+  store(); renderSaves(); $('saveName').value = '';
+  $('saveMsg').textContent = i >= 0 ? `Розрахунок «${name}» оновлено.` : `Збережено: «${name}».`;
+});
+$('savesList').addEventListener('click', e => {
+  const o = e.target.closest('[data-open]'), x = e.target.closest('[data-del]');
+  if (o) {
+    const s = saved.saves[+o.dataset.open];
+    if (s.mode === 'piece') { $('tpl').value = s.tpl; saved.tpl = s.tpl; }
+    saved.mode = s.mode;
+    const key = s.mode === 'cake' ? 'cake' : s.tpl;
+    saved.rec[key] = JSON.parse(JSON.stringify(s.rec)); saved.pack[s.mode] = JSON.parse(JSON.stringify(s.pack)); saved.decor[s.mode] = JSON.parse(JSON.stringify(s.decor));
+    FIELDS.forEach(id => { if (s.f[id] !== undefined) { $(id).value = s.f[id]; saved[id] = s.f[id]; } });
+    store(); setMode(s.mode);
+    $('saveName').value = s.name;
+    $('saveMsg').textContent = `Відкрито «${s.name}». Ціни продуктів беруться актуальні. Змінили щось — натисніть «Зберегти», щоб оновити.`;
+  } else if (x) {
+    lastDeleted = saved.saves.splice(+x.dataset.del, 1)[0]; store(); renderSaves();
+    $('saveMsg').innerHTML = `Видалено «${esc(lastDeleted.name)}». <button class="btn ghost sm" id="undoDel">Повернути</button>`;
+  }
+});
+$('saveMsg').addEventListener('click', e => { if (e.target.id !== 'undoDel' || !lastDeleted) return; saved.saves.unshift(lastDeleted); lastDeleted = null; store(); renderSaves(); $('saveMsg').textContent = 'Повернуто.'; });
+renderSaves();
+
 /* режими */
 function setMode(m) {
   $('mode').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
@@ -605,7 +675,7 @@ function setMode(m) {
 }
 $('mode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); });
 $('tpl').addEventListener('change', () => { saved.tpl = $('tpl').value; store(); renderParts(); renderPrices(); calc(); });
-const isDyn = t => t.closest('#parts,#prices,#cPack,#decItems,#decF');
+const isDyn = t => t.closest('#parts,#prices,#cPack,#decItems,#decF,#saves');
 document.addEventListener('input', e => { if (isDyn(e.target)) return; if (e.target.id) { saved[e.target.id] = e.target.value; store(); } if (e.target.id === 'cCur' || e.target.id === 'cCurOwn') { renderPrices(); updParts(); } calc(); });
 document.addEventListener('change', e => { if (isDyn(e.target)) return; if (e.target.id) { saved[e.target.id] = e.target.value; store(); } if (e.target.id === 'cCur') { renderPrices(); updParts(); } calc(); });
 setMode(saved.mode || 'cake');
