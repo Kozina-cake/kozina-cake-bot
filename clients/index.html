@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Клієнтська база</title>
-<meta name="claude:search" content="Проста клієнтська база для кондитера: картки клієнтів (телефон, Instagram, день народження, алергії, звідки прийшов), історія замовлень з ціною, передоплатою і статусом, найближчі замовлення і дні народження. Дані зберігаються тільки на телефоні, є резервна копія файлом.">
+<meta name="claude:search" content="Проста клієнтська база для кондитера: картки клієнтів (телефон, Instagram, важливі дати рідних, алергії, звідки прийшов), історія замовлень з ціною, передоплатою і статусом, найближчі замовлення і дні народження. Дані зберігаються автоматично в Telegram-акаунті користувача або на пристрої.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -87,12 +87,19 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 .money.paid{color:var(--ok)}
 .bd{display:flex;gap:8px}
 .bd select{flex:1}
-.bd input{flex:0 0 96px}
+.bd input{flex:0 0 76px}
+.bd select:last-of-type{flex:1.4}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:800;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
 .note{font-size:14px;color:var(--mute);margin:18px 0 0;line-height:1.5}
 .note a,.link{color:var(--acc);font-weight:800}
 .link{background:none;border:0;font:800 15px Manrope,sans-serif;padding:8px 0;cursor:pointer;min-height:44px}
+.lbl{display:block;font-size:14px;font-weight:600;color:var(--mute)}
+.drow{border:1.5px solid var(--line);border-radius:14px;padding:10px;margin-top:8px;display:grid;gap:8px;background:var(--bg)}
+.drow input,.drow select{margin:0}
+.who{display:flex;gap:8px}
+.who input{flex:1}
+.x{flex:none;width:46px;border:1.5px solid var(--line);background:transparent;color:var(--mute);border-radius:12px;font-size:16px;cursor:pointer}
 .hide{display:none!important}
 </style>
 </head>
@@ -110,7 +117,7 @@ const CUR = { UAH: 'грн', PLN: 'zł', EUR: '€', GBP: '£', USD: '$', CZK: '
 
 let db = { clients: [], orders: [], cur: '' };
 try { db = Object.assign(db, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast('Не вдалося зберегти'); } };
+const save = () => { db.updatedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast('Не вдалося зберегти'); } cloudPush(); };
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 
 // валюта: власна або з калькулятора собівартості
@@ -141,10 +148,15 @@ function socialHref(s) {
   if (/^@?[a-z0-9._]{2,30}$/i.test(s)) return 'https://instagram.com/' + s.replace(/^@/, '');
   return '';
 }
-function nextBirthday(c) {
-  if (!c.bdD || !c.bdM) return null;
-  const t = today(); let d = new Date(t.getFullYear(), c.bdM - 1, c.bdD);
-  if (d < t) d = new Date(t.getFullYear() + 1, c.bdM - 1, c.bdD);
+const WHO = ['День народження клієнта', 'Донька', 'Син', 'Чоловік', 'Дружина', 'Мама', 'Тато', 'Онук / онучка', 'Річниця весілля', 'Хрестини'];
+// важливі дати клієнта; старий формат (одне поле ДН) перетворюється сам
+const datesOf = c => c.dates || (c.bdD && c.bdM ? [{ who: 'День народження клієнта', d: c.bdD, m: c.bdM, y: c.bdY || 0 }] : []);
+const dateTxt = x => x.d + ' ' + MONTHS[x.m - 1] + (x.y ? ' ' + x.y : '');
+function ageTxt(x, d) { const a = x.y ? d.getFullYear() - x.y : 0; if (!(a > 0 && a < 120)) return ''; return /річниц/i.test(x.who) ? a + ' р. разом' : 'виповнюється ' + a; }
+function nextDate(x) {
+  if (!x.d || !x.m) return null;
+  const t = today(); let d = new Date(t.getFullYear(), x.m - 1, x.d);
+  if (d < t) d = new Date(t.getFullYear() + 1, x.m - 1, x.d);
   return d;
 }
 function ask(t, yes) { if (tg && tg.showConfirm) tg.showConfirm(t, ok => ok && yes()); else if (confirm(t)) yes(); }
@@ -155,6 +167,49 @@ let stack = [{ v: 'home' }];
 let tab = 'orders', query = '';
 const tg = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData ? Telegram.WebApp : null;
 if (tg) { document.documentElement.classList.add('in-tg'); tg.ready(); tg.expand(); tg.BackButton.show(); tg.BackButton.onClick(goBack); }
+
+// ---------- автозбереження в Telegram (CloudStorage: прив'язано до акаунта Telegram, не наш сервер) ----------
+// ліміти Telegram: до 1024 записів, до 4096 символів у записі → ділимо дані на частини
+const CS = tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9') ? tg.CloudStorage : null;
+const CHUNK = 3500, PFX = 'cb_';
+let cloudState = CS ? 'ok' : 'off', pushT = 0;
+function cloudPush() {
+  if (!CS) return; clearTimeout(pushT);
+  pushT = setTimeout(() => {
+    const txt = JSON.stringify({ clients: db.clients, orders: db.orders, cur: db.cur, updatedAt: db.updatedAt });
+    const parts = []; for (let i = 0; i < txt.length; i += CHUNK) parts.push(txt.slice(i, i + CHUNK));
+    if (parts.length > 1000) { cloudState = 'full'; return; }
+    let left = parts.length, fail = false;
+    const fin = () => {
+      if (fail) { cloudState = 'err'; return; }
+      CS.setItem(PFX + 'meta', JSON.stringify({ n: parts.length, at: db.updatedAt }), err => {
+        cloudState = err ? 'err' : 'ok';
+        CS.getKeys((e, keys) => { if (e || !keys) return; const old = keys.filter(k => k.startsWith(PFX + 'p') && +k.slice(PFX.length + 1) >= parts.length); if (old.length) CS.removeItems(old); });
+      });
+    };
+    parts.forEach((v, i) => CS.setItem(PFX + 'p' + i, v, err => { if (err) fail = true; if (--left === 0) fin(); }));
+  }, 800);
+}
+function cloudPull() {
+  if (!CS) return;
+  CS.getItem(PFX + 'meta', (err, m) => {
+    if (err) { cloudState = 'err'; return; }
+    let meta; try { meta = JSON.parse(m || 'null'); } catch (e) {}
+    if (!meta || !meta.n) { if (db.clients.length) cloudPush(); return; }       // у хмарі порожньо: вивантажити те, що є
+    if ((db.updatedAt || 0) >= meta.at) { if ((db.updatedAt || 0) > meta.at) cloudPush(); return; }
+    const keys = []; for (let i = 0; i < meta.n; i++) keys.push(PFX + 'p' + i);
+    CS.getItems(keys, (e, vals) => {
+      if (e || !vals) return;
+      try {
+        const d = JSON.parse(keys.map(k => vals[k] || '').join(''));
+        if (!Array.isArray(d.clients)) return;
+        Object.assign(db, d); localStorage.setItem(KEY, JSON.stringify(db));
+        if (stack.length === 1) render();
+      } catch (x) {}
+    });
+  });
+}
+cloudPull();
 function go(v, p) { stack.push(Object.assign({ v }, p)); render(); scrollTo(0, 0); }
 function goBack() { if (stack.length > 1) { stack.pop(); render(); scrollTo(0, 0); } else location.href = '../'; }
 function replaceTop(v, p) { stack[stack.length - 1] = Object.assign({ v }, p); render(); scrollTo(0, 0); }
@@ -171,16 +226,16 @@ function render() {
 // ---------- головна ----------
 function vHome() {
   const active = db.orders.filter(o => o.status !== 'done').length;
-  const soon = db.clients.filter(c => { const d = nextBirthday(c); return d && dayDiff(d) <= 30; }).length;
-  return `<header><h1>Клієнти</h1><p>Ваша клієнтська база. Зберігається тільки на цьому телефоні.</p></header>
+  const soon = db.clients.reduce((n, c) => n + datesOf(c).filter(x => { const d = nextDate(x); return d && dayDiff(d) <= 30; }).length, 0);
+  return `<header><h1>Клієнти</h1><p>Ваша клієнтська база${CS ? '' : '. Зберігається на цьому телефоні'}.</p></header>
   <div class="seg" role="group" aria-label="Розділ">
     <button data-tab="orders" aria-pressed="${tab === 'orders'}">Замовлення${active ? `<span class="n">${active}</span>` : ''}</button>
-    <button data-tab="bd" aria-pressed="${tab === 'bd'}">Дні народж.${soon ? `<span class="n">${soon}</span>` : ''}</button>
+    <button data-tab="bd" aria-pressed="${tab === 'bd'}">Скоро свято${soon ? `<span class="n">${soon}</span>` : ''}</button>
     <button data-tab="all" aria-pressed="${tab === 'all'}">Усі<span class="n">${db.clients.length || ''}</span></button>
   </div>
   <div class="search ${tab === 'all' ? '' : 'hide'}"><input id="q" type="search" placeholder="Пошук: ім'я, телефон, Instagram" value="${esc(query)}" aria-label="Пошук клієнта"></div>
   <div id="list" class="list" style="margin-top:12px"></div>
-  <p class="note">Щоб не загубити дані при зміні телефону, час від часу робіть резервну копію.<br><button class="link" data-a="backup">💾 Резервна копія і валюта</button></p>
+  <p class="note">${CS ? '☁️ Усе зберігається автоматично у вашому Telegram. Нічого робити не треба.' : 'Відкрийте цю сторінку через бота в Telegram, тоді дані зберігатимуться автоматично.'}<br><button class="link" data-a="backup">⚙️ Збереження і валюта</button></p>
   <div style="height:70px"></div>
   <button class="btn fab" data-a="newClient">+ Клієнт</button>`;
 }
@@ -204,12 +259,14 @@ function renderHomeList() {
       </button>`;
     });
   } else if (tab === 'bd') {
-    const list = db.clients.map(c => ({ c, d: nextBirthday(c) })).filter(x => x.d).sort((a, b) => a.d - b.d);
-    if (!list.length) h = `<div class="empty"><p>Ще немає жодного дня народження. Додайте його в картку клієнта, і тут з'явиться нагадування.</p></div>`;
-    list.forEach(({ c, d }) => {
-      const n = dayDiff(d); const age = c.bdY ? d.getFullYear() - c.bdY : 0;
+    const list = [];
+    db.clients.forEach(c => datesOf(c).forEach(x => { const d = nextDate(x); if (d) list.push({ c, x, d }); }));
+    list.sort((a, b) => a.d - b.d);
+    if (!list.length) h = `<div class="empty"><p>Ще немає жодної дати. Додайте в картку клієнта дні народження його рідних чи річницю, і тут з'являться нагадування.</p></div>`;
+    list.forEach(({ c, x, d }) => {
+      const n = dayDiff(d), age = ageTxt(x, d);
       h += `<button class="item" data-cid="${c.id}"><span class="date"><b>${d.getDate()}</b><br><span>${MON3[d.getMonth()]}</span></span>
-        <span class="tx"><b>${esc(c.name)}</b><span class="s">${n <= 30 ? '🎂 ' + whenTxt(n) : whenTxt(n)}${age > 0 && age < 120 ? ' · виповнюється ' + age : ''}</span></span></button>`;
+        <span class="tx"><b>${esc(c.name)}</b><span class="s">${esc(x.who || 'Свято')}${age ? ' · ' + age : ''}</span><span class="s">${n <= 30 ? '🎂 ' : ''}${whenTxt(n)}</span></span></button>`;
     });
   } else {
     const q = query.trim().toLowerCase(), qd = q.replace(/\D/g, '');
@@ -230,7 +287,7 @@ function renderHomeList() {
 function vClient({ id }) {
   const c = client(id); if (!c) { stack = [{ v: 'home' }]; return vHome(); }
   const os = ordersOf(id), sum = os.reduce((s, o) => s + num(o.price), 0);
-  const bd = nextBirthday(c), n = bd ? dayDiff(bd) : null;
+  const dates = datesOf(c).map(x => { const d = nextDate(x); return { x, d, n: d ? dayDiff(d) : null }; }).sort((a, b) => (a.d || 0) - (b.d || 0));
   const sh = socialHref(c.social);
   const fact = (k, v) => v ? `<div class="fact"><span class="k">${k}</span><span class="v">${v}</span></div>` : '';
   let oh = '';
@@ -247,9 +304,9 @@ function vClient({ id }) {
   <div class="box facts">
     ${fact('Телефон', c.phone ? `<a href="${esc(telHref(c.phone))}">${esc(c.phone)}</a>` : '')}
     ${fact('Instagram / Telegram', c.social ? (sh ? `<a href="${esc(sh)}" target="_blank" rel="noopener">${esc(c.social)}</a>` : esc(c.social)) : '')}
-    ${fact('День народження', c.bdD ? esc(c.bdD + ' ' + MONTHS[c.bdM - 1] + (c.bdY ? ' ' + c.bdY : '')) + (n !== null && n <= 30 ? ` · 🎂 ${whenTxt(n)}` : '') : '')}
+    ${dates.map(({ x, n }) => fact(esc(x.who || 'Дата'), esc(dateTxt(x)) + (n !== null && n <= 30 ? ` · 🎂 ${whenTxt(n)}` : ''))).join('')}
     ${fact('Нотатки', c.notes ? esc(c.notes).replace(/\n/g, '<br>') : '')}
-    ${!c.phone && !c.social && !c.bdD && !c.notes ? '<span class="small">Контактів ще немає. Натисніть «Змінити», щоб додати.</span>' : ''}
+    ${!c.phone && !c.social && !dates.length && !c.notes ? '<span class="small">Контактів ще немає. Натисніть «Змінити», щоб додати.</span>' : ''}
   </div>
   <div class="stats"><div class="stat"><b>${os.length}</b><span>замовлень</span></div><div class="stat"><b>${sum ? money(sum) : '—'}</b><span>усього</span></div><div class="stat"><b>${os.length && sum ? money(sum / os.length) : '—'}</b><span>середній чек</span></div></div>
   <div class="btns" style="margin-top:0"><button class="btn" data-a="newOrder" data-id="${c.id}">+ Замовлення</button><button class="btn ghost" data-a="editClient" data-id="${c.id}">Змінити</button></div>
@@ -260,8 +317,6 @@ function vClient({ id }) {
 // ---------- форма клієнта ----------
 function vEditClient({ id }) {
   const c = id ? client(id) : {};
-  let days = '<option value="">день</option>'; for (let i = 1; i <= 31; i++) days += `<option ${c.bdD == i ? 'selected' : ''}>${i}</option>`;
-  let mons = '<option value="">місяць</option>'; MONTHS.forEach((m, i) => mons += `<option value="${i + 1}" ${c.bdM == i + 1 ? 'selected' : ''}>${m}</option>`);
   let src = '<option value="">— оберіть —</option>'; const srcs = SOURCES.slice(); if (c.source && !srcs.includes(c.source)) srcs.push(c.source);
   srcs.forEach(s => src += `<option ${c.source === s ? 'selected' : ''}>${esc(s)}</option>`);
   return `<header><h1>${id ? 'Змінити клієнта' : 'Новий клієнт'}</h1></header>
@@ -269,12 +324,23 @@ function vEditClient({ id }) {
     <label>Ім'я *<input name="name" required value="${esc(c.name)}" placeholder="Наприклад, Олена"></label>
     <label>Телефон<input name="phone" type="tel" inputmode="tel" value="${esc(c.phone)}" placeholder="+380…"></label>
     <label>Instagram або Telegram<input name="social" value="${esc(c.social)}" placeholder="@нікнейм"></label>
-    <label>День народження<span class="bd"><select name="bdD" aria-label="День">${days}</select><select name="bdM" aria-label="Місяць">${mons}</select><input name="bdY" inputmode="numeric" maxlength="4" placeholder="рік" value="${esc(c.bdY || '')}" aria-label="Рік (необов'язково)"></span><span class="small">Рік можна не вказувати</span></label>
+    <div><span class="lbl">Важливі дати</span><span class="small">Дні народження клієнта і його рідних, річниця. Рік можна не вказувати.</span>
+      <div id="dates">${(id ? datesOf(c) : [{ who: 'День народження клієнта' }]).map(dateRow).join('')}</div>
+      <button type="button" class="btn ghost" data-a="addDate" style="margin-top:8px">+ Додати дату</button>
+      <datalist id="whoList">${WHO.map(w => `<option value="${esc(w)}">`).join('')}</datalist></div>
     <label>Звідки прийшов клієнт<select name="source">${src}</select></label>
     <label>Алергії та побажання<textarea name="allergy" placeholder="Наприклад: без горіхів, не любить мастику">${esc(c.allergy)}</textarea></label>
     <label>Нотатки<textarea name="notes" placeholder="Будь-що корисне: улюблена начинка, діти, адреса доставки">${esc(c.notes)}</textarea></label>
     <div class="btns"><button class="btn" type="submit">Зберегти</button>${id ? `<button class="btn del" type="button" data-a="delClient" data-id="${id}">Видалити клієнта</button>` : ''}</div>
   </form>`;
+}
+
+function dateRow(x) {
+  x = x || {};
+  let days = '<option value="">день</option>'; for (let i = 1; i <= 31; i++) days += `<option ${x.d == i ? 'selected' : ''}>${i}</option>`;
+  let mons = '<option value="">місяць</option>'; MONTHS.forEach((m, i) => mons += `<option value="${i + 1}" ${x.m == i + 1 ? 'selected' : ''}>${m}</option>`);
+  return `<div class="drow"><div class="who"><input data-f="who" list="whoList" value="${esc(x.who || '')}" placeholder="Хто: донька Соня, чоловік…" aria-label="Чия дата"><button type="button" class="x" data-a="delDate" aria-label="Прибрати дату">✕</button></div>
+    <span class="bd"><select data-f="d" aria-label="День">${days}</select><select data-f="m" aria-label="Місяць">${mons}</select><input data-f="y" inputmode="numeric" maxlength="4" placeholder="рік" value="${esc(x.y || '')}" aria-label="Рік (необов'язково)"></span></div>`;
 }
 
 // ---------- форма замовлення ----------
@@ -307,15 +373,19 @@ function vBackup() {
   const cs = curSym();
   let opts = Object.values(CUR).map(s => `<option ${s === cs ? 'selected' : ''}>${s}</option>`).join('');
   if (!Object.values(CUR).includes(cs)) opts += `<option selected>${esc(cs)}</option>`;
-  return `<header><h1>Резервна копія</h1><p>Дані лежать тільки на цьому телефоні. Якщо видалити Telegram, очистити кеш або змінити телефон, вони зникнуть. Тому час від часу зберігайте копію.</p></header>
-  <div class="box"><h2 style="margin-top:0">Зберегти копію</h2>
-    <p class="small" style="margin-top:0">Найпростіше: скопіюйте текст і надішліть його собі в Telegram у «Збережене» (Saved Messages).</p>
-    <div class="btns"><button class="btn" data-a="copyBackup">Скопіювати копію</button><button class="btn ghost" data-a="fileBackup">Зберегти файлом</button></div>
-    <p class="small">Клієнтів: ${db.clients.length}, замовлень: ${db.orders.length}${db.savedAt ? '. Остання копія: ' + fmtD(db.savedAt) : ''}</p></div>
-  <div class="box"><h2 style="margin-top:0">Відновити з копії</h2>
-    <p class="small" style="margin-top:0">Вставте скопійований текст або оберіть файл. Поточні дані буде замінено.</p>
-    <textarea id="restoreTxt" placeholder="Вставте сюди текст копії"></textarea>
-    <div class="btns"><button class="btn" data-a="restoreTxt">Відновити з тексту</button><label class="btn ghost" style="color:var(--acc)">Обрати файл<input id="restoreFile" type="file" accept=".json,application/json,text/plain" class="hide"></label></div></div>
+  const st = { ok: ['☁️', 'Усе зберігається автоматично', 'Кожна зміна одразу зберігається у вашому акаунті Telegram. Якщо зміните телефон, просто відкрийте бота з того самого акаунта, і клієнти будуть на місці. Більше ніхто ці дані не бачить.'],
+    err: ['⚠️', 'Не вдалося зберегти в Telegram', 'Дані поки є на цьому телефоні. Перевірте інтернет і відкрийте сторінку ще раз.'],
+    full: ['⚠️', 'Забагато даних для Telegram', 'Дані є на цьому телефоні. Зробіть копію вручну нижче.'],
+    off: ['📱', 'Зараз дані тільки на цьому пристрої', 'Відкрийте «Клієнти» через бота в Telegram, і все зберігатиметься автоматично у вашому акаунті Telegram.'] }[cloudState];
+  return `<header><h1>Збереження</h1></header>
+  <div class="box"><h2 style="margin-top:0">${st[0]} ${st[1]}</h2><p style="margin:0">${st[2]}</p>
+    <p class="small">Клієнтів: ${db.clients.length}, замовлень: ${db.orders.length}</p></div>
+  <details class="box"><summary class="lbl" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Копія вручну, на всякий випадок</summary>
+    <p class="small">Натисніть «Скопіювати», відкрийте в Telegram чат «Збережене» (Saved Messages) і вставте туди. Щоб повернути дані, скопіюйте той текст назад сюди.</p>
+    <div class="btns"><button class="btn" data-a="copyBackup">Скопіювати</button><button class="btn ghost" data-a="fileBackup">Зберегти файлом</button></div>
+    <p class="small" style="margin-top:16px">Повернути з копії (поточні дані буде замінено):</p>
+    <textarea id="restoreTxt" placeholder="Вставте сюди скопійований текст"></textarea>
+    <div class="btns"><button class="btn" data-a="restoreTxt">Повернути</button><label class="btn ghost" style="color:var(--acc)">Обрати файл<input id="restoreFile" type="file" accept=".json,application/json,text/plain" class="hide"></label></div></details>
   <div class="box"><h2 style="margin-top:0">Валюта</h2><label>Позначення валюти в цінах<select id="curSel">${opts}<option value="__own">інша…</option></select></label>
     <label id="curOwnL" class="hide" style="margin-top:10px">Своє позначення<input id="curOwn" maxlength="6" placeholder="наприклад CHF"></label></div>`;
 }
@@ -344,6 +414,8 @@ document.addEventListener('click', e => {
   else if (a === 'openClient') go('client', { id });
   else if (a === 'newOrder') go('editOrder', { cid: id });
   else if (a === 'backup') go('backup');
+  else if (a === 'addDate') { $('dates').insertAdjacentHTML('beforeend', dateRow()); $('dates').lastElementChild.querySelector('input').focus(); }
+  else if (a === 'delDate') b.closest('.drow').remove();
   else if (a === 'delClient') {
     const c = client(id), n = ordersOf(id).length;
     ask(`Видалити ${c.name}${n ? ' і ' + n + ' замовлень' : ''}? Це не можна скасувати.`, () => {
@@ -382,9 +454,9 @@ document.addEventListener('change', e => {
 document.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target, v = n => (f[n] ? f[n].value.trim() : '');
   if (f.id === 'fClient') {
-    const top = stack[stack.length - 1]; const data = { name: v('name'), phone: v('phone'), social: v('social'), bdD: +v('bdD') || 0, bdM: +v('bdM') || 0, bdY: +v('bdY') || 0, source: v('source'), allergy: v('allergy'), notes: v('notes') };
+    const top = stack[stack.length - 1]; const data = { name: v('name'), phone: v('phone'), social: v('social'), dates: [...f.querySelectorAll('.drow')].map(r => { const g = k => r.querySelector(`[data-f=${k}]`).value.trim(); return { who: g('who'), d: +g('d') || 0, m: +g('m') || 0, y: +g('y') || 0 }; }).filter(x => x.d && x.m), source: v('source'), allergy: v('allergy'), notes: v('notes') };
     if (!data.name) { f.name.focus(); return; }
-    if (top.id) { Object.assign(client(top.id), data); save(); goBack(); }
+    if (top.id) { const c0 = client(top.id); delete c0.bdD; delete c0.bdM; delete c0.bdY; Object.assign(c0, data); save(); goBack(); }
     else { const c = Object.assign({ id: uid(), created: Date.now() }, data); db.clients.push(c); save(); replaceTop('client', { id: c.id }); }
     toast('Збережено ✓');
   } else if (f.id === 'fOrder') {
