@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мої курси</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1a1214);--ink:light-dark(#3a2422,#f6e9e6);--mute:light-dark(#86625d,#c7a8a3);
+--acc:light-dark(#d81b60,#ff6f9c);--on-acc:light-dark(#fff,#1a1214);--soft:light-dark(#fde4ec,#3a1f28);--line:light-dark(#f0d3da,#4a2c35);--card:light-dark(#fff7f9,#24181b)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;
+padding:0 max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+main{max-width:640px;margin:0 auto}
+.tg-back{display:inline-block;margin:14px 0 0;color:var(--acc);font:800 15px Manrope,sans-serif;text-decoration:none;min-height:44px;line-height:44px}
+html.in-tg .tg-back{display:none}
+header{padding:20px 0 12px}
+html.in-tg header{padding-top:28px}
+h1{font:700 clamp(28px,7vw,40px)/1.05 Unbounded,system-ui,sans-serif;margin:0 0 8px}
+header p{margin:0;color:var(--mute)}
+.course{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin:0 0 14px}
+.course img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--soft)}
+.in{padding:16px}
+.course h2{font:600 19px/1.25 Unbounded,system-ui,sans-serif;margin:0 0 6px}
+.course p{margin:0 0 12px;color:var(--mute);white-space:pre-line}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.price{font:800 20px Manrope,sans-serif;flex-basis:100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:999px;font:800 15px Manrope,sans-serif;text-decoration:none;border:2px solid var(--acc)}
+.buy{background:var(--acc);color:var(--on-acc)}
+.more{color:var(--acc);background:transparent}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.msg{color:var(--mute);text-align:center;padding:24px 0}
+footer{margin-top:20px;color:var(--mute);font-size:14px;text-align:center}
+footer a{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<script>(function(){var t=window.Telegram&&Telegram.WebApp;if(!t||!t.initData)return;document.documentElement.classList.add('in-tg');t.ready();t.expand();t.BackButton.show();t.BackButton.onClick(function(){location.href='../'})})()</script>
+<a class="tg-back" href="../">← Меню</a>
+<header>
+<h1>Мої курси</h1>
+<p>Навчання проходить у Telegram. Після оплати ви отримаєте доступ.</p>
+</header>
+<div id="list"><p class="msg">Завантаження…</p></div>
+<footer>Питання щодо курсів — пишіть у Direct <a href="https://instagram.com/liudmyla.kozina">@liudmyla.kozina</a></footer>
+</main>
+<script>
+(function () {
+  var tg = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData ? Telegram.WebApp : null;
+  var list = document.getElementById('list');
+
+  // Reads courses.txt: blocks separated by a line of dashes, "Поле: значення" lines, # = comment.
+  function parse(txt) {
+    var keys = { 'назва': 'name', 'опис': 'desc', 'ціна': 'price', 'купити': 'buy', 'посилання': 'buy', 'детальніше': 'more', 'фото': 'photo' };
+    return txt.replace(/\r/g, '').split(/\n\s*-{3,}\s*(?=\n|$)/).map(function (block) {
+      var c = {}, last = null;
+      block.split('\n').forEach(function (line) {
+        if (/^\s*#/.test(line)) return;
+        var m = line.match(/^\s*([^:]{2,20}?)\s*:\s*(.*)$/), k = m && keys[m[1].toLowerCase().replace(/[ʼ'’]/g, '')];
+        if (k && !/^\/\//.test(m[2])) { c[k] = m[2].trim(); last = k; }
+        else if (last === 'desc' && line.trim()) c.desc += '\n' + line.trim();
+      });
+      return c;
+    }).filter(function (c) { return c.name; });
+  }
+  function url(u) { return /^https?:\/\//i.test(u || '') ? u : ''; }
+  function photo(p) { if (!p) return ''; return url(p) || (/^[\w.\- ]+\.(jpe?g|png|webp|gif|heic)$/i.test(p) ? encodeURIComponent(p) : ''); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  function link(cls, text, href) {
+    var a = el('a', 'btn ' + cls, text); a.href = href; a.target = '_blank'; a.rel = 'noopener';
+    a.addEventListener('click', function (e) {
+      if (!tg) return; e.preventDefault();
+      if (/^https?:\/\/t\.me\//i.test(href)) tg.openTelegramLink(href); else tg.openLink(href);
+    });
+    return a;
+  }
+  function render(cs) {
+    list.textContent = '';
+    if (!cs.length) { list.appendChild(el('p', 'msg', 'Курси скоро з’являться тут.')); return; }
+    cs.forEach(function (c) {
+      var card = el('article', 'course'), src = photo(c.photo);
+      if (src) { var img = el('img'); img.src = src; img.alt = c.name; img.loading = 'lazy'; img.onerror = function () { img.remove(); }; card.appendChild(img); }
+      var inn = el('div', 'in');
+      inn.appendChild(el('h2', '', c.name));
+      if (c.desc) inn.appendChild(el('p', '', c.desc));
+      var row = el('div', 'row');
+      if (c.price) row.appendChild(el('span', 'price', /^[\d\s.,]+$/.test(c.price) ? c.price + ' грн' : c.price));
+      if (url(c.more)) row.appendChild(link('more', 'Детальніше', c.more));
+      if (url(c.buy)) row.appendChild(link('buy', 'Купити', c.buy));
+      inn.appendChild(row); card.appendChild(inn); list.appendChild(card);
+    });
+  }
+  fetch('courses.txt?v=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw 0; return r.text(); })
+    .then(function (t) { render(parse(t)); })
+    .catch(function () { list.textContent = ''; list.appendChild(el('p', 'msg', 'Не вдалося завантажити список. Спробуйте ще раз трохи пізніше.')); });
+})();
+</script>
+</body>
+</html>
