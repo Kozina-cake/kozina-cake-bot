@@ -56,7 +56,7 @@ footer a{color:var(--acc)}
 
   // Reads courses.txt: blocks separated by a line of dashes, "Поле: значення" lines, # = comment.
   function parse(txt) {
-    var keys = { 'назва': 'name', 'опис': 'desc', 'ціна': 'price', 'купити': 'buy', 'посилання': 'buy', 'детальніше': 'more', 'фото': 'photo' };
+    var keys = { 'назва': 'name', 'опис': 'desc', 'ціна': 'price', 'купити': 'buy', 'посилання': 'buy', 'детальніше': 'more', 'фото': 'photo', 'кнопка': 'label' };
     return txt.replace(/\r/g, '').split(/\n\s*-{3,}\s*(?=\n|$)/).map(function (block) {
       var c = {}, last = null;
       block.split('\n').forEach(function (line) {
@@ -91,7 +91,7 @@ footer a{color:var(--acc)}
       var row = el('div', 'row');
       if (c.price) row.appendChild(el('span', 'price', /^[\d\s.,]+$/.test(c.price) ? c.price + ' грн' : c.price));
       if (url(c.more)) row.appendChild(link('more', 'Детальніше', c.more));
-      if (url(c.buy)) row.appendChild(link('buy', 'Купити', c.buy));
+      if (url(c.buy)) row.appendChild(link('buy', c.label || 'Купити', c.buy));
       inn.appendChild(row); card.appendChild(inn); list.appendChild(card);
     });
   }
