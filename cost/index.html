@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Собівартість</title>
-<meta name="claude:search" content="Калькулятор собівартості для кондитерів: торт на вагу або десерти поштучно (мусові тістечка, макарон, капкейки). Рецепт по частинах — бісквіт, просочення, конфі, мус, крем, ганаш — ціни продуктів, упаковка, світло, час і накладні, окремий блок декору (вафельний папір, мастика, фігурки, топери, ламбет) з часом на роботу й логістику, амортизація техніки, відсоток на навчання, податок, збереження розрахунків під назвою, ціна за кілограм або за штуку з націнкою. Вибір валюти, мобільна сторінка з малиновими акцентами.">
+<meta name="claude:search" content="Калькулятор собівартості для кондитерів: торт на вагу або десерти поштучно (мусові тістечка, макарон, капкейки). Рецепт по частинах — бісквіт, просочення, конфі, мус, крем, ганаш — ціни продуктів, упаковка, світло, час і накладні, окремий блок декору (вафельний папір, мастика, фігурки, топери, ламбет) з часом на роботу й логістику, амортизація техніки, сума на навчання, податок, збереження розрахунків під назвою, ціна за кілограм або за штуку з націнкою. Вибір валюти, мобільна сторінка з малиновими акцентами.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -211,7 +211,7 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 <label>За місяць, <span class="cur">грн</span><input id="oM" inputmode="decimal" value="3000"></label>
 <label>Замовлень за місяць<input id="oN" inputmode="decimal" value="30"></label>
 </div>
-<p class="small">Пишіть, скільки замовлень у вас реально буває за місяць. Якщо 2, так і пишіть 2: тоді кожен торт бере на себе більшу частину витрат, і це чесно.</p>
+<p class="small">Пишіть усі замовлення за місяць разом: і торти, і десерти, бо реклама, оренда й техніка спільні для всього. Якщо замовлень 2, так і пишіть 2: тоді кожне бере на себе більшу частину витрат, і це чесно. У десертах одне замовлення — це одна партія для одного клієнта (наприклад, 24 макарон), а не кожне тістечко окремо.</p>
 </div>
 <div class="box">
 <h2 class="h3">Амортизація техніки</h2>
@@ -224,10 +224,11 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 </div>
 <div class="box">
 <h2 class="h3">Навчання і розвиток</h2>
-<p class="small">Курси, нові форми й інструменти, майстер-класи. Цей відсоток додається до собівартості, щоб у вас були гроші рости далі.</p>
+<p class="small">Скільки ви плануєте витратити за рік на курси, майстер-класи, нові форми й інструменти. Наприклад, два курси по 2000 і нові форми на 2000 — це 6000 на рік. Калькулятор поділить цю суму на 12 місяців і на кількість замовлень, щоб кожне замовлення трохи відкладало на ваш розвиток.</p>
 <div class="row">
-<label>На навчання, % від собівартості<input id="edu" inputmode="decimal" value="5"></label>
+<label>На навчання за рік, <span class="cur">грн</span><input id="eduY" inputmode="decimal" value="6000"></label>
 </div>
+<p class="small" id="eduNote"></p>
 </div>
 
 <h2 class="step">4. Декор</h2>
@@ -263,7 +264,7 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 <div class="box">
 <div class="row">
 <label id="kgL">Вага готового торта, кг<input id="cKg" inputmode="decimal" placeholder=""></label>
-<label id="pcsL" class="hide">Готових штук з рецепта<input id="pcs" inputmode="decimal" value="12"></label>
+<label id="pcsL" class="hide">Скільки тістечок цього виду виходить з рецепта<input id="pcs" inputmode="decimal" value="12"></label>
 </div>
 <p class="small" id="kgNote"></p>
 </div>
@@ -589,7 +590,8 @@ function calc() {
   $('decBreak').textContent = D.total ? [D.mat && `матеріали ${money(D.mat)}`, D.mk && `націнка ${money(D.mk)}`, D.ship && `доставка ${money(D.ship)}`, D.make && `робота ${money(D.make)}`, D.log && `логістика ${money(D.log)}`].filter(Boolean).join(' · ') : 'Якщо декору немає (медовик, наполеон, торт під крихтою), залиште порожнім: декор буде 0 і в ціні не покажеться.';
   const amY = num($('amY').value), am = oN && amY ? num($('amC').value) / (amY * 12) / oN : 0;
   $('amNote').textContent = am ? `Це ${money(num($('amC').value) / (amY * 12))} на місяць, або ${money(am, true)} на одне замовлення.` : '';
-  const base = food + pk + el + work + over + am, edu = base * num($('edu').value) / 100;
+  const edu = oN ? num($('eduY').value) / 12 / oN : 0, base = food + pk + el + work + over + am;
+  $('eduNote').textContent = edu ? `Це ${money(num($('eduY').value) / 12)} на місяць, або ${money(edu, true)} на одне замовлення.` : '';
   const cakeTotal = base + edu, total = cakeTotal + D.total;
   const grams = rec().reduce((s, p) => s + p.items.reduce((a, it) => a + (it.u === 'шт' ? (/яй/i.test(it.n) ? 50 : 0) * num(it.q) : num(it.q)), 0), 0);
   const missing = usedItems().filter(([k]) => !(prices[k] && num(prices[k].p) && num(prices[k].w))).map(([, it]) => it.n);
@@ -620,7 +622,7 @@ $('cCopy').addEventListener('click', async () => {
 });
 
 /* Мої розрахунки */
-const FIELDS = ['cKg', 'pcs', 'eKw', 'eH', 'eT', 'eOther', 'tH', 'tR', 'oM', 'oN', 'amC', 'amY', 'edu', 'mP', 'tax'];
+const FIELDS = ['cKg', 'pcs', 'eKw', 'eH', 'eT', 'eOther', 'tH', 'tR', 'oM', 'oN', 'amC', 'amY', 'eduY', 'mP', 'tax'];
 saved.saves = saved.saves || [];
 let lastDeleted = null;
 function renderSaves() {
