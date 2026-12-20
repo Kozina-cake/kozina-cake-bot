@@ -69,7 +69,7 @@ footer a{color:var(--acc)}
     }).filter(function (c) { return c.name; });
   }
   function url(u) { return /^https?:\/\//i.test(u || '') ? u : ''; }
-  function photo(p) { if (!p) return ''; return url(p) || (/^[\w.\- ]+\.(jpe?g|png|webp|gif|heic)$/i.test(p) ? encodeURIComponent(p) : ''); }
+  function photo(p) { if (!p) return ''; return url(p) || (/^(foto\/)?[\w.\- ]+\.(jpe?g|png|webp|gif)$/i.test(p) ? p.split('/').map(encodeURIComponent).join('/') : ''); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
   function link(cls, text, href) {
     var a = el('a', 'btn ' + cls, text); a.href = href; a.target = '_blank'; a.rel = 'noopener';
