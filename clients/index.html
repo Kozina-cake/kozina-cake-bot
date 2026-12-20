@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Клієнтська база</title>
+<meta name="claude:search" content="Проста клієнтська база для кондитера: картки клієнтів (телефон, Instagram, день народження, алергії, звідки прийшов), історія замовлень з ціною, передоплатою і статусом, найближчі замовлення і дні народження. Дані зберігаються тільки на телефоні, є резервна копія файлом.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1a1214);--ink:light-dark(#3a2422,#f6e9e6);--mute:light-dark(#86625d,#c7a8a3);
+--acc:light-dark(#d81b60,#ff6f9c);--on-acc:light-dark(#fff,#1a1214);
+--soft:light-dark(#fde4ec,#3a1f28);--line:light-dark(#f0d3da,#4a2c35);--card:light-dark(#fff7f9,#24181b);
+--ok:light-dark(#2e7d32,#81c784);--warn:light-dark(#b45309,#fbbf24)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;
+padding:0 max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+main{max-width:640px;margin:0 auto}
+header{padding:20px 0 8px}
+h1{font:700 clamp(28px,7vw,40px)/1.05 Unbounded,system-ui,sans-serif;margin:0 0 6px}
+h2{font:600 19px/1.2 Unbounded,system-ui,sans-serif;margin:22px 0 10px}
+header p{margin:0;color:var(--mute)}
+.tg-back{display:inline-block;margin:14px 0 0;color:var(--acc);font:800 15px Manrope,sans-serif;text-decoration:none;min-height:44px;line-height:44px}
+html.in-tg .tg-back{display:none}
+.back{border:0;background:none;color:var(--acc);font:800 15px Manrope,sans-serif;min-height:44px;padding:0;margin:14px 0 0;cursor:pointer}
+html.in-tg .back{display:none}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 12px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stack{display:grid;gap:12px}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute)}
+input,select,textarea{display:block;width:100%;margin-top:4px;font:16px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px}
+textarea{min-height:80px;line-height:1.5;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.btn{border:0;background:var(--acc);color:var(--on-acc);border-radius:12px;min-height:46px;padding:0 18px;font:800 15px Manrope,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.ghost{background:transparent;color:var(--acc);border:2px solid var(--acc)}
+.btn.del{background:transparent;color:var(--mute);border:1.5px solid var(--line)}
+.btn.wide{width:100%}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btns .btn{flex:1 1 140px}
+.small{font-size:13px;color:var(--mute)}
+.seg{display:flex;gap:6px;margin:12px 0;position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0}
+.seg button{flex:1 1 0;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;min-height:46px;padding:0 6px;font:600 14px/1.15 Manrope,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:var(--on-acc);font-weight:800}
+.seg .n{display:inline-block;margin-left:4px;font-weight:800}
+.search{position:relative}
+.search input{padding-left:40px;margin:0}
+.search::before{content:'⌕';position:absolute;left:14px;top:50%;transform:translateY(-52%);color:var(--mute);font-size:20px}
+.list{display:grid;gap:10px}
+.item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;color:var(--ink);font:inherit;cursor:pointer;min-height:64px}
+.item:active{background:var(--soft)}
+.av{flex:none;width:44px;height:44px;border-radius:50%;background:var(--soft);color:var(--acc);display:grid;place-items:center;font:700 17px Unbounded,system-ui,sans-serif}
+.item .tx{flex:1}
+.item b{display:block;font-size:16px;line-height:1.3}
+.item .s{display:block;font-size:14px;color:var(--mute);line-height:1.35}
+.item .rt{flex:none;text-align:right;font-size:14px;font-weight:800;color:var(--acc);white-space:nowrap}
+.item .rt.mute{color:var(--mute);font-weight:600}
+.date{flex:none;width:52px;text-align:center;border-radius:12px;background:var(--soft);padding:6px 0;line-height:1.1}
+.date b{font:700 18px Unbounded,system-ui,sans-serif;color:var(--acc)}
+.date span{font-size:12px;font-weight:800;color:var(--mute);text-transform:uppercase}
+.date.late{outline:2px solid var(--warn)}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;margin-top:3px;background:var(--soft);color:var(--acc)}
+.tag.new{background:var(--soft);color:var(--acc)}
+.tag.work{background:light-dark(#fff3cd,#3d3112);color:var(--warn)}
+.tag.done{background:light-dark(#e3f4e4,#1d3320);color:var(--ok)}
+.tag.late{background:light-dark(#fff3cd,#3d3112);color:var(--warn)}
+.empty{text-align:center;color:var(--mute);padding:26px 10px;border:1.5px dashed var(--line);border-radius:16px}
+.empty p{margin:0 0 12px}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:5;border-radius:999px;min-height:54px;padding:0 22px;box-shadow:0 6px 20px light-dark(#d81b6044,#0008)}
+.hero{display:flex;gap:14px;align-items:center;margin:4px 0 12px}
+.hero .av{width:60px;height:60px;font-size:22px}
+.hero h1{font-size:clamp(24px,6vw,32px);margin:0}
+.facts{display:grid;gap:2px}
+.fact{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.fact:last-child{border-bottom:0}
+.fact .k{flex:none;width:118px;font-size:14px;color:var(--mute);font-weight:600}
+.fact .v{flex:1;overflow-wrap:anywhere}
+.fact a{color:var(--acc);font-weight:800;text-decoration:none}
+.alert{background:light-dark(#fff3cd,#3d3112);color:light-dark(#7a4b00,#fde68a);border-radius:12px;padding:10px 12px;font-weight:600;margin:0 0 12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.stat{background:var(--soft);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font:700 18px/1.2 Unbounded,system-ui,sans-serif;color:var(--acc);overflow-wrap:anywhere}
+.stat span{font-size:12px;color:var(--mute);font-weight:600}
+.money{background:var(--soft);border-radius:12px;padding:10px 12px;font-weight:800}
+.money.paid{color:var(--ok)}
+.bd{display:flex;gap:8px}
+.bd select{flex:1}
+.bd input{flex:0 0 96px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:800;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.note{font-size:14px;color:var(--mute);margin:18px 0 0;line-height:1.5}
+.note a,.link{color:var(--acc);font-weight:800}
+.link{background:none;border:0;font:800 15px Manrope,sans-serif;padding:8px 0;cursor:pointer;min-height:44px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const KEY = 'kozina-clients-v1';
+const SOURCES = ['Instagram', 'TikTok', 'Facebook', 'Telegram', 'Рекомендація знайомих', 'Google / сайт', 'Вітрина, ярмарок', 'Інше'];
+const STATUS = { new: 'Нове', work: 'В роботі', done: 'Видано' };
+const MONTHS = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
+const MON3 = ['січ', 'лют', 'бер', 'кві', 'тра', 'чер', 'лип', 'сер', 'вер', 'жов', 'лис', 'гру'];
+const CUR = { UAH: 'грн', PLN: 'zł', EUR: '€', GBP: '£', USD: '$', CZK: 'Kč', RUB: '₽', KZT: '₸', MDL: 'лей', GEL: '₾', CAD: 'C$' };
+
+let db = { clients: [], orders: [], cur: '' };
+try { db = Object.assign(db, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast('Не вдалося зберегти'); } };
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+
+// валюта: власна або з калькулятора собівартості
+function curSym() {
+  if (db.cur) return db.cur;
+  try { const c = JSON.parse(localStorage.getItem('kozina-cost-v1') || '{}'); if (c.cCur === 'OTHER' && c.cCurOwn) return c.cCurOwn; if (CUR[c.cCur]) return CUR[c.cCur]; } catch (e) {}
+  return 'грн';
+}
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const num = v => { const n = parseFloat(String(v || '').replace(/\s/g, '').replace(',', '.')); return isFinite(n) ? n : 0; };
+const money = n => (Math.round(n * 100) / 100).toLocaleString('uk-UA', { maximumFractionDigits: 2 }) + ' ' + curSym();
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const initials = n => (n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
+const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const parseD = s => { if (!s) return null; const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const dayDiff = d => Math.round((d - today()) / 864e5);
+const fmtD = s => { const d = parseD(s); return d ? d.getDate() + ' ' + MONTHS[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '') : ''; };
+const whenTxt = n => n === 0 ? 'сьогодні' : n === 1 ? 'завтра' : n === 2 ? 'післязавтра' : n < 0 ? (-n === 1 ? 'вчора' : (-n) + ' дн. тому') : 'через ' + n + ' дн.';
+const client = id => db.clients.find(c => c.id === id);
+const ordersOf = id => db.orders.filter(o => o.cid === id).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+const telHref = p => 'tel:' + String(p).replace(/[^\d+]/g, '');
+function socialHref(s) {
+  s = String(s || '').trim(); if (!s) return '';
+  if (/^https?:\/\//i.test(s)) return s;
+  if (/^t\.me\//i.test(s) || /^instagram\.com\//i.test(s)) return 'https://' + s;
+  if (/^@?[a-z0-9._]{2,30}$/i.test(s)) return 'https://instagram.com/' + s.replace(/^@/, '');
+  return '';
+}
+function nextBirthday(c) {
+  if (!c.bdD || !c.bdM) return null;
+  const t = today(); let d = new Date(t.getFullYear(), c.bdM - 1, c.bdD);
+  if (d < t) d = new Date(t.getFullYear() + 1, c.bdM - 1, c.bdD);
+  return d;
+}
+function ask(t, yes) { if (tg && tg.showConfirm) tg.showConfirm(t, ok => ok && yes()); else if (confirm(t)) yes(); }
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 1800); }
+
+// ---------- навігація ----------
+let stack = [{ v: 'home' }];
+let tab = 'orders', query = '';
+const tg = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData ? Telegram.WebApp : null;
+if (tg) { document.documentElement.classList.add('in-tg'); tg.ready(); tg.expand(); tg.BackButton.show(); tg.BackButton.onClick(goBack); }
+function go(v, p) { stack.push(Object.assign({ v }, p)); render(); scrollTo(0, 0); }
+function goBack() { if (stack.length > 1) { stack.pop(); render(); scrollTo(0, 0); } else location.href = '../'; }
+function replaceTop(v, p) { stack[stack.length - 1] = Object.assign({ v }, p); render(); scrollTo(0, 0); }
+const backLink = () => stack.length > 1 ? '<button class="back" data-a="back">← Назад</button>' : '<a class="tg-back" href="../">← Меню</a>';
+
+function render() {
+  const top = stack[stack.length - 1];
+  const html = ({ home: vHome, client: vClient, editClient: vEditClient, editOrder: vEditOrder, backup: vBackup })[top.v](top);
+  $('app').innerHTML = backLink() + html;
+  if (top.v === 'home') renderHomeList();
+  if (top.v === 'editOrder') updLeft();
+}
+
+// ---------- головна ----------
+function vHome() {
+  const active = db.orders.filter(o => o.status !== 'done').length;
+  const soon = db.clients.filter(c => { const d = nextBirthday(c); return d && dayDiff(d) <= 30; }).length;
+  return `<header><h1>Клієнти</h1><p>Ваша клієнтська база. Зберігається тільки на цьому телефоні.</p></header>
+  <div class="seg" role="group" aria-label="Розділ">
+    <button data-tab="orders" aria-pressed="${tab === 'orders'}">Замовлення${active ? `<span class="n">${active}</span>` : ''}</button>
+    <button data-tab="bd" aria-pressed="${tab === 'bd'}">Дні народж.${soon ? `<span class="n">${soon}</span>` : ''}</button>
+    <button data-tab="all" aria-pressed="${tab === 'all'}">Усі<span class="n">${db.clients.length || ''}</span></button>
+  </div>
+  <div class="search ${tab === 'all' ? '' : 'hide'}"><input id="q" type="search" placeholder="Пошук: ім'я, телефон, Instagram" value="${esc(query)}" aria-label="Пошук клієнта"></div>
+  <div id="list" class="list" style="margin-top:12px"></div>
+  <p class="note">Щоб не загубити дані при зміні телефону, час від часу робіть резервну копію.<br><button class="link" data-a="backup">💾 Резервна копія і валюта</button></p>
+  <div style="height:70px"></div>
+  <button class="btn fab" data-a="newClient">+ Клієнт</button>`;
+}
+
+function renderHomeList() {
+  const L = $('list'); let h = '';
+  if (!db.clients.length) {
+    L.innerHTML = `<div class="empty"><p>Тут ще порожньо. Додайте першого клієнта, а потім його замовлення.</p><button class="btn" data-a="newClient">+ Додати клієнта</button></div>`; return;
+  }
+  if (tab === 'orders') {
+    const list = db.orders.filter(o => o.status !== 'done').sort((a, b) => (a.date || '9').localeCompare(b.date || '9'));
+    if (!list.length) h = `<div class="empty"><p>Немає активних замовлень. Відкрийте клієнта і натисніть «+ Замовлення».</p></div>`;
+    list.forEach(o => {
+      const c = client(o.cid) || {}; const d = parseD(o.date); const dd = d ? dayDiff(d) : null; const late = dd !== null && dd < 0;
+      const left = num(o.price) - num(o.prepay);
+      h += `<button class="item" data-oid="${o.id}">
+        <span class="date ${late ? 'late' : ''}">${d ? `<b>${d.getDate()}</b><br><span>${MON3[d.getMonth()]}</span>` : '<span>без дати</span>'}</span>
+        <span class="tx"><b>${esc(c.name || 'Без імені')}</b><span class="s">${esc(o.what || 'Замовлення')}${o.amount ? ' · ' + esc(o.amount) : ''}</span>
+        <span class="tag ${late ? 'late' : o.status}">${late ? 'Прострочено · ' : ''}${STATUS[o.status]}${dd !== null && !late ? ' · ' + whenTxt(dd) : ''}</span></span>
+        ${num(o.price) ? `<span class="rt ${left <= 0 ? 'mute' : ''}">${left > 0 ? 'ще ' + money(left) : 'оплачено'}</span>` : ''}
+      </button>`;
+    });
+  } else if (tab === 'bd') {
+    const list = db.clients.map(c => ({ c, d: nextBirthday(c) })).filter(x => x.d).sort((a, b) => a.d - b.d);
+    if (!list.length) h = `<div class="empty"><p>Ще немає жодного дня народження. Додайте його в картку клієнта, і тут з'явиться нагадування.</p></div>`;
+    list.forEach(({ c, d }) => {
+      const n = dayDiff(d); const age = c.bdY ? d.getFullYear() - c.bdY : 0;
+      h += `<button class="item" data-cid="${c.id}"><span class="date"><b>${d.getDate()}</b><br><span>${MON3[d.getMonth()]}</span></span>
+        <span class="tx"><b>${esc(c.name)}</b><span class="s">${n <= 30 ? '🎂 ' + whenTxt(n) : whenTxt(n)}${age > 0 && age < 120 ? ' · виповнюється ' + age : ''}</span></span></button>`;
+    });
+  } else {
+    const q = query.trim().toLowerCase(), qd = q.replace(/\D/g, '');
+    const list = db.clients.filter(c => !q || (c.name || '').toLowerCase().includes(q) || (c.social || '').toLowerCase().includes(q) || (qd.length >= 3 && (c.phone || '').replace(/\D/g, '').includes(qd)))
+      .sort((a, b) => (a.name || '').localeCompare(b.name || '', 'uk'));
+    if (!list.length) h = `<div class="empty"><p>Нікого не знайдено.</p></div>`;
+    list.forEach(c => {
+      const os = ordersOf(c.id), sum = os.reduce((s, o) => s + num(o.price), 0);
+      h += `<button class="item" data-cid="${c.id}"><span class="av">${esc(initials(c.name))}</span>
+        <span class="tx"><b>${esc(c.name)}</b><span class="s">${esc(c.phone || c.social || c.source || '')}</span></span>
+        <span class="rt mute">${os.length ? os.length + ' зам.' + (sum ? '<br>' + money(sum) : '') : ''}</span></button>`;
+    });
+  }
+  L.innerHTML = h;
+}
+
+// ---------- картка клієнта ----------
+function vClient({ id }) {
+  const c = client(id); if (!c) { stack = [{ v: 'home' }]; return vHome(); }
+  const os = ordersOf(id), sum = os.reduce((s, o) => s + num(o.price), 0);
+  const bd = nextBirthday(c), n = bd ? dayDiff(bd) : null;
+  const sh = socialHref(c.social);
+  const fact = (k, v) => v ? `<div class="fact"><span class="k">${k}</span><span class="v">${v}</span></div>` : '';
+  let oh = '';
+  os.forEach(o => {
+    const d = parseD(o.date), left = num(o.price) - num(o.prepay);
+    oh += `<button class="item" data-oid="${o.id}">
+      <span class="date">${d ? `<b>${d.getDate()}</b><br><span>${MON3[d.getMonth()]}</span>` : '<span>—</span>'}</span>
+      <span class="tx"><b>${esc(o.what || 'Замовлення')}</b><span class="s">${esc(o.amount || '')}${d && d.getFullYear() !== new Date().getFullYear() ? (o.amount ? ' · ' : '') + d.getFullYear() : ''}</span><span class="tag ${o.status}">${STATUS[o.status]}</span></span>
+      ${num(o.price) ? `<span class="rt ${left <= 0 ? 'mute' : ''}">${money(num(o.price))}${left > 0 && o.status !== 'done' ? '<br><span class="small">ще ' + money(left) + '</span>' : ''}</span>` : ''}
+    </button>`;
+  });
+  return `<div class="hero"><span class="av">${esc(initials(c.name))}</span><div><h1>${esc(c.name)}</h1>${c.source ? `<span class="small">Звідки: ${esc(c.source)}</span>` : ''}</div></div>
+  ${c.allergy ? `<div class="alert">⚠️ ${esc(c.allergy)}</div>` : ''}
+  <div class="box facts">
+    ${fact('Телефон', c.phone ? `<a href="${esc(telHref(c.phone))}">${esc(c.phone)}</a>` : '')}
+    ${fact('Instagram / Telegram', c.social ? (sh ? `<a href="${esc(sh)}" target="_blank" rel="noopener">${esc(c.social)}</a>` : esc(c.social)) : '')}
+    ${fact('День народження', c.bdD ? esc(c.bdD + ' ' + MONTHS[c.bdM - 1] + (c.bdY ? ' ' + c.bdY : '')) + (n !== null && n <= 30 ? ` · 🎂 ${whenTxt(n)}` : '') : '')}
+    ${fact('Нотатки', c.notes ? esc(c.notes).replace(/\n/g, '<br>') : '')}
+    ${!c.phone && !c.social && !c.bdD && !c.notes ? '<span class="small">Контактів ще немає. Натисніть «Змінити», щоб додати.</span>' : ''}
+  </div>
+  <div class="stats"><div class="stat"><b>${os.length}</b><span>замовлень</span></div><div class="stat"><b>${sum ? money(sum) : '—'}</b><span>усього</span></div><div class="stat"><b>${os.length && sum ? money(sum / os.length) : '—'}</b><span>середній чек</span></div></div>
+  <div class="btns" style="margin-top:0"><button class="btn" data-a="newOrder" data-id="${c.id}">+ Замовлення</button><button class="btn ghost" data-a="editClient" data-id="${c.id}">Змінити</button></div>
+  <h2>Історія замовлень</h2>
+  <div class="list">${oh || '<div class="empty"><p>Замовлень ще немає.</p></div>'}</div>`;
+}
+
+// ---------- форма клієнта ----------
+function vEditClient({ id }) {
+  const c = id ? client(id) : {};
+  let days = '<option value="">день</option>'; for (let i = 1; i <= 31; i++) days += `<option ${c.bdD == i ? 'selected' : ''}>${i}</option>`;
+  let mons = '<option value="">місяць</option>'; MONTHS.forEach((m, i) => mons += `<option value="${i + 1}" ${c.bdM == i + 1 ? 'selected' : ''}>${m}</option>`);
+  let src = '<option value="">— оберіть —</option>'; const srcs = SOURCES.slice(); if (c.source && !srcs.includes(c.source)) srcs.push(c.source);
+  srcs.forEach(s => src += `<option ${c.source === s ? 'selected' : ''}>${esc(s)}</option>`);
+  return `<header><h1>${id ? 'Змінити клієнта' : 'Новий клієнт'}</h1></header>
+  <form id="fClient" class="box stack" autocomplete="off">
+    <label>Ім'я *<input name="name" required value="${esc(c.name)}" placeholder="Наприклад, Олена"></label>
+    <label>Телефон<input name="phone" type="tel" inputmode="tel" value="${esc(c.phone)}" placeholder="+380…"></label>
+    <label>Instagram або Telegram<input name="social" value="${esc(c.social)}" placeholder="@нікнейм"></label>
+    <label>День народження<span class="bd"><select name="bdD" aria-label="День">${days}</select><select name="bdM" aria-label="Місяць">${mons}</select><input name="bdY" inputmode="numeric" maxlength="4" placeholder="рік" value="${esc(c.bdY || '')}" aria-label="Рік (необов'язково)"></span><span class="small">Рік можна не вказувати</span></label>
+    <label>Звідки прийшов клієнт<select name="source">${src}</select></label>
+    <label>Алергії та побажання<textarea name="allergy" placeholder="Наприклад: без горіхів, не любить мастику">${esc(c.allergy)}</textarea></label>
+    <label>Нотатки<textarea name="notes" placeholder="Будь-що корисне: улюблена начинка, діти, адреса доставки">${esc(c.notes)}</textarea></label>
+    <div class="btns"><button class="btn" type="submit">Зберегти</button>${id ? `<button class="btn del" type="button" data-a="delClient" data-id="${id}">Видалити клієнта</button>` : ''}</div>
+  </form>`;
+}
+
+// ---------- форма замовлення ----------
+function vEditOrder({ id, cid }) {
+  const o = id ? db.orders.find(x => x.id === id) : { cid, status: 'new' };
+  const c = client(o.cid) || {};
+  const st = Object.keys(STATUS).map(k => `<button type="button" data-st="${k}" aria-pressed="${o.status === k}">${STATUS[k]}</button>`).join('');
+  return `<header><h1>${id ? 'Замовлення' : 'Нове замовлення'}</h1><p>${esc(c.name || '')}</p></header>
+  ${c.allergy ? `<div class="alert">⚠️ ${esc(c.allergy)}</div>` : ''}
+  <form id="fOrder" class="box stack" autocomplete="off">
+    <label>Дата видачі<input name="date" type="date" value="${esc(o.date || '')}"></label>
+    <label>Що замовили<textarea name="what" placeholder="Наприклад: торт шоколад-вишня, бенто, 12 капкейків">${esc(o.what)}</textarea></label>
+    <label>Вага або кількість<input name="amount" value="${esc(o.amount)}" placeholder="2 кг або 12 шт"></label>
+    <div class="row"><label>Ціна, ${esc(curSym())}<input name="price" inputmode="decimal" value="${esc(o.price)}"></label><label>Передоплата, ${esc(curSym())}<input name="prepay" inputmode="decimal" value="${esc(o.prepay)}"></label></div>
+    <div id="left" class="money"></div>
+    <div><span class="small" style="font-weight:600">Статус</span><div class="seg" id="st" style="position:static;margin:4px 0 0;padding:0">${st}</div><input type="hidden" name="status" value="${o.status}"></div>
+    <div class="btns"><button class="btn" type="submit">Зберегти</button>${id ? `<button class="btn del" type="button" data-a="delOrder" data-id="${id}">Видалити</button>` : ''}</div>
+  </form>
+  ${id ? `<button class="link" data-a="openClient" data-id="${o.cid}">Картка клієнта ›</button>` : ''}`;
+}
+function updLeft() {
+  const f = $('fOrder'); if (!f) return;
+  const p = num(f.price.value), pp = num(f.prepay.value), l = p - pp, e = $('left');
+  e.classList.toggle('hide', !p); e.classList.toggle('paid', p > 0 && l <= 0);
+  e.textContent = l > 0 ? 'Залишок до оплати: ' + money(l) : 'Оплачено повністю ✓';
+}
+
+// ---------- резервна копія ----------
+function vBackup() {
+  const cs = curSym();
+  let opts = Object.values(CUR).map(s => `<option ${s === cs ? 'selected' : ''}>${s}</option>`).join('');
+  if (!Object.values(CUR).includes(cs)) opts += `<option selected>${esc(cs)}</option>`;
+  return `<header><h1>Резервна копія</h1><p>Дані лежать тільки на цьому телефоні. Якщо видалити Telegram, очистити кеш або змінити телефон, вони зникнуть. Тому час від часу зберігайте копію.</p></header>
+  <div class="box"><h2 style="margin-top:0">Зберегти копію</h2>
+    <p class="small" style="margin-top:0">Найпростіше: скопіюйте текст і надішліть його собі в Telegram у «Збережене» (Saved Messages).</p>
+    <div class="btns"><button class="btn" data-a="copyBackup">Скопіювати копію</button><button class="btn ghost" data-a="fileBackup">Зберегти файлом</button></div>
+    <p class="small">Клієнтів: ${db.clients.length}, замовлень: ${db.orders.length}${db.savedAt ? '. Остання копія: ' + fmtD(db.savedAt) : ''}</p></div>
+  <div class="box"><h2 style="margin-top:0">Відновити з копії</h2>
+    <p class="small" style="margin-top:0">Вставте скопійований текст або оберіть файл. Поточні дані буде замінено.</p>
+    <textarea id="restoreTxt" placeholder="Вставте сюди текст копії"></textarea>
+    <div class="btns"><button class="btn" data-a="restoreTxt">Відновити з тексту</button><label class="btn ghost" style="color:var(--acc)">Обрати файл<input id="restoreFile" type="file" accept=".json,application/json,text/plain" class="hide"></label></div></div>
+  <div class="box"><h2 style="margin-top:0">Валюта</h2><label>Позначення валюти в цінах<select id="curSel">${opts}<option value="__own">інша…</option></select></label>
+    <label id="curOwnL" class="hide" style="margin-top:10px">Своє позначення<input id="curOwn" maxlength="6" placeholder="наприклад CHF"></label></div>`;
+}
+function backupText() { return JSON.stringify({ app: 'kozina-clients', v: 1, at: new Date().toISOString(), clients: db.clients, orders: db.orders, cur: db.cur }); }
+function markSaved() { const d = new Date(); db.savedAt = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); save(); }
+function restore(txt) {
+  let d; try { d = JSON.parse(txt.trim()); } catch (e) { toast('Це не схоже на копію'); return; }
+  if (!d || !Array.isArray(d.clients) || !Array.isArray(d.orders)) { toast('Це не схоже на копію'); return; }
+  ask(`Відновити ${d.clients.length} клієнтів і ${d.orders.length} замовлень? Поточні дані буде замінено.`, () => {
+    db.clients = d.clients; db.orders = d.orders; if (d.cur) db.cur = d.cur; save();
+    stack = [{ v: 'home' }]; tab = 'all'; render(); toast('Відновлено ✓');
+  });
+}
+
+// ---------- події ----------
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a],[data-tab],[data-cid],[data-oid],[data-st]'); if (!b) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); return; }
+  if (b.dataset.st) { const f = $('fOrder'); f.status.value = b.dataset.st; document.querySelectorAll('#st button').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
+  if (b.dataset.cid) { go('client', { id: b.dataset.cid }); return; }
+  if (b.dataset.oid) { go('editOrder', { id: b.dataset.oid }); return; }
+  const a = b.dataset.a, id = b.dataset.id;
+  if (a === 'back') goBack();
+  else if (a === 'newClient') go('editClient', {});
+  else if (a === 'editClient') go('editClient', { id });
+  else if (a === 'openClient') go('client', { id });
+  else if (a === 'newOrder') go('editOrder', { cid: id });
+  else if (a === 'backup') go('backup');
+  else if (a === 'delClient') {
+    const c = client(id), n = ordersOf(id).length;
+    ask(`Видалити ${c.name}${n ? ' і ' + n + ' замовлень' : ''}? Це не можна скасувати.`, () => {
+      db.clients = db.clients.filter(x => x.id !== id); db.orders = db.orders.filter(o => o.cid !== id); save();
+      stack = [{ v: 'home' }]; render(); toast('Видалено');
+    });
+  } else if (a === 'delOrder') {
+    ask('Видалити це замовлення?', () => { db.orders = db.orders.filter(o => o.id !== id); save(); goBack(); toast('Видалено'); });
+  } else if (a === 'copyBackup') {
+    const t = backupText();
+    const done = () => { markSaved(); render(); toast('Скопійовано ✓ Тепер вставте у «Збережене»'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => fallbackCopy(t, done)); else fallbackCopy(t, done);
+  } else if (a === 'fileBackup') {
+    const blob = new Blob([backupText()], { type: 'application/json' }), u = URL.createObjectURL(blob), l = document.createElement('a');
+    l.href = u; l.download = 'klienty-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(l); l.click(); l.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 2000); markSaved(); render();
+  } else if (a === 'restoreTxt') restore($('restoreTxt').value);
+});
+function fallbackCopy(t, done) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Не вдалося скопіювати'); } ta.remove(); }
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') { query = e.target.value; renderHomeList(); }
+  if (e.target.form && e.target.form.id === 'fOrder') updLeft();
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'restoreFile' && e.target.files[0]) { const r = new FileReader(); r.onload = () => restore(String(r.result)); r.readAsText(e.target.files[0]); }
+  if (e.target.id === 'curSel') {
+    const v = e.target.value;
+    if (v === '__own') { $('curOwnL').classList.remove('hide'); $('curOwn').focus(); return; }
+    db.cur = v; save(); render(); toast('Валюта: ' + v);
+  }
+  if (e.target.id === 'curOwn' && e.target.value.trim()) {
+    db.cur = e.target.value.trim(); save(); render(); toast('Валюта: ' + db.cur);
+  }
+});
+document.addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target, v = n => (f[n] ? f[n].value.trim() : '');
+  if (f.id === 'fClient') {
+    const top = stack[stack.length - 1]; const data = { name: v('name'), phone: v('phone'), social: v('social'), bdD: +v('bdD') || 0, bdM: +v('bdM') || 0, bdY: +v('bdY') || 0, source: v('source'), allergy: v('allergy'), notes: v('notes') };
+    if (!data.name) { f.name.focus(); return; }
+    if (top.id) { Object.assign(client(top.id), data); save(); goBack(); }
+    else { const c = Object.assign({ id: uid(), created: Date.now() }, data); db.clients.push(c); save(); replaceTop('client', { id: c.id }); }
+    toast('Збережено ✓');
+  } else if (f.id === 'fOrder') {
+    const top = stack[stack.length - 1]; const data = { date: v('date'), what: v('what'), amount: v('amount'), price: v('price'), prepay: v('prepay'), status: v('status') || 'new' };
+    if (top.id) Object.assign(db.orders.find(o => o.id === top.id), data);
+    else db.orders.push(Object.assign({ id: uid(), cid: top.cid, created: Date.now() }, data));
+    save(); goBack(); toast('Збережено ✓');
+  }
+});
+
+render();
+</script>
+</body>
+</html>
