@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Клієнтська база</title>
-<meta name="claude:search" content="Проста клієнтська база для кондитера: картки клієнтів (телефон, Instagram, важливі дати рідних, алергії, звідки прийшов), історія замовлень з ціною, передоплатою і статусом, найближчі замовлення і дні народження. Дані зберігаються автоматично в Telegram-акаунті користувача або на пристрої.">
+<meta name="claude:search" content="Проста клієнтська база для кондитера: картки клієнтів (телефон, Instagram, важливі дати рідних, алергії, звідки прийшов), історія замовлень з ціною, передоплатою і статусом, календар свят на рік з нагадуванням написати клієнту і експортом у календар телефону. Дані зберігаються автоматично в Telegram-акаунті користувача або на пристрої.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -102,6 +102,13 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 .x{flex:none;width:46px;border:1.5px solid var(--line);background:transparent;color:var(--mute);border-radius:12px;font-size:16px;cursor:pointer}
 .hint{margin:0 0 12px;color:var(--mute);font-size:15px;line-height:1.45}
 .seg+.hint{margin-top:-4px}
+.months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.months button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;min-height:58px;padding:6px 2px;font:600 13px/1.25 Manrope,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.months b{font-size:15px;text-transform:capitalize}.months i{font-style:normal;font-size:11px;color:var(--mute)}.months span{font-size:12px;color:var(--mute)}
+.months button[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:var(--on-acc)}.months button[aria-pressed=true] span,.months button[aria-pressed=true] i{color:var(--on-acc)}
+.item.due{border-color:var(--acc);border-radius:16px 16px 0 0;margin-bottom:-10px;cursor:default}.item.due .tx{cursor:pointer}
+.dueb{display:flex;gap:8px;background:var(--card);border:1px solid var(--acc);border-top:0;border-radius:0 0 16px 16px;padding:0 14px 12px}.dueb .btn{flex:1;min-height:42px}
+.item.past{opacity:.55}
 .hide{display:none!important}
 </style>
 </head>
@@ -178,7 +185,7 @@ let cloudState = CS ? 'ok' : 'off', pushT = 0;
 function cloudPush() {
   if (!CS) return; clearTimeout(pushT);
   pushT = setTimeout(() => {
-    const txt = JSON.stringify({ clients: db.clients, orders: db.orders, cur: db.cur, updatedAt: db.updatedAt });
+    const txt = JSON.stringify({ clients: db.clients, orders: db.orders, cur: db.cur, remind: db.remind, tpl: db.tpl, contacted: db.contacted, updatedAt: db.updatedAt });
     const parts = []; for (let i = 0; i < txt.length; i += CHUNK) parts.push(txt.slice(i, i + CHUNK));
     if (parts.length > 1000) { cloudState = 'full'; return; }
     let left = parts.length, fail = false;
@@ -219,26 +226,115 @@ const backLink = () => stack.length > 1 ? '<button class="back" data-a="back">�
 
 function render() {
   const top = stack[stack.length - 1];
-  const html = ({ home: vHome, client: vClient, editClient: vEditClient, editOrder: vEditOrder, backup: vBackup })[top.v](top);
+  const html = ({ home: vHome, client: vClient, editClient: vEditClient, editOrder: vEditOrder, backup: vBackup, ics: vIcs })[top.v](top);
   $('app').innerHTML = backLink() + html;
   if (top.v === 'home') renderHomeList();
   if (top.v === 'editOrder') updLeft();
 }
 
+// ---------- календар ----------
+const MONTHS1 = ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'];
+const DEF_TPL = 'Добрий день, {ім\'я}! Наближається важлива дата: {свято}, {дата}. Можливо, бажаєте замовити торт до свята? Із задоволенням допоможу з вибором 🎂';
+let calM = null;                                  // вибраний місяць: індекс від поточного (0..11)
+const remindDays = () => db.remind || 7;
+const occKey = (c, i, d) => c.id + '|' + i + '|' + d.getFullYear();
+function allDates() {                             // усі дати клієнтів з найближчою датою
+  const L = []; db.clients.forEach(c => datesOf(c).forEach((x, i) => { const d = nextDate(x); if (d) L.push({ c, x, i, d, n: dayDiff(d) }); }));
+  return L.sort((a, b) => a.d - b.d);
+}
+const dueList = () => allDates().filter(e => e.n <= remindDays() && !(db.contacted || {})[occKey(e.c, e.i, e.d)]);
+function msgText(e) {
+  return (db.tpl || DEF_TPL).replace(/\{ім'я\}/g, e.c.name || '').replace(/\{свято\}/g, (e.x.who || 'свято').toLowerCase()).replace(/\{дата\}/g, e.d.getDate() + ' ' + MONTHS[e.d.getMonth()]);
+}
+function renderCal() {
+  const t = today(), base = new Date(t.getFullYear(), t.getMonth(), 1), dates = allDates();
+  if (calM === null) calM = 0;
+  const monthOf = k => { const m = new Date(base.getFullYear(), base.getMonth() + k, 1); return { y: m.getFullYear(), m: m.getMonth() }; };
+  const inMonth = ({ y, m }) => {
+    const ev = [];
+    db.clients.forEach(c => datesOf(c).forEach((x, i) => { if (x.m - 1 === m && x.d) ev.push({ day: x.d, kind: 'date', c, x, i, d: new Date(y, m, x.d) }); }));
+    db.orders.forEach(o => { const d = parseD(o.date); if (d && d.getFullYear() === y && d.getMonth() === m) ev.push({ day: d.getDate(), kind: 'order', o, c: client(o.cid) || {} }); });
+    return ev.sort((a, b) => a.day - b.day || (a.kind > b.kind ? 1 : -1));
+  };
+  let h = '';
+  if (!db.clients.length) return '';
+  // 1. час написати
+  const due = dueList();
+  if (due.length) {
+    h += `<h2 style="margin:4px 0 8px">✉️ Час написати</h2><p class="hint">До свята ${remindDays()} днів або менше. Запропонуйте клієнту торт.</p>`;
+    due.forEach(e => {
+      h += `<div class="item due"><span class="date"><b>${e.d.getDate()}</b><br><span>${MON3[e.d.getMonth()]}</span></span>
+        <span class="tx" data-cid="${e.c.id}"><b>${esc(e.c.name)}</b><span class="s">${esc(e.x.who || 'Свято')} · ${whenTxt(e.n)}</span></span></div>
+        <div class="dueb"><button class="btn" data-a="write" data-id="${e.c.id}" data-i="${e.i}">Написати</button><button class="btn ghost" data-a="contacted" data-id="${e.c.id}" data-i="${e.i}">✓ Готово</button></div>`;
+    });
+  }
+  // 2. 12 місяців
+  h += `<h2 style="margin:${due.length ? 22 : 4}px 0 8px">Рік наперед</h2><div class="months">`;
+  for (let k = 0; k < 12; k++) {
+    const mm = monthOf(k), ev = inMonth(mm), nd = ev.filter(e => e.kind === 'date').length, no = ev.filter(e => e.kind === 'order').length;
+    h += `<button data-mon="${k}" aria-pressed="${k === calM}"><b>${MON3[mm.m]}</b>${mm.y !== t.getFullYear() ? `<i>${mm.y}</i>` : ''}<span>${nd ? '🎂 ' + nd : ''}${nd && no ? ' ' : ''}${no ? '📦 ' + no : ''}${!nd && !no ? '—' : ''}</span></button>`;
+  }
+  h += `</div>`;
+  // 3. вибраний місяць
+  const sel = monthOf(calM), ev = inMonth(sel);
+  const nd = ev.filter(e => e.kind === 'date').length, no = ev.filter(e => e.kind === 'order').length;
+  h += `<h2 style="margin:18px 0 4px">${MONTHS1[sel.m]} ${sel.y}</h2><p class="hint">${nd ? '🎂 ' + nd + ' ' + plural(nd, 'свято', 'свята', 'свят') : 'Свят немає'}${no ? ' · 📦 ' + no + ' ' + plural(no, 'замовлення', 'замовлення', 'замовлень') : ''}</p>`;
+  ev.forEach(e => {
+    const past = new Date(sel.y, sel.m, e.day) < t;
+    if (e.kind === 'date') {
+      const age = ageTxt(e.x, e.d);
+      h += `<button class="item ${past ? 'past' : ''}" data-cid="${e.c.id}"><span class="date"><b>${e.day}</b><br><span>${MON3[sel.m]}</span></span>
+        <span class="tx"><b>🎂 ${esc(e.c.name)}</b><span class="s">${esc(e.x.who || 'Свято')}${age ? ' · ' + age : ''}</span></span></button>`;
+    } else {
+      h += `<button class="item ${past ? 'past' : ''}" data-oid="${e.o.id}"><span class="date"><b>${e.day}</b><br><span>${MON3[sel.m]}</span></span>
+        <span class="tx"><b>📦 ${esc(e.c.name || 'Замовлення')}</b><span class="s">${esc(e.o.what || 'Замовлення')}${e.o.amount ? ' · ' + esc(e.o.amount) : ''}</span><span class="tag ${e.o.status}">${STATUS[e.o.status]}</span></span></button>`;
+    }
+  });
+  if (!ev.length) h += `<div class="empty"><p>У цьому місяці поки нічого немає.</p></div>`;
+  if (!dates.length) h += `<p class="hint" style="margin-top:12px">Щоб тут з'явилися дні народження, відкрийте клієнта, натисніть «Змінити» і додайте «Важливі дати».</p>`;
+  // 4. календар телефону
+  if (dates.length) h += `<div class="box" style="margin-top:18px"><b>📅 Нагадування на телефоні</b><p class="small" style="margin:4px 0 10px">Бот сам не надсилає повідомлень. Але можна додати всі дати в календар iPhone чи Android, і телефон нагадає за ${remindDays()} ${plural(remindDays(), 'день', 'дні', 'днів')} до свята, щороку.</p><button class="btn wide" data-a="ics">Додати дати в календар телефону</button></div>`;
+  return h;
+}
+const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c; };
+
+// ---------- файл для календаря телефону (.ics) ----------
+function icsText(list, n) {
+  const pad = v => String(v).padStart(2, '0'), esc2 = v => String(v || '').replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, '\\n');
+  const y = new Date().getFullYear(), stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  let out = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//kozina-cake//clients//UK\r\nCALSCALE:GREGORIAN\r\n';
+  list.forEach((e, k) => {
+    const [name, who, d, m, contact] = e;
+    out += 'BEGIN:VEVENT\r\nUID:kz-' + k + '-' + d + '-' + m + '@kozina-cake\r\nDTSTAMP:' + stamp +
+      '\r\nDTSTART;VALUE=DATE:' + y + pad(m) + pad(d) + '\r\nRRULE:FREQ=YEARLY\r\nSUMMARY:' + esc2('🎂 ' + name + ': ' + (who || 'свято')) +
+      '\r\nDESCRIPTION:' + esc2('Час написати клієнту і запропонувати торт.' + (contact ? '\n' + contact : '')) +
+      '\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:' + esc2('Написати ' + name) + '\r\nTRIGGER:-P' + Math.max(0, n - 1) + 'DT14H\r\nEND:VALARM\r\nEND:VEVENT\r\n';
+  });
+  return out + 'END:VCALENDAR\r\n';
+}
+const b64e = s => btoa(unescape(encodeURIComponent(s))), b64d = s => decodeURIComponent(escape(atob(s)));
+function icsPayload() { const L = []; db.clients.forEach(c => datesOf(c).forEach(x => { if (x.d && x.m) L.push([c.name, x.who, x.d, x.m, [c.phone, c.social].filter(Boolean).join(', ')]); })); return { n: remindDays(), e: L }; }
+function vIcs({ data }) {
+  return `<header><h1>Календар телефону</h1><p>${data.e.length} ${plural(data.e.length, 'дата', 'дати', 'дат')}. Телефон нагадає за ${data.n} ${plural(data.n, 'день', 'дні', 'днів')} до кожної, щороку.</p></header>
+  <div class="box"><ol style="margin:0;padding-left:20px;line-height:1.6"><li>Натисніть кнопку нижче.</li><li>Телефон запитає, чи додати події. Натисніть «Додати все» (Add All).</li><li>Готово. Дати з'являться в календарі.</li></ol>
+  <button class="btn wide" style="margin-top:14px" data-a="icsGo">📅 Додати в календар</button></div>
+  <p class="small">Якщо додаєте вдруге, спершу видаліть старі події, щоб не було повторів.</p>`;
+}
+
 // ---------- головна ----------
 function vHome() {
   const active = db.orders.filter(o => o.status !== 'done').length;
-  const soon = db.clients.reduce((n, c) => n + datesOf(c).filter(x => { const d = nextDate(x); return d && dayDiff(d) <= 30; }).length, 0);
+  const soon = dueList().length;
   return `<header><h1>Клієнти</h1><p>Ваша клієнтська база${CS ? '' : '. Зберігається на цьому телефоні'}.</p></header>
   <div class="seg" role="group" aria-label="Розділ">
     <button data-tab="orders" aria-pressed="${tab === 'orders'}">Замовлення${active ? `<span class="n">${active}</span>` : ''}</button>
-    <button data-tab="bd" aria-pressed="${tab === 'bd'}">Свята${soon ? `<span class="n">${soon}</span>` : ''}</button>
+    <button data-tab="cal" aria-pressed="${tab === 'cal'}">Календар${soon ? `<span class="n">${soon}</span>` : ''}</button>
     <button data-tab="all" aria-pressed="${tab === 'all'}">Клієнти<span class="n">${db.clients.length || ''}</span></button>
   </div>
-  <p class="hint">${({ orders: 'Замовлення, які ще не видано. Найближчі зверху.', bd: 'Дні народження і річниці ваших клієнтів та їхніх рідних. Найближчі зверху. Гарний привід написати клієнту і запропонувати торт.', all: 'Усі ваші клієнти. Натисніть на ім\'я, щоб відкрити картку, додати замовлення чи дати.' })[tab]}</p>
+  <p class="hint">${({ orders: 'Замовлення, які ще не видано. Найближчі зверху.', cal: 'Дні народження, річниці і замовлення по місяцях. Зверху ті, кому вже час написати.', all: 'Усі ваші клієнти. Натисніть на ім\'я, щоб відкрити картку, додати замовлення чи дати.' })[tab]}</p>
   <div class="search ${tab === 'all' ? '' : 'hide'}"><input id="q" type="search" placeholder="Пошук: ім'я, телефон, Instagram" value="${esc(query)}" aria-label="Пошук клієнта"></div>
   <div id="list" class="list" style="margin-top:12px"></div>
-  <p class="note">${CS ? '☁️ Усе зберігається автоматично у вашому Telegram. Нічого робити не треба.' : 'Відкрийте цю сторінку через бота в Telegram, тоді дані зберігатимуться автоматично.'}<br><button class="link" data-a="backup">⚙️ Збереження і валюта</button></p>
+  <p class="note">${CS ? '☁️ Усе зберігається автоматично у вашому Telegram. Нічого робити не треба.' : 'Відкрийте цю сторінку через бота в Telegram, тоді дані зберігатимуться автоматично.'}<br><button class="link" data-a="backup">⚙️ Налаштування і збереження</button></p>
   <div style="height:70px"></div>
   <button class="btn fab" data-a="newClient">+ Клієнт</button>`;
 }
@@ -261,16 +357,8 @@ function renderHomeList() {
         ${num(o.price) ? `<span class="rt ${left <= 0 ? 'mute' : ''}">${left > 0 ? 'ще ' + money(left) : 'оплачено'}</span>` : ''}
       </button>`;
     });
-  } else if (tab === 'bd') {
-    const list = [];
-    db.clients.forEach(c => datesOf(c).forEach(x => { const d = nextDate(x); if (d) list.push({ c, x, d }); }));
-    list.sort((a, b) => a.d - b.d);
-    if (!list.length) h = `<div class="empty"><p>Ще немає жодної дати. Відкрийте клієнта, натисніть «Змінити» і додайте в «Важливі дати» день народження його чи рідних. Дата з'явиться тут.</p></div>`;
-    list.forEach(({ c, x, d }) => {
-      const n = dayDiff(d), age = ageTxt(x, d);
-      h += `<button class="item" data-cid="${c.id}"><span class="date"><b>${d.getDate()}</b><br><span>${MON3[d.getMonth()]}</span></span>
-        <span class="tx"><b>${esc(c.name)}</b><span class="s">${esc(x.who || 'Свято')}${age ? ' · ' + age : ''}</span><span class="s">${n <= 30 ? '🎂 ' : ''}${whenTxt(n)}</span></span></button>`;
-    });
+  } else if (tab === 'cal') {
+    h = renderCal();
   } else {
     const q = query.trim().toLowerCase(), qd = q.replace(/\D/g, '');
     const list = db.clients.filter(c => !q || (c.name || '').toLowerCase().includes(q) || (c.social || '').toLowerCase().includes(q) || (qd.length >= 3 && (c.phone || '').replace(/\D/g, '').includes(qd)))
@@ -380,7 +468,7 @@ function vBackup() {
     err: ['⚠️', 'Не вдалося зберегти в Telegram', 'Дані поки є на цьому телефоні. Перевірте інтернет і відкрийте сторінку ще раз.'],
     full: ['⚠️', 'Забагато даних для Telegram', 'Дані є на цьому телефоні. Зробіть копію вручну нижче.'],
     off: ['📱', 'Зараз дані тільки на цьому пристрої', 'Відкрийте «Клієнти» через бота в Telegram, і все зберігатиметься автоматично у вашому акаунті Telegram.'] }[cloudState];
-  return `<header><h1>Збереження</h1></header>
+  return `<header><h1>Налаштування</h1></header>
   <div class="box"><h2 style="margin-top:0">${st[0]} ${st[1]}</h2><p style="margin:0">${st[2]}</p>
     <p class="small">Клієнтів: ${db.clients.length}, замовлень: ${db.orders.length}</p></div>
   <details class="box"><summary class="lbl" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Копія вручну, на всякий випадок</summary>
@@ -389,24 +477,29 @@ function vBackup() {
     <p class="small" style="margin-top:16px">Повернути з копії (поточні дані буде замінено):</p>
     <textarea id="restoreTxt" placeholder="Вставте сюди скопійований текст"></textarea>
     <div class="btns"><button class="btn" data-a="restoreTxt">Повернути</button><label class="btn ghost" style="color:var(--acc)">Обрати файл<input id="restoreFile" type="file" accept=".json,application/json,text/plain" class="hide"></label></div></details>
+  <div class="box"><h2 style="margin-top:0">Нагадування</h2>
+    <label>За скільки днів до свята писати клієнту<input id="remind" inputmode="numeric" maxlength="2" value="${remindDays()}"></label>
+    <label style="margin-top:10px">Текст повідомлення клієнту<textarea id="tpl" style="min-height:120px">${esc(db.tpl || DEF_TPL)}</textarea></label>
+    <p class="small" style="margin:4px 0 0">{ім'я}, {свято} і {дата} підставляться самі.</p></div>
   <div class="box"><h2 style="margin-top:0">Валюта</h2><label>Позначення валюти в цінах<select id="curSel">${opts}<option value="__own">інша…</option></select></label>
     <label id="curOwnL" class="hide" style="margin-top:10px">Своє позначення<input id="curOwn" maxlength="6" placeholder="наприклад CHF"></label></div>`;
 }
-function backupText() { return JSON.stringify({ app: 'kozina-clients', v: 1, at: new Date().toISOString(), clients: db.clients, orders: db.orders, cur: db.cur }); }
+function backupText() { return JSON.stringify({ app: 'kozina-clients', v: 1, at: new Date().toISOString(), clients: db.clients, orders: db.orders, cur: db.cur, remind: db.remind, tpl: db.tpl, contacted: db.contacted }); }
 function markSaved() { const d = new Date(); db.savedAt = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); save(); }
 function restore(txt) {
   let d; try { d = JSON.parse(txt.trim()); } catch (e) { toast('Це не схоже на копію'); return; }
   if (!d || !Array.isArray(d.clients) || !Array.isArray(d.orders)) { toast('Це не схоже на копію'); return; }
   ask(`Відновити ${d.clients.length} клієнтів і ${d.orders.length} замовлень? Поточні дані буде замінено.`, () => {
-    db.clients = d.clients; db.orders = d.orders; if (d.cur) db.cur = d.cur; save();
+    db.clients = d.clients; db.orders = d.orders; ['cur', 'remind', 'tpl', 'contacted'].forEach(k => { if (d[k]) db[k] = d[k]; }); save();
     stack = [{ v: 'home' }]; tab = 'all'; render(); toast('Відновлено ✓');
   });
 }
 
 // ---------- події ----------
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-a],[data-tab],[data-cid],[data-oid],[data-st]'); if (!b) return;
+  const b = e.target.closest('[data-a],[data-tab],[data-cid],[data-oid],[data-st],[data-mon]'); if (!b) return;
   if (b.dataset.tab) { tab = b.dataset.tab; render(); return; }
+  if (b.dataset.mon) { calM = +b.dataset.mon; renderHomeList(); return; }
   if (b.dataset.st) { const f = $('fOrder'); f.status.value = b.dataset.st; document.querySelectorAll('#st button').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
   if (b.dataset.cid) { go('client', { id: b.dataset.cid }); return; }
   if (b.dataset.oid) { go('editOrder', { id: b.dataset.oid }); return; }
@@ -417,6 +510,23 @@ document.addEventListener('click', e => {
   else if (a === 'openClient') go('client', { id });
   else if (a === 'newOrder') go('editOrder', { cid: id });
   else if (a === 'backup') go('backup');
+  else if (a === 'write' || a === 'contacted') {
+    const c = client(id), i = +b.dataset.i, x = datesOf(c)[i], d = nextDate(x), ev = { c, x, i, d };
+    if (a === 'contacted') { db.contacted = db.contacted || {}; db.contacted[occKey(c, i, d)] = 1; save(); renderHomeList(); toast('Прибрано зі списку'); return; }
+    const t = msgText(ev), href = socialHref(c.social);
+    const open = () => {
+      if (href) { if (tg && /t\.me\//.test(href)) tg.openTelegramLink(href); else if (tg) tg.openLink(href); else window.open(href, '_blank'); }
+      else toast(c.phone ? 'Текст скопійовано. Надішліть його на ' + c.phone : 'Текст скопійовано');
+    };
+    const ok = () => { toast('Текст скопійовано, вставте його в повідомлення'); setTimeout(open, 700); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, () => fallbackCopy(t, ok)); else fallbackCopy(t, ok);
+  }
+  else if (a === 'ics') {
+    const data = icsPayload();
+    if (tg) tg.openLink(location.origin + location.pathname + '#ics=' + encodeURIComponent(b64e(JSON.stringify(data))));
+    else go('ics', { data });
+  }
+  else if (a === 'icsGo') { const top = stack[stack.length - 1]; location.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(icsText(top.data.e, top.data.n)); }
   else if (a === 'addDate') { $('dates').insertAdjacentHTML('beforeend', dateRow()); $('dates').lastElementChild.querySelector('input').focus(); }
   else if (a === 'delDate') b.closest('.drow').remove();
   else if (a === 'delClient') {
@@ -441,6 +551,8 @@ function fallbackCopy(t, done) { const ta = document.createElement('textarea'); 
 
 document.addEventListener('input', e => {
   if (e.target.id === 'q') { query = e.target.value; renderHomeList(); }
+  if (e.target.id === 'remind') { const n = Math.round(num(e.target.value)); if (n >= 1 && n <= 60) { db.remind = n; save(); } }
+  if (e.target.id === 'tpl') { db.tpl = e.target.value.trim() && e.target.value !== DEF_TPL ? e.target.value : ''; save(); }
   if (e.target.form && e.target.form.id === 'fOrder') updLeft();
 });
 document.addEventListener('change', e => {
@@ -479,6 +591,7 @@ document.addEventListener('submit', e => {
   toast('Збережено ✓');
 });
 
+try { const m = location.hash.match(/^#ics=(.+)$/); if (m) { const data = JSON.parse(b64d(decodeURIComponent(m[1]))); stack = [{ v: 'home' }, { v: 'ics', data }]; } } catch (e) {}
 render();
 </script>
 </body>
