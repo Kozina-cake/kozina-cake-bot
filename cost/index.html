@@ -102,6 +102,8 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 .dk label{font-size:12px}
 .dk label input{margin-top:2px}
 .note{background:var(--soft);border-left:4px solid var(--acc);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-weight:600;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:800}
+#fxBtns button{min-width:56px;font-size:16px}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>.tg-back{display:inline-block;margin:14px 0 0;color:var(--acc);font:800 15px Manrope,sans-serif;text-decoration:none;min-height:44px;line-height:44px}html.in-tg .tg-back{display:none}</style>
@@ -246,6 +248,11 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 <label>Націнка, %<input id="mP" inputmode="decimal" value="30"></label>
 </div>
 <div class="opts" id="cPrice" style="margin-top:12px"></div>
+<h2 class="h3" style="margin-top:18px">Або від вартості продуктів</h2>
+<p class="small">Багато кондитерів рахують ціну так: продукти × 3. Торти без декору, як медовик чи наполеон, часто продають і за ×4–5: роботи над оздобленням немає, тож на них заробляють найбільше. Калькулятор покаже, чи покриває така ціна всі ваші витрати.</p>
+<div class="chips" id="fxBtns"><button data-x="2">×2</button><button data-x="3">×3</button><button data-x="4">×4</button><button data-x="5">×5</button></div>
+<input type="hidden" id="fx" value="3">
+<div class="opts" id="fxRes" style="margin-top:12px"></div>
 <p class="small">Націнка рахується від собівартості: 1000 + 30% = 1300. Маржа — це частка прибутку в ціні: щоб прибуток був 30% від ціни, треба 1000 ÷ 0,7 = 1429. Не забудьте про податок і комісії, якщо вони у вас є.</p>
 <p style="margin-top:14px"><button class="btn" id="cCopy">Скопіювати розрахунок</button> <span class="small" id="cCopied"></span></p>
 </div>
@@ -540,7 +547,7 @@ function calc() {
   const D = decCost();
   $('decRate').placeholder = $('tR').value || '';
   $('decTotal').textContent = D.total ? money(D.total) : '—';
-  $('decBreak').textContent = D.total ? [D.mat && `матеріали ${money(D.mat)}`, D.mk && `націнка ${money(D.mk)}`, D.ship && `доставка ${money(D.ship)}`, D.make && `робота ${money(D.make)}`, D.log && `логістика ${money(D.log)}`].filter(Boolean).join(' · ') : 'Якщо декору немає, залиште порожнім.';
+  $('decBreak').textContent = D.total ? [D.mat && `матеріали ${money(D.mat)}`, D.mk && `націнка ${money(D.mk)}`, D.ship && `доставка ${money(D.ship)}`, D.make && `робота ${money(D.make)}`, D.log && `логістика ${money(D.log)}`].filter(Boolean).join(' · ') : 'Якщо декору немає (медовик, наполеон, торт під крихтою), залиште порожнім: декор буде 0 і в ціні не покажеться.';
   const cakeTotal = food + pk + el + work + over, total = cakeTotal + D.total;
   const grams = rec().reduce((s, p) => s + p.items.reduce((a, it) => a + (it.u === 'шт' ? (/яй/i.test(it.n) ? 50 : 0) * num(it.q) : num(it.q)), 0), 0);
   const missing = usedItems().filter(([k]) => !(prices[k] && num(prices[k].p) && num(prices[k].w))).map(([, it]) => it.n);
@@ -561,9 +568,14 @@ function calc() {
     + (D.total ? `<br>${piece ? 'Десерти' : 'Торт'}: ${money(cakeP)}${unit ? ` (${money(cakeP / unit, true)} за ${uName})` : ''}<br>Декор: ${money(decP)}` : (unit ? `<br>За ${uName}: <b>${money(price / unit, true)}</b>` : ''))
     + `<br><span class="small">Прибуток понад усі витрати: ${money(price - total)}</span></div>`
     + (marg ? `<div class="opt"><b>Якщо ${fmt(mp, 1)}% — це маржа: ${money(marg)}</b>${unit && !D.total ? `<br>За ${uName}: ${money(marg / unit, true)}` : ''}</div>` : '') : '';
+  const fx = num($('fx').value) || 3;
+  $('fxBtns').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.x === fx));
+  const fp = food * fx + D.total;
+  $('fxRes').innerHTML = food ? `<div class="opt${fp >= total ? ' best' : ''}"><b>Продукти × ${fx}${D.total ? ' + декор' : ''}: ${money(fp)}</b>${unit ? `<br>За ${uName}: <b>${money(food * fx / unit, true)}</b>${D.total ? ' (без декору)' : ''}` : ''}<br><span class="small">${fp >= total ? `Прибуток понад усі витрати: ${money(fp - total)}` : `Це менше за повну собівартість на ${money(total - fp)}: так ви працюєте собі в мінус. Візьміть більший множник.`}</span></div>` : '<p class="small">Впишіть рецепт і ціни продуктів, щоб побачити цей варіант.</p>';
   const recipeLines = rec().filter(p => p.items.some(it => num(it.q))).map(p => `${p.name}: ${money(partCost(p), true)}`);
   out = [piece ? `Собівартість: ${$('tpl').selectedOptions[0].text.toLowerCase()}, ${fmt(pcs)} шт` : `Собівартість торта ${fmt(kg, 2)} кг`, ...recipeLines.map(l => '  ' + l), ...items.map(([n, v]) => `${n}: ${money(v)}`), `Разом: ${money(total)}`, unit ? `${uName}${D.total ? " без декору" : ""}: ${money(cakeTotal / unit, true)}` : '', `Ціна з націнкою ${fmt(mp, 1)}%: ${money(price)}` + (D.total ? ` (${piece ? 'десерти' : 'торт'} ${money(cakeP)}${unit ? ', ' + money(cakeP / unit, true) + ' за ' + uName : ''}; декор ${money(decP)})` : unit ? ` (${money(price / unit, true)} за ${uName})` : '')].filter(Boolean).join('\n');
 }
+$('fxBtns').addEventListener('click', e => { const x = e.target.closest('[data-x]'); if (!x) return; $('fx').value = x.dataset.x; saved.fx = x.dataset.x; store(); calc(); });
 $('cCopy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(out); $('cCopied').textContent = 'Скопійовано'; }
   catch (e) { $('cCopied').textContent = 'Не вдалося скопіювати'; }
