@@ -100,6 +100,8 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 .who{display:flex;gap:8px}
 .who input{flex:1}
 .x{flex:none;width:46px;border:1.5px solid var(--line);background:transparent;color:var(--mute);border-radius:12px;font-size:16px;cursor:pointer}
+.hint{margin:0 0 12px;color:var(--mute);font-size:15px;line-height:1.45}
+.seg+.hint{margin-top:-4px}
 .hide{display:none!important}
 </style>
 </head>
@@ -148,10 +150,10 @@ function socialHref(s) {
   if (/^@?[a-z0-9._]{2,30}$/i.test(s)) return 'https://instagram.com/' + s.replace(/^@/, '');
   return '';
 }
-const WHO = ['День народження клієнта', 'Донька', 'Син', 'Чоловік', 'Дружина', 'Мама', 'Тато', 'Онук / онучка', 'Річниця весілля', 'Хрестини'];
+const WHO = ['День народження', 'Донька', 'Син', 'Чоловік', 'Дружина', 'Мама', 'Тато', 'Онук / онучка', 'Річниця весілля', 'Хрестини'];
 // важливі дати клієнта; старий формат (одне поле ДН) перетворюється сам
-const datesOf = c => c.dates || (c.bdD && c.bdM ? [{ who: 'День народження клієнта', d: c.bdD, m: c.bdM, y: c.bdY || 0 }] : []);
-const dateTxt = x => x.d + ' ' + MONTHS[x.m - 1] + (x.y ? ' ' + x.y : '');
+const datesOf = c => c.dates || (c.bdD && c.bdM ? [{ who: 'День народження', d: c.bdD, m: c.bdM, y: c.bdY || 0 }] : []);
+const dateTxt = x => x.d && x.m ? x.d + ' ' + MONTHS[x.m - 1] + (x.y ? ' ' + x.y : '') : 'оберіть день і місяць';
 function ageTxt(x, d) { const a = x.y ? d.getFullYear() - x.y : 0; if (!(a > 0 && a < 120)) return ''; return /річниц/i.test(x.who) ? a + ' р. разом' : 'виповнюється ' + a; }
 function nextDate(x) {
   if (!x.d || !x.m) return null;
@@ -211,7 +213,7 @@ function cloudPull() {
 }
 cloudPull();
 function go(v, p) { stack.push(Object.assign({ v }, p)); render(); scrollTo(0, 0); }
-function goBack() { if (stack.length > 1) { stack.pop(); render(); scrollTo(0, 0); } else location.href = '../'; }
+function goBack() { const f = $('fClient') || $('fOrder'); if (f && commitForm(f)) toast('Збережено ✓'); if (stack.length > 1) { stack.pop(); render(); scrollTo(0, 0); } else location.href = '../'; }
 function replaceTop(v, p) { stack[stack.length - 1] = Object.assign({ v }, p); render(); scrollTo(0, 0); }
 const backLink = () => stack.length > 1 ? '<button class="back" data-a="back">← Назад</button>' : '<a class="tg-back" href="../">← Меню</a>';
 
@@ -230,9 +232,10 @@ function vHome() {
   return `<header><h1>Клієнти</h1><p>Ваша клієнтська база${CS ? '' : '. Зберігається на цьому телефоні'}.</p></header>
   <div class="seg" role="group" aria-label="Розділ">
     <button data-tab="orders" aria-pressed="${tab === 'orders'}">Замовлення${active ? `<span class="n">${active}</span>` : ''}</button>
-    <button data-tab="bd" aria-pressed="${tab === 'bd'}">Скоро свято${soon ? `<span class="n">${soon}</span>` : ''}</button>
-    <button data-tab="all" aria-pressed="${tab === 'all'}">Усі<span class="n">${db.clients.length || ''}</span></button>
+    <button data-tab="bd" aria-pressed="${tab === 'bd'}">Свята${soon ? `<span class="n">${soon}</span>` : ''}</button>
+    <button data-tab="all" aria-pressed="${tab === 'all'}">Клієнти<span class="n">${db.clients.length || ''}</span></button>
   </div>
+  <p class="hint">${({ orders: 'Замовлення, які ще не видано. Найближчі зверху.', bd: 'Дні народження і річниці ваших клієнтів та їхніх рідних. Найближчі зверху. Гарний привід написати клієнту і запропонувати торт.', all: 'Усі ваші клієнти. Натисніть на ім\'я, щоб відкрити картку, додати замовлення чи дати.' })[tab]}</p>
   <div class="search ${tab === 'all' ? '' : 'hide'}"><input id="q" type="search" placeholder="Пошук: ім'я, телефон, Instagram" value="${esc(query)}" aria-label="Пошук клієнта"></div>
   <div id="list" class="list" style="margin-top:12px"></div>
   <p class="note">${CS ? '☁️ Усе зберігається автоматично у вашому Telegram. Нічого робити не треба.' : 'Відкрийте цю сторінку через бота в Telegram, тоді дані зберігатимуться автоматично.'}<br><button class="link" data-a="backup">⚙️ Збереження і валюта</button></p>
@@ -262,7 +265,7 @@ function renderHomeList() {
     const list = [];
     db.clients.forEach(c => datesOf(c).forEach(x => { const d = nextDate(x); if (d) list.push({ c, x, d }); }));
     list.sort((a, b) => a.d - b.d);
-    if (!list.length) h = `<div class="empty"><p>Ще немає жодної дати. Додайте в картку клієнта дні народження його рідних чи річницю, і тут з'являться нагадування.</p></div>`;
+    if (!list.length) h = `<div class="empty"><p>Ще немає жодної дати. Відкрийте клієнта, натисніть «Змінити» і додайте в «Важливі дати» день народження його чи рідних. Дата з'явиться тут.</p></div>`;
     list.forEach(({ c, x, d }) => {
       const n = dayDiff(d), age = ageTxt(x, d);
       h += `<button class="item" data-cid="${c.id}"><span class="date"><b>${d.getDate()}</b><br><span>${MON3[d.getMonth()]}</span></span>
@@ -325,7 +328,7 @@ function vEditClient({ id }) {
     <label>Телефон<input name="phone" type="tel" inputmode="tel" value="${esc(c.phone)}" placeholder="+380…"></label>
     <label>Instagram або Telegram<input name="social" value="${esc(c.social)}" placeholder="@нікнейм"></label>
     <div><span class="lbl">Важливі дати</span><span class="small">Дні народження клієнта і його рідних, річниця. Рік можна не вказувати.</span>
-      <div id="dates">${(id ? datesOf(c) : [{ who: 'День народження клієнта' }]).map(dateRow).join('')}</div>
+      <div id="dates">${(id && datesOf(c).length ? datesOf(c) : [{ who: 'День народження' }]).map(dateRow).join('')}</div>
       <button type="button" class="btn ghost" data-a="addDate" style="margin-top:8px">+ Додати дату</button>
       <datalist id="whoList">${WHO.map(w => `<option value="${esc(w)}">`).join('')}</datalist></div>
     <label>Звідки прийшов клієнт<select name="source">${src}</select></label>
@@ -451,20 +454,29 @@ document.addEventListener('change', e => {
     db.cur = e.target.value.trim(); save(); render(); toast('Валюта: ' + db.cur);
   }
 });
-document.addEventListener('submit', e => {
-  e.preventDefault(); const f = e.target, v = n => (f[n] ? f[n].value.trim() : '');
+// зберегти форму (і кнопкою «Зберегти», і просто при виході назад)
+function commitForm(f, strict) {
+  const top = stack[stack.length - 1], v = n => (f[n] ? f[n].value.trim() : '');
   if (f.id === 'fClient') {
-    const top = stack[stack.length - 1]; const data = { name: v('name'), phone: v('phone'), social: v('social'), dates: [...f.querySelectorAll('.drow')].map(r => { const g = k => r.querySelector(`[data-f=${k}]`).value.trim(); return { who: g('who'), d: +g('d') || 0, m: +g('m') || 0, y: +g('y') || 0 }; }).filter(x => x.d && x.m), source: v('source'), allergy: v('allergy'), notes: v('notes') };
-    if (!data.name) { f.name.focus(); return; }
-    if (top.id) { const c0 = client(top.id); delete c0.bdD; delete c0.bdM; delete c0.bdY; Object.assign(c0, data); save(); goBack(); }
-    else { const c = Object.assign({ id: uid(), created: Date.now() }, data); db.clients.push(c); save(); replaceTop('client', { id: c.id }); }
-    toast('Збережено ✓');
-  } else if (f.id === 'fOrder') {
-    const top = stack[stack.length - 1]; const data = { date: v('date'), what: v('what'), amount: v('amount'), price: v('price'), prepay: v('prepay'), status: v('status') || 'new' };
-    if (top.id) Object.assign(db.orders.find(o => o.id === top.id), data);
-    else db.orders.push(Object.assign({ id: uid(), cid: top.cid, created: Date.now() }, data));
-    save(); goBack(); toast('Збережено ✓');
+    const dates = [...f.querySelectorAll('.drow')].map(r => { const g = k => r.querySelector(`[data-f=${k}]`).value.trim(); return { who: g('who'), d: +g('d') || 0, m: +g('m') || 0, y: +g('y') || 0 }; }).filter(x => x.d || x.m);
+    const data = { name: v('name'), phone: v('phone'), social: v('social'), dates, source: v('source'), allergy: v('allergy'), notes: v('notes') };
+    if (!data.name) { if (strict) { f.name.focus(); toast("Вкажіть ім'я клієнта"); } return null; }
+    if (top.id) { const c0 = client(top.id); delete c0.bdD; delete c0.bdM; delete c0.bdY; Object.assign(c0, data); save(); return { id: top.id }; }
+    const c = Object.assign({ id: uid(), created: Date.now() }, data); db.clients.push(c); save(); return { id: c.id, isNew: true };
   }
+  if (f.id === 'fOrder') {
+    const data = { date: v('date'), what: v('what'), amount: v('amount'), price: v('price'), prepay: v('prepay'), status: v('status') || 'new' };
+    if (top.id) Object.assign(db.orders.find(o => o.id === top.id), data);
+    else if (data.date || data.what || data.amount || data.price) db.orders.push(Object.assign({ id: uid(), cid: top.cid, created: Date.now() }, data));
+    else return null;
+    save(); return {};
+  }
+  return null;
+}
+document.addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target, r = commitForm(f, true); if (!r) return;
+  if (r.isNew) replaceTop('client', { id: r.id }); else { stack.pop(); render(); scrollTo(0, 0); }
+  toast('Збережено ✓');
 });
 
 render();
