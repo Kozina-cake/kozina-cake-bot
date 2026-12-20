@@ -33,6 +33,13 @@ header p{margin:0;color:var(--mute)}
 .buy{background:var(--acc);color:var(--on-acc)}
 .more{color:var(--acc);background:transparent}
 .btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.inc{margin:-4px 0 14px}
+.inc summary{cursor:pointer;color:var(--acc);font:800 15px Manrope,sans-serif;min-height:44px;display:flex;align-items:center;list-style:none}
+.inc summary::-webkit-details-marker{display:none}
+.inc summary::after{content:' ▾';white-space:pre}
+.inc[open] summary::after{content:' ▴'}
+.inc ul{margin:0;padding-left:20px;color:var(--ink)}
+.inc li{margin:0 0 4px}
 .msg{color:var(--mute);text-align:center;padding:24px 0}
 footer{margin-top:20px;color:var(--mute);font-size:14px;text-align:center}
 footer a{color:var(--acc)}
@@ -69,7 +76,7 @@ footer a{color:var(--acc)}
     }).filter(function (c) { return c.name; });
   }
   function url(u) { return /^https?:\/\//i.test(u || '') ? u : ''; }
-  function photo(p) { if (!p) return ''; return url(p) || (/^[\w.\- ]+\.(jpe?g|png|webp|gif|heic)$/i.test(p) ? encodeURIComponent(p) : ''); }
+  function photo(p) { if (!p) return ''; return url(p) || (/^(foto\/)?[\w.\- ]+\.(jpe?g|png|webp|gif)$/i.test(p) ? p.split('/').map(encodeURIComponent).join('/') : ''); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
   function link(cls, text, href) {
     var a = el('a', 'btn ' + cls, text); a.href = href; a.target = '_blank'; a.rel = 'noopener';
@@ -87,7 +94,17 @@ footer a{color:var(--acc)}
       if (src) { var img = el('img'); img.src = src; img.alt = c.name; img.loading = 'lazy'; img.onerror = function () { img.remove(); }; card.appendChild(img); }
       var inn = el('div', 'in');
       inn.appendChild(el('h2', '', c.name));
-      if (c.desc) inn.appendChild(el('p', '', c.desc));
+      if (c.desc) {
+        var lines = c.desc.split('\n'), intro = [], items = [];
+        lines.forEach(function (l) { var m = l.match(/^[-–—•]\s*(.+)$/); if (m) items.push(m[1]); else intro.push(l); });
+        if (intro.length) inn.appendChild(el('p', '', intro.join('\n')));
+        if (items.length) {
+          var det = el('details', 'inc'), ul = el('ul');
+          det.appendChild(el('summary', '', 'Що входить'));
+          items.forEach(function (t) { ul.appendChild(el('li', '', t)); });
+          det.appendChild(ul); inn.appendChild(det);
+        }
+      }
       var row = el('div', 'row');
       if (c.price) row.appendChild(el('span', 'price', /^[\d\s.,]+$/.test(c.price) ? c.price + ' грн' : c.price));
       if (url(c.more)) row.appendChild(link('more', 'Детальніше', c.more));
