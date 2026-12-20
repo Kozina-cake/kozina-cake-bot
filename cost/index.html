@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Собівартість</title>
-<meta name="claude:search" content="Калькулятор собівартості для кондитерів: торт на вагу або десерти поштучно (мусові тістечка, макарон, капкейки). Рецепт по частинах — бісквіт, просочення, конфі, мус, крем, ганаш — ціни продуктів, упаковка, світло, час і накладні, ціна за кілограм або за штуку з націнкою. Вибір валюти, мобільна сторінка з малиновими акцентами.">
+<meta name="claude:search" content="Калькулятор собівартості для кондитерів: торт на вагу або десерти поштучно (мусові тістечка, макарон, капкейки). Рецепт по частинах — бісквіт, просочення, конфі, мус, крем, ганаш — ціни продуктів, упаковка, світло, час і накладні, окремий блок декору (вафельний папір, мастика, фігурки, топери, ламбет) з часом на роботу й логістику, ціна за кілограм або за штуку з націнкою. Вибір валюти, мобільна сторінка з малиновими акцентами.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -92,6 +92,16 @@ input.ren{margin:10px 12px 0;width:calc(100% - 24px);font-weight:800}
 td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 @media(prefers-reduced-motion:reduce){.part summary::before{transition:none}}
 .seg.big2 button[aria-pressed=true]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;min-height:40px;padding:0 12px;font:600 14px Manrope,sans-serif;cursor:pointer}
+#decEx button{border-color:var(--acc);color:var(--acc);font-weight:800}
+.dk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;gap:6px;align-items:end;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.dk>input[data-f=n]{grid-column:1/3;font-weight:800}
+.dk .x{grid-row:1;grid-column:3}
+.dk input{margin:0;min-height:44px;padding:8px 10px}
+.dk label{font-size:12px}
+.dk label input{margin-top:2px}
+.note{background:var(--soft);border-left:4px solid var(--acc);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-weight:600;font-size:15px}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>.tg-back{display:inline-block;margin:14px 0 0;color:var(--acc);font:800 15px Manrope,sans-serif;text-decoration:none;min-height:44px;line-height:44px}html.in-tg .tg-back{display:none}</style>
@@ -136,6 +146,7 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 </div>
 </div>
 
+<p class="note" id="noDecor">Ціна за кг рахується для торта без декору: бісквіт, начинки, крем і покриття. Декор рахується окремо, у кроці 4.</p>
 <h2 class="step">1. Рецепт по частинах</h2>
 <p class="small">Впишіть, скільки чого берете. Якщо якоїсь частини у вашому десерті немає, просто залиште її порожньою: вона не порахується. Інгредієнти можна прибрати хрестиком або додати свої.</p>
 <div id="parts"></div>
@@ -152,8 +163,8 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 
 <h2 class="step">3. Інші витрати</h2>
 <div class="box">
-<h2 class="h3" id="packH">Упаковка, декор, витратні</h2>
-<p class="small" id="packHint">Коробка, підкладка, топер, мішки, пергамент, плівка, рукавички. Складний декор (фігурки, квіти) теж сюди.</p>
+<h2 class="h3" id="packH">Упаковка і витратні</h2>
+<p class="small" id="packHint">Коробка, підкладка, мішки, пергамент, плівка, рукавички. Декор рахується окремо, у блоці «Декор».</p>
 <div id="cPack" class="opts"></div>
 <p style="margin:12px 0 0"><button class="btn ghost" id="cPackAdd">+ Додати</button></p>
 </div>
@@ -184,7 +195,36 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 </div>
 </div>
 
-<h2 class="step">4. Результат</h2>
+<h2 class="step">4. Декор</h2>
+<div class="box">
+<p class="small">Декор не входить у вагу торта і рахується окремо: матеріали, ваш час на виготовлення і час на те, щоб усе замовити й забрати. Ламбет кремом входить у ціну за кг, а роботу над ним допишіть годинами тут. 3D-торти — індивідуальна робота, їх цим калькулятором не рахуйте.</p>
+<p class="small" style="margin:10px 0 6px"><b>Підставити приклад:</b></p>
+<div class="chips" id="decEx">
+<button data-ex="wafer">Вафельні квіти</button>
+<button data-ex="fig">Куплена мастична фігурка</button>
+<button data-ex="mastic">Мастика і свої фігурки</button>
+<button data-ex="topper">Топер</button>
+<button data-ex="lambeth">Ламбет кремом</button>
+<button data-ex="none">Без декору</button>
+</div>
+<p class="small" id="decExNote"></p>
+<h2 class="h3" style="margin-top:14px">Матеріали</h2>
+<p class="small">Ціна за одиницю × скільки взяли. Наприклад, вафельний папір 40 за аркуш × 2 аркуші, або мастика 300 за кг × 0,4 кг.</p>
+<div id="decItems" class="opts"></div>
+<p style="margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" id="decAdd">+ Матеріал</button></p>
+<div class="chips" id="decQuick" style="margin-top:10px"></div>
+<div class="row" style="margin-top:14px" id="decF">
+<label>Націнка на куплене, %<input data-f="mk" inputmode="decimal" placeholder="20"></label>
+<label>Доставка матеріалів, <span class="cur">грн</span><input data-f="ship" inputmode="decimal" placeholder="0"></label>
+<label>Робота над декором, год<input data-f="hMake" inputmode="decimal" placeholder="0"></label>
+<label>Замовити, забрати, пошта, год<input data-f="hLog" inputmode="decimal" placeholder="0"></label>
+<label>Година роботи з декором, <span class="cur">грн</span><input data-f="rate" inputmode="decimal" id="decRate"></label>
+</div>
+<p class="small" id="decRateNote">Націнка на куплене — це плата за те, що ви обирали, замовляли і ризикували (фігурка може приїхати пошкодженою). В Україні година роботи кондитера зараз зазвичай 150–250 грн, а складний декор варто рахувати дорожче.</p>
+<div class="res" style="margin:12px 0 0"><p>Декор коштує</p><div class="big" id="decTotal" style="font-size:28px">—</div><p class="small" id="decBreak"></p></div>
+</div>
+
+<h2 class="step">5. Результат</h2>
 <div class="box">
 <div class="row">
 <label id="kgL">Вага готового торта, кг<input id="cKg" inputmode="decimal" placeholder=""></label>
@@ -196,6 +236,7 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 <p>Повна собівартість</p>
 <div class="big" id="cTotal">—</div>
 <p id="cUnit"></p>
+<p class="small" id="cNoDecor">Ціна за кг — для торта без декору. Декор рахується окремо, у кроці 4.</p>
 <table id="cTab" style="margin-top:8px"><tbody></tbody></table>
 <p class="small" id="cOnlyFood"></p>
 </div>
@@ -262,7 +303,8 @@ const TPL = {
     P('Конфі', ['Пюре ягідне', 'Цукор', 'Пектин NH']),
     P('Мус', ['Пюре ягідне', 'Цукор', 'Вершки 33%|мл']),
     P('Крем', ['Крем-сир', 'Цукрова пудра', 'Вершки 33%|мл']),
-    P('Ганаш', ['Шоколад', 'Вершки 33%|мл', 'Вершкове масло'])
+    P('Покриття: крем-сир на маслі', ['Крем-сир', 'Вершкове масло', 'Цукрова пудра']),
+    P('Покриття: ганаш', ['Шоколад', 'Вершки 33%|мл', 'Вершкове масло'])
   ],
   mousse: () => [
     P('Основа (бісквіт або сабле)', ['Яйця|шт', 'Цукор', 'Борошно', 'Вершкове масло']),
@@ -283,12 +325,31 @@ const TPL = {
   empty: () => [P('Частина 1', ['', '', ''])]
 };
 const PACK0 = {
-  cake: [{ n: 'Коробка', p: '' }, { n: 'Підкладка', p: '' }, { n: 'Кондитерські мішки, пергамент, плівка', p: '' }, { n: 'Топер, декор', p: '' }],
+  cake: [{ n: 'Коробка', p: '' }, { n: 'Підкладка', p: '' }, { n: 'Кондитерські мішки, пергамент, плівка', p: '' }, { n: 'Рукавички, серветки', p: '' }],
   piece: [{ n: 'Коробка на всю партію', p: '' }, { n: 'Капсули, підкладки', p: '' }, { n: 'Мішки, плівка, рукавички', p: '' }]
 };
 saved.rec = saved.rec || {};
 saved.pack = saved.pack || {};
 const prices = saved.prices = saved.prices || {};
+/* перенесення старих збережень: декор не входить в упаковку, покриття в торті */
+saved.decor = saved.decor || {};
+Object.keys(saved.pack).forEach(m => {
+  const keep = [], moved = [];
+  saved.pack[m].forEach(o => (/топер|декор|фігурк/i.test(o.n) ? moved : keep).push(o));
+  if (moved.length) {
+    saved.pack[m] = keep;
+    const d = saved.decor[m] || (saved.decor[m] = { items: [], mk: '20', ship: '', hMake: '', hLog: '', rate: '' });
+    moved.filter(o => num(o.p)).forEach(o => d.items.push({ n: o.n, p: o.p, q: '1' }));
+  }
+});
+if (saved.rec.cake && !saved.rec.cake.some(p => /покриття/i.test(p.name))) {
+  const i = saved.rec.cake.findIndex(p => p.name === 'Ганаш');
+  if (i >= 0) {
+    saved.rec.cake[i].name = 'Покриття: ганаш';
+    saved.rec.cake.splice(i, 0, { name: 'Покриття: крем-сир на маслі', items: [{ n: 'Крем-сир', q: '', u: 'г' }, { n: 'Вершкове масло', q: '', u: 'г' }, { n: 'Цукрова пудра', q: '', u: 'г' }] });
+  }
+}
+store();
 const mode = () => $('mode').querySelector('[aria-pressed=true]').dataset.m;
 const recKey = () => mode() === 'cake' ? 'cake' : $('tpl').value;
 const rec = () => saved.rec[recKey()] || (saved.rec[recKey()] = TPL[recKey()]());
@@ -424,6 +485,48 @@ $('cPack').addEventListener('input', e => { const t = e.target, el = t.closest('
 $('cPack').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; pack().splice(+b.dataset.del, 1); save(); renderPack(); calc(); });
 $('cPackAdd').addEventListener('click', () => { pack().push({ n: '', p: '' }); save(); renderPack(); const a = $('cPack').querySelectorAll('input[data-f=n]'); a[a.length - 1].focus(); });
 
+/* Декор */
+const DEX = {
+  wafer: { items: [['Вафельний папір, аркуш', '40', '2'], ['Харчові фарби, кандурин', '60', '0,2'], ['Флористична стрічка, дріт', '50', '0,2']], mk: '20', hMake: '2', hLog: '0,5', note: 'Вафельні квіти: 2 аркуші, фарби, дріт і 2 години роботи.' },
+  fig: { items: [['Мастична фігурка (готова)', '450', '1']], mk: '25', ship: '80', hMake: '0,3', hLog: '1', note: 'Куплена фігурка: вибір і замовлення, доставка пошти, 1 година на логістику (замовити, двічі з\'їздити на пошту) і 20 хвилин, щоб закріпити на торті.' },
+  mastic: { items: [['Мастика (куплена), кг', '320', '0,4'], ['Харчові фарби', '60', '0,2'], ['Кандурин, блискітки', '80', '0,1']], mk: '15', hMake: '3', hLog: '0,5', note: 'Мастика і свої фігурки: 400 г мастики, фарби і 3 години роботи. Якщо мастику робите самі, впишіть собівартість 1 кг своєї мастики.' },
+  topper: { items: [['Топер', '150', '1']], mk: '20', ship: '0', hMake: '0,1', hLog: '0,5', note: 'Топер: ціна, націнка за замовлення і пів години, щоб замовити й забрати.' },
+  lambeth: { items: [['Барвники для крему', '40', '0,3'], ['Насадки, мішки', '20', '1']], mk: '0', hMake: '1,5', hLog: '0', note: 'Ламбет: крем уже порахований у торті на кг, тут лише барвники і 1,5 години роботи над рюшами.' },
+  none: { items: [], mk: '', ship: '', hMake: '', hLog: '', note: '' }
+};
+const QUICK = [['Вафельний папір, аркуш', ''], ['Мастика, кг', ''], ['Мастична фігурка', ''], ['Топер', ''], ['Ізомальт, кг', ''], ['Харчові фарби', ''], ['Кандурин', ''], ['Шоколадний декор', ''], ['Живі квіти', ''], ['Ягоди для декору', '']];
+saved.decor = saved.decor || {};
+const dec = () => saved.decor[mode()] || (saved.decor[mode()] = { items: [], mk: '20', ship: '', hMake: '', hLog: '', rate: '' });
+const decCost = () => {
+  const d = dec(), mat = d.items.reduce((s, o) => s + num(o.p) * (num(o.q) || (o.q === '' ? 1 : 0)), 0);
+  const mk = mat * num(d.mk) / 100, rate = num(d.rate) || num($('tR').value);
+  const make = num(d.hMake) * rate, log = num(d.hLog) * rate, ship = num(d.ship);
+  return { mat, mk, make, log, ship, rate, total: mat + mk + make + log + ship };
+};
+function renderDec() {
+  const d = dec();
+  $('decItems').innerHTML = d.items.map((o, i) => `<div class="dk" data-i="${i}">
+    <input data-f="n" value="${esc(o.n)}" placeholder="Матеріал" aria-label="Матеріал">
+    <label>Ціна за од.<input data-f="p" inputmode="decimal" value="${esc(o.p)}" placeholder="0"></label>
+    <label>Скільки<input data-f="q" inputmode="decimal" value="${esc(o.q)}" placeholder="1"></label>
+    <button class="x" data-del="${i}" aria-label="Прибрати">×</button></div>`).join('');
+  $('decF').querySelectorAll('input').forEach(el => el.value = d[el.dataset.f] || '');
+  $('decQuick').innerHTML = QUICK.filter(([n]) => !d.items.some(o => pkey(o.n) === pkey(n))).map(([n]) => `<button data-q="${esc(n)}">+ ${esc(n)}</button>`).join('');
+}
+$('decItems').addEventListener('input', e => { const t = e.target, el = t.closest('.dk'); if (!el || !t.dataset.f) return; dec().items[+el.dataset.i][t.dataset.f] = t.value; save(); calc(); });
+$('decItems').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; dec().items.splice(+b.dataset.del, 1); save(); renderDec(); calc(); });
+$('decF').addEventListener('input', e => { const t = e.target; if (!t.dataset.f) return; dec()[t.dataset.f] = t.value; save(); calc(); });
+$('decAdd').addEventListener('click', () => { dec().items.push({ n: '', p: '', q: '' }); save(); renderDec(); const a = $('decItems').querySelectorAll('input[data-f=n]'); a[a.length - 1].focus(); });
+$('decQuick').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; dec().items.push({ n: b.dataset.q, p: '', q: '' }); save(); renderDec(); calc(); const a = $('decItems').querySelectorAll('input[data-f=p]'); a[a.length - 1].focus(); });
+$('decEx').addEventListener('click', e => {
+  const b = e.target.closest('[data-ex]'); if (!b) return;
+  const x = DEX[b.dataset.ex], d = dec();
+  d.items = x.items.map(([n, p, q]) => ({ n, p, q }));
+  ['mk', 'ship', 'hMake', 'hLog'].forEach(k => d[k] = x[k] !== undefined ? x[k] : '');
+  save(); renderDec(); calc();
+  $('decExNote').textContent = x.note ? x.note + (cur().sym !== 'грн' ? ' Ціни в прикладі в гривнях, замініть на свої.' : ' Ціни орієнтовні, замініть на свої.') : '';
+});
+
 /* 4. Результат */
 let out = '';
 function calc() {
@@ -434,7 +537,11 @@ function calc() {
   const el = num($('eKw').value) * num($('eH').value) * num($('eT').value) + num($('eOther').value);
   const work = num($('tH').value) * num($('tR').value);
   const oN = num($('oN').value), over = oN ? num($('oM').value) / oN : 0;
-  const total = food + pk + el + work + over;
+  const D = decCost();
+  $('decRate').placeholder = $('tR').value || '';
+  $('decTotal').textContent = D.total ? money(D.total) : '—';
+  $('decBreak').textContent = D.total ? [D.mat && `матеріали ${money(D.mat)}`, D.mk && `націнка ${money(D.mk)}`, D.ship && `доставка ${money(D.ship)}`, D.make && `робота ${money(D.make)}`, D.log && `логістика ${money(D.log)}`].filter(Boolean).join(' · ') : 'Якщо декору немає, залиште порожнім.';
+  const cakeTotal = food + pk + el + work + over, total = cakeTotal + D.total;
   const grams = rec().reduce((s, p) => s + p.items.reduce((a, it) => a + (it.u === 'шт' ? (/яй/i.test(it.n) ? 50 : 0) * num(it.q) : num(it.q)), 0), 0);
   const missing = usedItems().filter(([k]) => !(prices[k] && num(prices[k].p) && num(prices[k].w))).map(([, it]) => it.n);
   $('cKg').placeholder = grams ? fmt(grams / 1000, 2) : '';
@@ -444,16 +551,18 @@ function calc() {
     grams ? (num($('cKg').value) ? '' : `Порахувала за сумою інгредієнтів: ${fmt(grams / 1000, 2)} кг (яйце ≈ 50 г). Готовий торт трохи легший через випаровування, тому краще зважте його і впишіть точну вагу.`) : 'Впишіть вагу готового торта або заповніть рецепт.';
   const unit = piece ? pcs : kg, uName = piece ? '1 шт' : '1 кг';
   $('cTotal').textContent = total ? money(total) : '—';
-  $('cUnit').innerHTML = total && unit ? `Собівартість ${uName}: <b>${money(total / unit, true)}</b>` + (piece ? ` (усього ${fmt(pcs)} шт)` : '') : '';
-  const items = [['Продукти', food], [piece ? 'Упаковка на партію' : 'Упаковка, декор, витратні', pk], ['Світло та комунальні', el], ['Мій час', work], ['Накладні', over]];
+  $('cUnit').innerHTML = (total && unit ? `${D.total ? (piece ? 'Десерти без декору' : 'Торт без декору') + ', ' : ''}${uName}: <b>${money(cakeTotal / unit, true)}</b>` + (piece ? ` (усього ${fmt(pcs)} шт)` : '') : '') + (D.total ? `<br>${piece ? 'Десерти' : 'Торт'}: ${money(cakeTotal)} + декор ${money(D.total)}` : '');
+  const items = [['Продукти', food], [piece ? 'Упаковка на партію' : 'Упаковка і витратні', pk], ['Світло та комунальні', el], ['Мій час', work], ['Накладні', over], ['Декор', D.total]].filter(([n, v]) => n !== 'Декор' || v);
   $('cTab').tBodies[0].innerHTML = total ? items.map(([n, v]) => `<tr><td>${n}<div class="bar" style="width:${Math.round(v / total * 100)}%"></div></td><td class="n">${money(v)}</td><td class="n small">${fmt(v / total * 100, 0)}%</td></tr>`).join('') : '';
   $('cOnlyFood').textContent = (missing.length ? `Ще немає ціни для: ${missing.join(', ')}. ` : '') + (total && food ? `Якщо рахувати тільки продукти, вийшло б ${money(food)}, тобто лише ${fmt(food / total * 100, 0)}% справжньої собівартості.` : '');
   const mp = num($('mP').value);
-  const price = total * (1 + mp / 100), marg = mp < 100 ? total / (1 - mp / 100) : 0;
-  $('cPrice').innerHTML = total ? `<div class="opt best"><b>Ціна з націнкою ${fmt(mp, 1)}%: ${money(price)}</b>${unit ? `<br>За ${uName}: <b>${money(price / unit, true)}</b>` : ''}<br><span class="small">Прибуток понад усі витрати: ${money(price - total)}</span></div>`
-    + (marg ? `<div class="opt"><b>Якщо ${fmt(mp, 1)}% — це маржа: ${money(marg)}</b>${unit ? `<br>За ${uName}: ${money(marg / unit, true)}` : ''}</div>` : '') : '';
+  const k = 1 + mp / 100, price = total * k, cakeP = cakeTotal * k, decP = D.total * k, marg = mp < 100 ? total / (1 - mp / 100) : 0;
+  $('cPrice').innerHTML = total ? `<div class="opt best"><b>Ціна з націнкою ${fmt(mp, 1)}%: ${money(price)}</b>`
+    + (D.total ? `<br>${piece ? 'Десерти' : 'Торт'}: ${money(cakeP)}${unit ? ` (${money(cakeP / unit, true)} за ${uName})` : ''}<br>Декор: ${money(decP)}` : (unit ? `<br>За ${uName}: <b>${money(price / unit, true)}</b>` : ''))
+    + `<br><span class="small">Прибуток понад усі витрати: ${money(price - total)}</span></div>`
+    + (marg ? `<div class="opt"><b>Якщо ${fmt(mp, 1)}% — це маржа: ${money(marg)}</b>${unit && !D.total ? `<br>За ${uName}: ${money(marg / unit, true)}` : ''}</div>` : '') : '';
   const recipeLines = rec().filter(p => p.items.some(it => num(it.q))).map(p => `${p.name}: ${money(partCost(p), true)}`);
-  out = [piece ? `Собівартість: ${$('tpl').selectedOptions[0].text.toLowerCase()}, ${fmt(pcs)} шт` : `Собівартість торта ${fmt(kg, 2)} кг`, ...recipeLines.map(l => '  ' + l), ...items.map(([n, v]) => `${n}: ${money(v)}`), `Разом: ${money(total)}`, unit ? `${uName}: ${money(total / unit, true)}` : '', `Ціна з націнкою ${fmt(mp, 1)}%: ${money(price)}` + (unit ? ` (${money(price / unit, true)} за ${uName})` : '')].filter(Boolean).join('\n');
+  out = [piece ? `Собівартість: ${$('tpl').selectedOptions[0].text.toLowerCase()}, ${fmt(pcs)} шт` : `Собівартість торта ${fmt(kg, 2)} кг`, ...recipeLines.map(l => '  ' + l), ...items.map(([n, v]) => `${n}: ${money(v)}`), `Разом: ${money(total)}`, unit ? `${uName}${D.total ? " без декору" : ""}: ${money(cakeTotal / unit, true)}` : '', `Ціна з націнкою ${fmt(mp, 1)}%: ${money(price)}` + (D.total ? ` (${piece ? 'десерти' : 'торт'} ${money(cakeP)}${unit ? ', ' + money(cakeP / unit, true) + ' за ' + uName : ''}; декор ${money(decP)})` : unit ? ` (${money(price / unit, true)} за ${uName})` : '')].filter(Boolean).join('\n');
 }
 $('cCopy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(out); $('cCopied').textContent = 'Скопійовано'; }
@@ -468,12 +577,14 @@ function setMode(m) {
   const piece = m === 'piece';
   $('tplL').classList.toggle('hide', !piece);
   $('kgL').classList.toggle('hide', piece); $('pcsL').classList.toggle('hide', !piece);
-  $('packHint').textContent = piece ? 'На всю партію: коробки, капсули, підкладки, мішки, плівка. Калькулятор сам поділить на кількість штук.' : 'Коробка, підкладка, топер, мішки, пергамент, плівка, рукавички. Складний декор (фігурки, квіти) теж сюди.';
-  renderParts(); renderPrices(); renderPack(); calc();
+  $('noDecor').textContent = piece ? 'Ціна за штуку рахується для десертів без декору. Декор рахується окремо, у кроці 4.' : 'Ціна за кг рахується для торта без декору: бісквіт, начинки, крем і покриття. Декор рахується окремо, у кроці 4.';
+  $('cNoDecor').textContent = piece ? 'Ціна за штуку — для десертів без декору. Декор рахується окремо, у кроці 4.' : 'Ціна за кг — для торта без декору. Декор рахується окремо, у кроці 4.';
+  $('packHint').textContent = piece ? 'На всю партію: коробки, капсули, підкладки, мішки, плівка. Калькулятор сам поділить на кількість штук.' : 'Коробка, підкладка, мішки, пергамент, плівка, рукавички. Декор рахується окремо, у блоці «Декор».';
+  renderParts(); renderPrices(); renderPack(); renderDec(); calc();
 }
 $('mode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); });
 $('tpl').addEventListener('change', () => { saved.tpl = $('tpl').value; store(); renderParts(); renderPrices(); calc(); });
-const isDyn = t => t.closest('#parts,#prices,#cPack');
+const isDyn = t => t.closest('#parts,#prices,#cPack,#decItems,#decF');
 document.addEventListener('input', e => { if (isDyn(e.target)) return; if (e.target.id) { saved[e.target.id] = e.target.value; store(); } if (e.target.id === 'cCur' || e.target.id === 'cCurOwn') { renderPrices(); updParts(); } calc(); });
 document.addEventListener('change', e => { if (isDyn(e.target)) return; if (e.target.id) { saved[e.target.id] = e.target.value; store(); } if (e.target.id === 'cCur') { renderPrices(); updParts(); } calc(); });
 setMode(saved.mode || 'cake');
