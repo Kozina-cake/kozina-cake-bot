@@ -136,6 +136,8 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 .lnk{border:0;background:none;padding:4px 0;color:var(--acc);font:700 14px Manrope,sans-serif;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
 .lnk.strong{font-weight:800}.pc .lnk{text-decoration:none;font-size:inherit;font-weight:800;padding:0}
 .pr.flash{animation:fl 1.6s ease}.pmsg:empty{display:none}.pmsg{margin:6px 0}
+.it .u{position:relative}.it .u::after{content:'⇄';position:absolute;right:3px;bottom:1px;font-size:10px;opacity:.6}
+.egg{margin:8px 0 0}.eggl{display:block;margin-top:6px}.eggl input{max-width:120px}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>.tg-back{display:inline-block;margin:14px 0 0;color:var(--acc);font:800 15px Manrope,sans-serif;text-decoration:none;min-height:44px;line-height:44px}html.in-tg .tg-back{display:none}</style>
@@ -210,7 +212,7 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 <p class="openbar" id="openBar"></p>
 <p class="small" id="autoNote" aria-live="polite"></p>
 <h2 class="step">1. Рецепт по частинах</h2>
-<p class="small">Впишіть, скільки чого берете. Якщо якоїсь частини у вашому десерті немає, просто залиште її порожньою: вона не порахується. Ціну продукту впишіть один раз: під продуктом з'явиться кнопка «Вписати ціну». Хрестик праворуч прибирає інгредієнт (його можна повернути).</p>
+<p class="small">Впишіть, скільки чого берете. Якщо якоїсь частини у вашому десерті немає, просто залиште її порожньою: вона не порахується. Ціну продукту впишіть один раз: під продуктом з'явиться кнопка «Вписати ціну». Кнопка «г / мл / шт» змінює одиницю: наприклад, яйця можна писати штуками або грамами. Хрестик праворуч прибирає інгредієнт (його можна повернути).</p>
 <div id="parts"></div>
 <p style="margin:0 0 18px;display:flex;gap:8px;flex-wrap:wrap">
 <button class="btn ghost" id="addPart">+ Додати частину</button>
@@ -476,11 +478,17 @@ const tplList = () => saved.tpls[mode()];
 const recKey = () => { const l = tplList(), k = saved.tplK[mode()]; return l.some(t => t.k === k) ? k : (l[0] ? l[0].k : (mode() === 'cake' ? 'cake' : 'empty')); };
 const tplName = () => { const t = tplList().find(t => t.k === recKey()); return t ? t.name : ''; };
 const rec = () => saved.rec[recKey()] || (saved.rec[recKey()] = tplFn(recKey())());
+/* старі ціни без одиниці: одиниця з рецепта, де продукт трапляється */
+Object.keys(prices).forEach(k => { if (prices[k].u) return; let u = ''; Object.values(saved.rec).forEach(ps => (ps || []).forEach(p => p.items.forEach(it => { if (!u && pkey(it.n) === k) u = it.u; }))); prices[k].u = u || (isEgg(k) ? 'шт' : 'г'); });
 const pack = () => saved.pack[mode()] || (saved.pack[mode()] = PACK0[mode()].map(o => ({ ...o })));
 
 /* 1. Рецепт */
 const UNITS = ['г', 'мл', 'шт'];
-const itemCost = it => { const p = prices[pkey(it.n)]; return p && num(p.p) && num(p.w) ? num(p.p) / num(p.w) * num(it.q) : 0; };
+const isEgg = n => /яй|яє/i.test(n);
+const eggW = () => num(saved.eggW) || 50;
+/* кількість у тих одиницях, у яких вписана ціна: яйця можна писати штуками або грамами */
+const qIn = (it, pu) => { const q = num(it.q); if (!pu || pu === it.u) return q; if (it.u !== 'шт' && pu !== 'шт') return q; if (!isEgg(it.n)) return NaN; return it.u === 'шт' ? q * eggW() : q / eggW(); };
+const itemCost = it => { const p = prices[pkey(it.n)]; if (!(p && num(p.p) && num(p.w))) return 0; const q = qIn(it, p.u); return isNaN(q) ? 0 : num(p.p) / num(p.w) * q; };
 const partCost = p => p.items.reduce((s, it) => s + itemCost(it), 0);
 function renderParts() {
   $('parts').innerHTML = rec().map((p, i) => {
@@ -490,7 +498,7 @@ function renderParts() {
     <div class="items">${p.items.map((it, j) => `<div class="it" data-j="${j}">
       <input data-f="n" value="${esc(it.n)}" placeholder="Інгредієнт" aria-label="Інгредієнт">
       <input data-f="q" inputmode="decimal" value="${esc(it.q)}" placeholder="0" aria-label="Скільки">
-      <button class="u" data-unit="${j}" aria-label="Одиниці, натисніть, щоб змінити">${esc(it.u)}</button>
+      <button class="u" data-unit="${j}" title="Натисніть, щоб змінити: г, мл або шт" aria-label="Одиниці ${esc(it.u)}, натисніть, щоб змінити">${esc(it.u)}</button>
       <button class="x" data-del="${j}" aria-label="Прибрати інгредієнт">×</button><div class="ip"></div></div>`).join('')}</div>
     <p class="small pmsg" aria-live="polite"></p>
     <p class="pbtn"><button class="btn ghost sm" data-add>+ Інгредієнт</button>
@@ -511,7 +519,7 @@ function updParts() {
       const it = p.items[+row.dataset.j], ip = row.querySelector('.ip'); if (!it || !ip) return;
       if (!num(it.q) || !it.n.trim()) { ip.innerHTML = ''; return; }
       const pr = prices[pkey(it.n)], ic = itemCost(it);
-      ip.innerHTML = ic ? `<span>= ${money(ic, true)}</span> <button class="lnk" data-goprice>ціна ${esc(pr.p)} за ${esc(pr.w)} ${esc(it.u)} · змінити</button>` : `<button class="lnk strong" data-goprice>Вписати ціну: ${esc(it.n.trim())} ↓</button>`;
+      ip.innerHTML = ic ? `<span>= ${money(ic, true)}</span> <button class="lnk" data-goprice>ціна ${esc(pr.p)} за ${esc(pr.w)} ${esc(pr.u || it.u)} · змінити</button>` : `<button class="lnk strong" data-goprice>Вписати ціну: ${esc(it.n.trim())} ↓</button>`;
     });
   });
 }
@@ -547,7 +555,7 @@ $('parts').addEventListener('click', e => {
     const m = document.querySelector(`.part[data-p="${pi}"] .pmsg`); if (m) m.innerHTML = `Прибрано «${esc(lastItem.it.n || 'інгредієнт')}». <button class="btn ghost sm" data-undoit>Повернути</button>`;
     return;
   }
-  if (b.dataset.unit !== undefined) { const it = p.items[+b.dataset.unit]; it.u = UNITS[(UNITS.indexOf(it.u) + 1) % 3]; b.textContent = it.u; save(); renderPrices(); calc(); return; }
+  if (b.dataset.unit !== undefined) { const it = p.items[+b.dataset.unit]; it.u = UNITS[(UNITS.indexOf(it.u) + 1) % 3]; b.textContent = it.u; b.setAttribute('aria-label', `Одиниці ${it.u}, натисніть, щоб змінити`); save(); renderPrices(); updParts(); calc(); return; }
   if (b.hasAttribute('data-add')) p.items.push({ n: '', q: '', u: 'г' });
   else if (b.hasAttribute('data-delp')) {
     if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = `Так, видалити «${p.name}»`; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Видалити всю частину'; } }, 4000); return; }
@@ -587,14 +595,15 @@ function usedItems() {
   rec().forEach(p => p.items.forEach(it => {
     if (!it.n.trim() || !num(it.q)) return;
     const k = pkey(it.n);
-    if (!m[k]) m[k] = { n: it.n.trim(), q: 0, u: it.u };
-    m[k].q += num(it.q);
+    const pu = prices[k] && prices[k].u;
+    if (!m[k]) m[k] = { n: it.n.trim(), q: 0, u: pu || it.u };
+    const q = qIn(it, m[k].u); m[k].q += isNaN(q) ? 0 : q;
   }));
   return Object.entries(m);
 }
 function renderPrices() {
   const list = usedItems();
-  $('pricesHint').textContent = list.length ? 'Ціна упаковки і скільки в ній. Наприклад, шоколад 450 за 500 г. Ціну кожного продукту пишете один раз: калькулятор запам\'ятає її на цьому телефоні.' : 'Тут з\'являться продукти, які ви вписали в рецепт. Ціну кожного продукту пишете один раз: калькулятор запам\'ятає її на цьому телефоні.';
+  $('pricesHint').textContent = list.length ? 'Ціна упаковки і скільки в ній. Наприклад, шоколад 450 за 500 г. Ціну кожного продукту пишете один раз: калькулятор запам\'ятає її.' : 'Тут з\'являться продукти, які ви вписали в рецепт. Ціну кожного продукту пишете один раз: калькулятор запам\'ятає її на цьому телефоні.';
   const box = $('prices'), have = {};
   box.querySelectorAll('.pr').forEach(el => have[el.dataset.k] = el);
   let prev = null;
@@ -606,7 +615,7 @@ function renderPrices() {
       el.innerHTML = `<div class="prh"><b>${esc(it.n)}</b><span class="small q"></span></div>
       <div class="prr"><label>Ціна, <span class="cur"></span><input data-f="p" inputmode="decimal" value="${esc(p.p || '')}"></label>
       <label><span class="wl"></span><input data-f="w" inputmode="decimal" value="${esc(p.w || '')}"></label>
-      <b class="c"></b></div>`;
+      <b class="c"></b></div>${isEgg(it.n) ? `<p class="small egg">Яйця можна писати в рецепті штуками або грамами, калькулятор сам перерахує. <label class="eggl">Вага 1 яйця без шкаралупи, г<input data-egg inputmode="decimal" value="${esc(saved.eggW || '')}" placeholder="50"></label></p>` : ''}`;
     }
     delete have[k];
     el.querySelector('.q').textContent = `у рецепті ${fmt(it.q, 1)} ${it.u}`;
@@ -628,7 +637,8 @@ function updPrices() {
 }
 $('prices').addEventListener('input', e => {
   const t = e.target, el = t.closest('.pr'); if (!el) return;
-  const k = el.dataset.k; prices[k] = { ...(prices[k] || {}), [t.dataset.f]: t.value };
+  if (t.hasAttribute('data-egg')) { saved.eggW = t.value; save(); updPrices(); updParts(); calc(); return; }
+  const k = el.dataset.k, u = Object.fromEntries(usedItems())[k]?.u; prices[k] = { ...(prices[k] || {}), [t.dataset.f]: t.value }; if (!prices[k].u && u) prices[k].u = u;
   save(); updPrices(); updParts(); calc();
 });
 
@@ -712,7 +722,7 @@ function calc() {
   const edu = oN ? num($('eduY').value) / 12 / oN : 0, base = food + pk + el + work + over + am;
   $('eduNote').textContent = edu ? `Це ${money(num($('eduY').value) / 12)} на місяць, або ${money(edu, true)} на одне замовлення.` : '';
   const cakeTotal = base + edu, total = cakeTotal + D.total;
-  const grams = rec().reduce((s, p) => s + p.items.reduce((a, it) => a + (it.u === 'шт' ? (/яй/i.test(it.n) ? 50 : 0) * num(it.q) : num(it.q)), 0), 0);
+  const grams = rec().reduce((s, p) => s + p.items.reduce((a, it) => a + (it.u === 'шт' ? (isEgg(it.n) ? eggW() : 0) * num(it.q) : num(it.q)), 0), 0);
   const missing = usedItems().filter(([k]) => !(prices[k] && num(prices[k].p) && num(prices[k].w))).map(([, it]) => it.n);
   $('cKg').placeholder = grams ? fmt(grams / 1000, 2) : '';
   const kg = num($('cKg').value) || grams / 1000;
