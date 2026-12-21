@@ -127,6 +127,7 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 .ngr{margin:8px 0 0;display:flex;gap:8px;align-items:center}.ngr input{margin:0;flex:1;min-width:0}.ngr .btn{flex:none}.ngr.hide{display:none}
 .help{display:inline-flex;align-items:center;margin:10px 0 0;padding:0 14px;min-height:40px;border:1.5px solid var(--acc);border-radius:20px;color:var(--acc);font:800 14px Manrope,sans-serif;text-decoration:none}
 .tplb{margin:8px 0 0;display:flex;gap:8px;flex-wrap:wrap}
+.openbar{margin:0 0 6px;padding:12px 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--acc);line-height:1.4}.openbar.flash{animation:fl 1.6s ease}@keyframes fl{0%,40%{background:var(--acc);color:var(--on-acc)}100%{background:var(--card)}}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>.tg-back{display:inline-block;margin:14px 0 0;color:var(--acc);font:800 15px Manrope,sans-serif;text-decoration:none;min-height:44px;line-height:44px}html.in-tg .tg-back{display:none}</style>
@@ -144,7 +145,7 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 <details class="box" id="saves">
 <summary class="svh">Мої розрахунки <span id="savesCount"></span></summary>
 <p class="cur-calc" id="curCalc"></p>
-<p class="small">Кожен торт зберігайте під своєю назвою: «Медовик 2 кг», «Фісташка-малина», «Макарон 24 шт». Сторінка завжди відкривається з тим, що ви рахували останнім. Щоб порахувати інший торт з нуля, натисніть «Новий розрахунок»: продукти й кількості очистяться, а ціни продуктів і ваші налаштування (світло, година, накладні) залишаться.</p>
+<p class="small">Кожен торт зберігайте під своєю назвою: «Медовик Ø18», «Фісташка-малина», «Макарон 24 шт». Відкритий розрахунок зберігається сам: усе, що ви змінили, не загубиться. Щоб порахувати інший торт з нуля, натисніть «Новий розрахунок»: продукти й кількості очистяться, а ціни продуктів і ваші налаштування (світло, година, накладні) залишаться. Щоб зробити копію, впишіть нову назву і натисніть «Зберегти».</p>
 <div class="row"><label>Назва розрахунку<input id="saveName" placeholder="наприклад, Медовик 2 кг" maxlength="60"></label>
 <label>Група<select id="saveGroup"></select></label></div>
 <p id="newGroupRow" class="ngr hide"><input id="newGroup" placeholder="Назва нової групи" maxlength="40" aria-label="Назва нової групи"><button class="btn sm" id="newGroupOk">Додати</button></p>
@@ -185,9 +186,21 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 <p id="tplNewRow" class="ngr hide"><input id="tplNew" placeholder="наприклад, Еклери" maxlength="40" aria-label="Назва"><button class="btn sm" id="tplNewOk">Додати</button></p>
 <p id="tplBtns" class="tplb"><button class="btn ghost sm" id="tplRen">Змінити назву</button><button class="btn ghost sm" id="tplDel">Прибрати зі списку</button></p>
 <p class="small" id="tplMsg" aria-live="polite"></p>
+<div id="sizeBox">
+<div class="row"><label>Форма<select id="fShape"><option value="round">Кругла</option><option value="sq">Квадратна</option></select></label>
+<label>Розмір, см<input id="fSize" inputmode="decimal" placeholder="наприклад, 18"></label></div>
+<p class="small">Діаметр для круглої форми або сторона для квадратної. Висота торта вважається однаковою.</p>
+<p class="tplb"><button class="btn ghost sm" id="resizeBtn">Перерахувати на інший розмір</button></p>
+<div id="resizeRow" class="hide"><div class="row"><label>Нова форма<select id="nShape"><option value="round">Кругла</option><option value="sq">Квадратна</option></select></label>
+<label>Новий розмір, см<input id="nSize" inputmode="decimal" placeholder="наприклад, 20"></label></div>
+<p class="tplb"><button class="btn sm" id="resizeGo">Перерахувати</button></p></div>
+<p class="small" id="resizeMsg" aria-live="polite"></p>
+</div>
 </div>
 
 <p class="note" id="noDecor">Ціна за кг рахується для торта без декору: бісквіт, начинки, крем і покриття. Декор рахується окремо, у кроці 4.</p>
+<p class="openbar" id="openBar"></p>
+<p class="small" id="autoNote" aria-live="polite"></p>
 <h2 class="step">1. Рецепт по частинах</h2>
 <p class="small">Впишіть, скільки чого берете. Якщо якоїсь частини у вашому десерті немає, просто залиште її порожньою: вона не порахується. Інгредієнти можна прибрати хрестиком або додати свої.</p>
 <div id="parts"></div>
@@ -336,7 +349,7 @@ const pkey = n => String(n).toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, '
 const KEY = 'kozina-cost-v1';
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} if (typeof queueAuto === 'function') queueAuto(); };
 document.querySelectorAll('input,select').forEach(el => { if (el.id && saved[el.id] !== undefined) el.value = saved[el.id]; });
 
 /* валюта */
@@ -439,6 +452,9 @@ if (!saved.tpls) {
 }
 if (saved.rec.macaron) saved.rec.macaron.forEach(p => { if (p.name === 'Черепашки') p.name = 'Кришечки'; });
 saved.tplK = saved.tplK || { cake: 'cake', piece: saved.tpl || 'mousse' };
+/* виправлення: старі торти відкривались у заготовку десертів (мусові, макарон) — прибираємо її зі списку тортів */
+saved.tpls.cake = saved.tpls.cake.filter(t => { const bad = TPLS0.piece.some(x => x.k === t.k) || t.k === 'empty'; if (bad) { delete saved.rec[t.k]; if (saved.tplK.cake === t.k) saved.tplK.cake = 'cake'; } return !bad; });
+if (!saved.tpls.cake.length) saved.tpls.cake = JSON.parse(JSON.stringify(TPLS0.cake));
 const tplFn = k => TPL[k] || TPL.empty;
 const tplList = () => saved.tpls[mode()];
 const recKey = () => { const l = tplList(), k = saved.tplK[mode()]; return l.some(t => t.k === k) ? k : (l[0] ? l[0].k : (mode() === 'cake' ? 'cake' : 'empty')); };
@@ -686,7 +702,7 @@ $('cCopy').addEventListener('click', async () => {
 });
 
 /* Мої розрахунки */
-const FIELDS = ['cKg', 'pcs', 'eKw', 'eH', 'eT', 'eOther', 'tH', 'tR', 'oM', 'oN', 'amC', 'amY', 'eduY', 'mP', 'tax'];
+const FIELDS = ['fShape', 'fSize', 'cKg', 'pcs', 'eKw', 'eH', 'eT', 'eOther', 'tH', 'tR', 'oM', 'oN', 'amC', 'amY', 'eduY', 'mP', 'tax'];
 const GROUPS0 = ['Бісквітні торти', 'Класичні торти (медовик, наполеон)', 'Пляцки', 'Мусові тістечка', 'Корпусні тістечка', 'Макарон', 'Печиво', 'Кенді-бар'];
 saved.saves = saved.saves || [];
 saved.groups = saved.groups || GROUPS0.slice();
@@ -736,17 +752,34 @@ $('newGroupOk').addEventListener('click', addGroup);
 $('newGroup').addEventListener('keydown', e => { if (e.key === 'Enter') addGroup(); });
 $('savesQ').addEventListener('input', renderSaves);
 $('groupChips').addEventListener('click', e => { const b = e.target.closest('[data-gf]'); if (!b) return; groupF = b.dataset.gf === '*' ? '' : b.dataset.gf; renderSaves(); });
+function fillSnap(s) {
+  Object.assign(s, { u: Date.now(), mode: mode(), tpl: recKey(), tplName: tplName(), date: new Date().toLocaleDateString('uk-UA'), total: $('cTotal').textContent,
+    rec: JSON.parse(JSON.stringify(rec())), pack: JSON.parse(JSON.stringify(pack())), decor: JSON.parse(JSON.stringify(dec())),
+    f: Object.fromEntries(FIELDS.map(id => [id, $(id).value])) });
+  return s;
+}
+/* відкритий розрахунок зберігається сам: зміни не губляться, якщо забули натиснути «Зберегти» */
+var autoT = 0, autoBusy = false;
+function queueAuto() {
+  if (autoBusy || !saved.curId) return;
+  clearTimeout(autoT);
+  autoT = setTimeout(() => {
+    const s = byId(saved.curId); if (!s || s.mode !== mode()) return;
+    const before = JSON.stringify([s.rec, s.pack, s.decor, s.f, s.tpl]);
+    fillSnap(s);
+    if (JSON.stringify([s.rec, s.pack, s.decor, s.f, s.tpl]) === before) return;
+    autoBusy = true; store(); autoBusy = false; cloudPush(); renderSaves();
+    $('autoNote').textContent = `Зміни збережено в «${s.name}» автоматично.`;
+  }, 1200);
+}
 $('saveBtn').addEventListener('click', () => {
   const name = $('saveName').value.trim();
   if (!name) { $('saveMsg').textContent = 'Впишіть назву, наприклад «Медовик 2 кг».'; $('saveName').focus(); return; }
   let g = $('saveGroup').value; if (g === '__new') g = '';
-  const m = mode(), d = new Date();
   const i = saved.saves.findIndex(s => s.name.toLowerCase() === name.toLowerCase());
-  const snap = { id: i >= 0 ? saved.saves[i].id : uid(), u: Date.now(), g, name, mode: m, tpl: recKey(), tplName: tplName(), date: d.toLocaleDateString('uk-UA'), total: $('cTotal').textContent,
-    rec: JSON.parse(JSON.stringify(rec())), pack: JSON.parse(JSON.stringify(pack())), decor: JSON.parse(JSON.stringify(dec())),
-    f: Object.fromEntries(FIELDS.map(id => [id, $(id).value])) };
+  const snap = fillSnap({ id: i >= 0 ? saved.saves[i].id : uid(), g, name });
   if (i >= 0) saved.saves[i] = snap; else saved.saves.unshift(snap);
-  saved.curName = name; saved.curGroup = g; store(); cloudPush(); renderSaves();
+  saved.curName = name; saved.curId = snap.id; saved.curGroup = g; $('resizeMsg').textContent = ''; store(); cloudPush(); renderSaves(); renderOpen();
   $('saveMsg').textContent = (i >= 0 ? `Розрахунок «${name}» оновлено` : `Збережено: «${name}»`) + (g ? ` у групі «${g}».` : '.');
 });
 $('savesList').addEventListener('change', e => {
@@ -761,35 +794,40 @@ $('savesList').addEventListener('click', e => {
   if (rn) {
     const inp = document.createElement('input'); inp.value = s.name; inp.className = 'ren'; inp.setAttribute('aria-label', 'Нова назва');
     row.after(inp); inp.focus(); inp.select();
-    const done = () => { const v = inp.value.trim(); if (v && v !== s.name) { if (saved.curName === s.name) saved.curName = v; s.name = v; s.u = Date.now(); store(); cloudPush(); $('saveMsg').textContent = `Назву змінено: «${v}».`; } inp.remove(); renderSaves(); };
+    const done = () => { const v = inp.value.trim(); if (v && v !== s.name) { if (saved.curId === s.id || saved.curName === s.name) saved.curName = v; s.name = v; s.u = Date.now(); store(); cloudPush(); $('saveMsg').textContent = `Назву змінено: «${v}».`; } inp.remove(); renderSaves(); renderOpen(); };
     inp.addEventListener('blur', done); inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') inp.blur(); });
     return;
   }
   if (o) {
-    const key = s.tpl || (s.mode === 'cake' ? 'cake' : 'mousse');
+    const legacy = !s.tplName && s.mode === 'cake'; /* старі збереження торта мали в tpl значення списку десертів */
+    const key = legacy ? 'cake' : (s.tpl || (s.mode === 'cake' ? 'cake' : 'mousse'));
     if (!saved.tpls[s.mode].some(t => t.k === key)) saved.tpls[s.mode].push({ k: key, name: s.tplName || (TPLS0[s.mode].find(t => t.k === key) || { name: s.name }).name });
     saved.tplK[s.mode] = key;
     saved.mode = s.mode;
     saved.rec[key] = JSON.parse(JSON.stringify(s.rec)); saved.pack[s.mode] = JSON.parse(JSON.stringify(s.pack)); saved.decor[s.mode] = JSON.parse(JSON.stringify(s.decor));
     FIELDS.forEach(id => { if (s.f[id] !== undefined) { $(id).value = s.f[id]; saved[id] = s.f[id]; } });
-    saved.curName = s.name; saved.curGroup = s.g || '';
-    store(); setMode(s.mode);
-    $('saveName').value = s.name; renderGroups(); $('saveGroup').value = saved.curGroup; renderSaves();
-    $('saveMsg').textContent = `Відкрито «${s.name}». Ціни продуктів беруться актуальні. Змінили щось — натисніть «Зберегти», щоб оновити.`;
+    saved.curName = s.name; saved.curId = s.id; saved.curGroup = s.g || '';
+    autoBusy = true; store(); setMode(s.mode); autoBusy = false;
+    $('saveName').value = s.name; renderGroups(); $('saveGroup').value = saved.curGroup; renderSaves(); renderOpen();
+    $('saveMsg').textContent = `Відкрито «${s.name}».`; $('resizeMsg').textContent = '';
+    $('autoNote').textContent = 'Ціни продуктів беруться актуальні. Усе, що зміните, збережеться в цей розрахунок автоматично.';
+    const bar = $('openBar'); bar.classList.remove('flash'); void bar.offsetWidth; bar.classList.add('flash');
+    window.scrollTo({ top: bar.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' });
   } else if (x) {
+    if (saved.curId === s.id) { saved.curId = ''; saved.curName = ''; renderOpen(); }
     lastDeleted = s; saved.saves = saved.saves.filter(z => z !== s); saved.dead.push(s.id); store(); cloudPush(); renderSaves();
     $('saveMsg').innerHTML = `Видалено «${esc(s.name)}». <button class="btn ghost sm" id="undoDel">Повернути</button>`;
   }
 });
 $('newCalc').addEventListener('click', () => {
   const b = $('newCalc');
-  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = saved.curName ? 'Так, почати новий' : 'Так, очистити все'; $('saveMsg').textContent = saved.curName ? `Поточний розрахунок «${saved.curName}» лишиться в списку таким, яким ви його зберегли.` : 'Поточний розрахунок не збережений. Якщо він потрібен, спершу натисніть «Зберегти».'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Новий розрахунок'; }, 5000); return; }
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = saved.curName ? 'Так, почати новий' : 'Так, очистити все'; $('saveMsg').textContent = saved.curName ? `Поточний розрахунок «${saved.curName}» лишиться в списку з усіма змінами.` : 'Поточний розрахунок не збережений. Якщо він потрібен, спершу натисніть «Зберегти».'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Новий розрахунок'; }, 5000); return; }
   delete b.dataset.sure; b.textContent = 'Новий розрахунок';
   const m = mode();
   saved.rec[recKey()] = tplFn(recKey())(); saved.pack[m] = PACK0[m].map(o => ({ ...o }));
   saved.decor[m] = { items: [], mk: '20', ship: '', hMake: '', hLog: '', rate: '' };
   ['cKg'].forEach(id => { $(id).value = ''; saved[id] = ''; });
-  saved.curName = ''; $('saveName').value = ''; store(); setMode(m); renderSaves();
+  saved.curName = ''; saved.curId = ''; $('saveName').value = ''; store(); setMode(m); renderSaves(); renderOpen();
   $('saveMsg').textContent = 'Почали новий розрахунок. Впишіть назву і натисніть «Зберегти», коли закінчите.';
   window.scrollTo({ top: $('parts').offsetTop - 120 });
 });
@@ -830,13 +868,19 @@ function cloudPull() {
       saved.dead = [...dead];
       (data.groups || []).forEach(g => { if (!saved.groups.includes(g)) saved.groups.push(g); });
       Object.entries(data.prices || {}).forEach(([k, p]) => { if (!prices[k] || !num(prices[k].p)) prices[k] = p; });
-      store(); renderGroups(); renderSaves(); renderPrices(); calc();
+      store(); renderGroups(); renderSaves(); renderOpen(); renderPrices(); calc();
       $('cloudNote').textContent = 'Розрахунки збережені в Telegram: вони будуть і на іншому телефоні з вашим акаунтом.';
       cloudPush();
     }));
   });
 }
+if (saved.curName && !saved.curId) { const c = saved.saves.find(s => s.name === saved.curName); saved.curId = c ? c.id : ''; }
 if (saved.curName && !$('saveName').value) $('saveName').value = saved.curName;
+function renderOpen() {
+  const s = saved.curId && byId(saved.curId);
+  $('openBar').innerHTML = s ? `Відкрито: <b>«${esc(s.name)}»</b>${s.g ? ' · ' + esc(s.g) : ''}<br><span class="small">Зміни зберігаються в нього автоматично</span>` : 'Новий розрахунок, ще не збережений<br><span class="small">Щоб зберегти, впишіть назву вгорі в «Мої розрахунки»</span>';
+}
+renderOpen();
 renderGroups(); renderSaves(); cloudPull();
 
 /* режими */
@@ -854,6 +898,7 @@ function setMode(m) {
 $('mode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); });
 function renderTpl() {
   const piece = mode() === 'piece';
+  $('sizeBox').classList.toggle('hide', piece);
   $('tplLbl').textContent = piece ? 'Що рахуємо' : 'Який торт';
   $('tpl').innerHTML = tplList().map(t => `<option value="${esc(t.k)}">${esc(t.name)}</option>`).join('') + `<option value="__new">+ Додати свій ${piece ? 'десерт' : 'торт'}…</option>`;
   $('tpl').value = recKey();
@@ -880,6 +925,27 @@ $('tplRen').addEventListener('click', () => {
   $('tplBtns').after(inp); inp.focus(); inp.select();
   const done = () => { const v = inp.value.trim(); if (v && v !== t.name) { t.name = v; $('tplMsg').textContent = `Назву змінено: «${v}».`; } inp.remove(); afterTpl(); };
   inp.addEventListener('blur', done); inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') inp.blur(); });
+});
+/* розмір торта і перерахунок на іншу форму (висота та сама, множник за площею дна) */
+const area = (sh, s) => sh === 'sq' ? s * s : Math.PI * s * s / 4;
+$('resizeBtn').addEventListener('click', () => { $('resizeRow').classList.toggle('hide'); $('nShape').value = $('fShape').value; $('nSize').focus(); });
+$('resizeGo').addEventListener('click', () => {
+  const s0 = num($('fSize').value), s1 = num($('nSize').value), sh0 = $('fShape').value, sh1 = $('nShape').value;
+  if (!s0) { $('resizeMsg').textContent = 'Спершу впишіть, на який розмір зараз рецепт.'; $('fSize').focus(); return; }
+  if (!s1) { $('resizeMsg').textContent = 'Впишіть новий розмір.'; $('nSize').focus(); return; }
+  const k = area(sh1, s1) / area(sh0, s0);
+  const r = v => { const n = num(v) * k; return n ? String(+(n >= 10 ? n.toFixed(0) : n.toFixed(1))).replace('.', ',') : v; };
+  rec().forEach(p => p.items.forEach(it => { if (num(it.q)) it.q = r(it.q); }));
+  if (num($('cKg').value)) { $('cKg').value = String(+(num($('cKg').value) * k).toFixed(2)).replace('.', ','); saved.cKg = $('cKg').value; }
+  const old = saved.curName || $('saveName').value.trim();
+  $('fShape').value = sh1; $('fSize').value = $('nSize').value; saved.fShape = sh1; saved.fSize = $('nSize').value;
+  saved.curId = ''; saved.curName = '';
+  const sz = (sh1 === 'sq' ? '' : 'Ø') + $('nSize').value + (sh1 === 'sq' ? '×' + $('nSize').value : '');
+  const nm = old ? (old.includes(String(s0).replace('.', ',')) || old.includes(String(s0)) ? old.replace(new RegExp('(Ø\\s?)?' + String(s0).replace('.', '[.,]') + '(\\s?[×xх]\\s?' + String(s0).replace('.', '[.,]') + ')?'), sz) : old + ' ' + sz) : '';
+  $('saveName').value = nm;
+  $('nSize').value = ''; $('resizeRow').classList.add('hide');
+  store(); renderParts(); renderPrices(); calc(); renderOpen();
+  $('resizeMsg').textContent = `Продукти перераховано ×${fmt(k, 2)}. Це новий розрахунок: відкрийте «Мої розрахунки» вгорі${nm ? `, там уже вписано назву «${nm}»,` : ', впишіть назву'} і натисніть «Зберегти». Години роботи, упаковку і декор перевірте самі: вони від розміру змінюються не так прямо.`;
 });
 let lastTpl = null;
 $('tplDel').addEventListener('click', () => {
