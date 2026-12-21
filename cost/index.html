@@ -110,6 +110,15 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 #saves[open] .svh::before{content:'▾ '}
 #saves[open] .svh{margin-bottom:10px}
 .sv{display:grid;grid-template-columns:minmax(0,1fr) auto 40px;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--bg)}
+.pk2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 40px;gap:6px;align-items:end;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.pk2>input[data-f=n]{grid-column:1/4;font-weight:800;margin:0}
+.pk2 .x{grid-row:1;grid-column:4}
+.pk2 label{font-size:12px}
+.pk2 label input{margin-top:2px;min-height:44px;padding:8px 10px}
+.pk2 .pc2{grid-column:1/5}
+.cur-calc{font-weight:800;color:var(--acc);margin:0 0 8px}
+.sv .svb{display:flex;gap:6px;align-items:center}
+.sv{grid-template-columns:minmax(0,1fr)}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>.tg-back{display:inline-block;margin:14px 0 0;color:var(--acc);font:800 15px Manrope,sans-serif;text-decoration:none;min-height:44px;line-height:44px}html.in-tg .tg-back{display:none}</style>
@@ -125,9 +134,10 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 
 <details class="box" id="saves">
 <summary class="svh">Мої розрахунки <span id="savesCount"></span></summary>
-<p class="small">Збережіть розрахунок кожного торта окремо: «Медовик 2 кг», «Фісташка-малина», «Макарон 24 шт». Потім відкривайте його одним натисканням.</p>
+<p class="cur-calc" id="curCalc"></p>
+<p class="small">Кожен торт зберігайте під своєю назвою: «Медовик 2 кг», «Фісташка-малина», «Макарон 24 шт». Сторінка завжди відкривається з тим, що ви рахували останнім. Щоб порахувати інший торт з нуля, натисніть «Новий розрахунок»: продукти й кількості очистяться, а ціни продуктів і ваші налаштування (світло, година, накладні) залишаться.</p>
 <div class="row"><label>Назва розрахунку<input id="saveName" placeholder="наприклад, Медовик 2 кг" maxlength="60"></label></div>
-<p style="margin:10px 0"><button class="btn" id="saveBtn">Зберегти поточний розрахунок</button></p>
+<p style="margin:10px 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="saveBtn">Зберегти</button><button class="btn ghost" id="newCalc">Новий розрахунок</button></p>
 <p class="small" id="saveMsg" aria-live="polite"></p>
 <div id="savesList" class="opts"></div>
 </details>
@@ -171,6 +181,7 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 <button class="btn ghost" id="addPart">+ Додати частину</button>
 <button class="btn ghost" id="resetParts">Почати заново</button>
 </p>
+<p class="small" id="partMsg" aria-live="polite"></p>
 
 <h2 class="step">2. Ціни продуктів</h2>
 <div class="box">
@@ -181,7 +192,7 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 <h2 class="step">3. Інші витрати</h2>
 <div class="box">
 <h2 class="h3" id="packH">Упаковка і витратні</h2>
-<p class="small">Ціна за 1 штуку і скільки штук. Наприклад, коробка 45 × 1, підкладка 20 × 1.</p>
+<p class="small">Так само, як продукти: ціна упаковки, скільки в ній і скільки взяли. Коробка: 45, в упаковці 1, взяли 1. Фольга: рулон 10 м за 120, взяли 1 м — це 12. Якщо «В упаковці» і «Взяли» не заповнити, рахується 1.</p>
 <p class="small" id="packHint">Коробка, підкладка, мішки, пергамент, плівка, рукавички. Декор рахується окремо, у блоці «Декор».</p>
 <div id="cPack" class="opts"></div>
 <p style="margin:12px 0 0"><button class="btn ghost" id="cPackAdd">+ Додати</button></p>
@@ -366,8 +377,8 @@ const TPL = {
   empty: () => [P('Частина 1', ['', '', ''])]
 };
 const PACK0 = {
-  cake: [{ n: 'Коробка', p: '' }, { n: 'Підкладка', p: '' }, { n: 'Кондитерські мішки, пергамент, плівка', p: '' }, { n: 'Рукавички, серветки', p: '' }],
-  piece: [{ n: 'Коробка на всю партію', p: '' }, { n: 'Капсули, підкладки', p: '' }, { n: 'Мішки, плівка, рукавички', p: '' }]
+  cake: [{ n: 'Коробка', p: '' }, { n: 'Підкладка', p: '' }, { n: 'Пергамент, м', p: '', ph: '10 м', q: '' }, { n: 'Харчова плівка, м', p: '', ph: '30 м', q: '' }, { n: 'Фольга, м', p: '', ph: '10 м', q: '' }, { n: 'Кондитерські мішки', p: '', ph: '100 шт', q: '' }, { n: 'Рукавички', p: '', ph: '100 шт', q: '' }],
+  piece: [{ n: 'Коробка на всю партію', p: '' }, { n: 'Капсули, підкладки', p: '', ph: '100 шт', q: '' }, { n: 'Пергамент, м', p: '', ph: '10 м', q: '' }, { n: 'Харчова плівка, м', p: '', ph: '30 м', q: '' }, { n: 'Кондитерські мішки', p: '', ph: '100 шт', q: '' }, { n: 'Рукавички', p: '', ph: '100 шт', q: '' }]
 };
 saved.rec = saved.rec || {};
 saved.pack = saved.pack || {};
@@ -412,7 +423,7 @@ function renderParts() {
       <button class="x" data-del="${j}" aria-label="Прибрати">×</button></div>`).join('')}</div>
     <p class="pbtn"><button class="btn ghost sm" data-add>+ Інгредієнт</button>
     <button class="btn ghost sm" data-ren>Змінити назву</button>
-    <button class="btn ghost sm" data-delp aria-label="Прибрати частину">Прибрати</button></p>
+    <button class="btn ghost sm" data-delp>Видалити всю частину</button></p>
   </details>`;
   }).join('');
   updParts();
@@ -438,7 +449,13 @@ $('parts').addEventListener('click', e => {
   if (b.dataset.unit !== undefined) { const it = p.items[+b.dataset.unit]; it.u = UNITS[(UNITS.indexOf(it.u) + 1) % 3]; b.textContent = it.u; save(); renderPrices(); calc(); return; }
   if (b.dataset.del !== undefined) p.items.splice(+b.dataset.del, 1);
   else if (b.hasAttribute('data-add')) p.items.push({ n: '', q: '', u: 'г' });
-  else if (b.hasAttribute('data-delp')) parts.splice(+el.dataset.p, 1);
+  else if (b.hasAttribute('data-delp')) {
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = `Так, видалити «${p.name}»`; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Видалити всю частину'; } }, 4000); return; }
+    lastPart = { key: recKey(), i: +el.dataset.p, p: parts.splice(+el.dataset.p, 1)[0] };
+    save(); renderParts(); renderPrices(); calc();
+    $('partMsg').innerHTML = `Частину «${esc(lastPart.p.name)}» видалено. <button class="btn ghost sm" id="undoPart">Повернути</button>`;
+    return;
+  }
   else if (b.hasAttribute('data-ren')) { renamePart(el); return; }
   else return;
   save(); renderParts(); renderPrices(); calc();
@@ -452,6 +469,12 @@ function renamePart(el) {
   const done = () => { p.name = inp.value.trim() || p.name; save(); s.textContent = p.name; inp.remove(); };
   inp.addEventListener('blur', done); inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') inp.blur(); });
 }
+let lastPart = null;
+$('partMsg').addEventListener('click', e => {
+  if (e.target.id !== 'undoPart' || !lastPart) return;
+  const parts = saved.rec[lastPart.key]; parts.splice(Math.min(lastPart.i, parts.length), 0, lastPart.p); lastPart = null;
+  save(); renderParts(); renderPrices(); calc(); $('partMsg').textContent = 'Повернуто.';
+});
 $('addPart').addEventListener('click', () => {
   rec().push({ name: 'Нова частина', items: [{ n: '', q: '', u: 'г' }, { n: '', q: '', u: 'г' }, { n: '', q: '', u: 'г' }] });
   save(); renderParts();
@@ -517,21 +540,22 @@ $('prices').addEventListener('input', e => {
 
 /* 3. Упаковка */
 function renderPack() {
-  $('cPack').innerHTML = pack().map((o, i) => `<div class="dk pk2" data-i="${i}">
+  $('cPack').innerHTML = pack().map((o, i) => `<div class="pk2" data-i="${i}">
     <input data-f="n" value="${esc(o.n)}" placeholder="Що саме" aria-label="Що саме">
-    <label>Ціна за 1 шт, <span class="cur">${esc(cur().sym || 'сума')}</span><input data-f="p" inputmode="decimal" value="${esc(o.p)}" placeholder="ціна"></label>
-    <label>Скільки шт<input data-f="q" inputmode="decimal" value="${esc(o.q || '')}" placeholder="1"></label>
+    <label>Ціна, <span class="cur">${esc(cur().sym || 'сума')}</span><input data-f="p" inputmode="decimal" value="${esc(o.p)}" placeholder="ціна"></label>
+    <label>В упаковці<input data-f="w" inputmode="decimal" value="${esc(o.w || '')}" placeholder="${esc(o.ph || '1')}"></label>
+    <label>Взяли<input data-f="q" inputmode="decimal" value="${esc(o.q || '')}" placeholder="1"></label>
     <b class="pc2"></b>
     <button class="x" data-del="${i}" aria-label="Прибрати">×</button></div>`).join('');
   updPack();
 }
-const packCost = o => num(o.p) * (o.q === undefined || o.q === '' ? 1 : num(o.q));
+const packCost = o => num(o.p) / (num(o.w) || 1) * (o.q === undefined || o.q === '' ? 1 : num(o.q));
 function updPack() {
   $('cPack').querySelectorAll('.pk2').forEach(el => { const c = packCost(pack()[+el.dataset.i]); el.querySelector('.pc2').textContent = c ? '= ' + money(c, true) : ''; });
 }
 $('cPack').addEventListener('input', e => { const t = e.target, el = t.closest('.pk2'); if (!el || !t.dataset.f) return; pack()[+el.dataset.i][t.dataset.f] = t.value; save(); updPack(); calc(); });
 $('cPack').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; pack().splice(+b.dataset.del, 1); save(); renderPack(); calc(); });
-$('cPackAdd').addEventListener('click', () => { pack().push({ n: '', p: '', q: '' }); save(); renderPack(); const a = $('cPack').querySelectorAll('input[data-f=n]'); a[a.length - 1].focus(); });
+$('cPackAdd').addEventListener('click', () => { pack().push({ n: '', p: '', w: '', q: '' }); save(); renderPack(); const a = $('cPack').querySelectorAll('input[data-f=n]'); a[a.length - 1].focus(); });
 
 /* Декор */
 const DEX = {
@@ -628,9 +652,10 @@ saved.saves = saved.saves || [];
 let lastDeleted = null;
 function renderSaves() {
   const l = saved.saves;
+  $('curCalc').textContent = saved.curName ? `Зараз відкрито: «${saved.curName}»` : 'Зараз відкрито: новий розрахунок (ще не збережений)';
   $('savesCount').textContent = l.length ? `(${l.length})` : '';
   $('savesList').innerHTML = l.length ? l.map((s, i) => `<div class="sv"><div><b>${esc(s.name)}</b><br><span class="small">${s.mode === 'piece' ? 'поштучно' : 'торт на вагу'} · ${esc(s.date)}${s.total ? ' · ' + esc(s.total) : ''}</span></div>
-    <button class="btn sm" data-open="${i}">Відкрити</button><button class="x" data-del="${i}" aria-label="Видалити">×</button></div>`).join('') : '<p class="small">Поки що немає збережених розрахунків.</p>';
+    <span class="svb"><button class="btn sm" data-open="${i}">Відкрити</button><button class="btn ghost sm" data-ren="${i}">Назва</button><button class="x" data-del="${i}" aria-label="Видалити">×</button></span></div>`).join('') : '<p class="small">Поки що немає збережених розрахунків.</p>';
 }
 $('saveBtn').addEventListener('click', () => {
   const name = $('saveName').value.trim();
@@ -641,11 +666,19 @@ $('saveBtn').addEventListener('click', () => {
     f: Object.fromEntries(FIELDS.map(id => [id, $(id).value])) };
   const i = saved.saves.findIndex(s => s.name.toLowerCase() === name.toLowerCase());
   if (i >= 0) saved.saves[i] = snap; else saved.saves.unshift(snap);
-  store(); renderSaves(); $('saveName').value = '';
+  saved.curName = name; store(); renderSaves();
   $('saveMsg').textContent = i >= 0 ? `Розрахунок «${name}» оновлено.` : `Збережено: «${name}».`;
 });
 $('savesList').addEventListener('click', e => {
-  const o = e.target.closest('[data-open]'), x = e.target.closest('[data-del]');
+  const o = e.target.closest('[data-open]'), x = e.target.closest('[data-del]'), rn = e.target.closest('[data-ren]');
+  if (rn) {
+    const s = saved.saves[+rn.dataset.ren], row = rn.closest('.sv');
+    const inp = document.createElement('input'); inp.value = s.name; inp.className = 'ren'; inp.setAttribute('aria-label', 'Нова назва');
+    row.after(inp); inp.focus(); inp.select();
+    const done = () => { const v = inp.value.trim(); if (v && v !== s.name) { if (saved.curName === s.name) saved.curName = v; s.name = v; store(); $('saveMsg').textContent = `Назву змінено: «${v}».`; } inp.remove(); renderSaves(); };
+    inp.addEventListener('blur', done); inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') inp.blur(); });
+    return;
+  }
   if (o) {
     const s = saved.saves[+o.dataset.open];
     if (s.mode === 'piece') { $('tpl').value = s.tpl; saved.tpl = s.tpl; }
@@ -654,12 +687,24 @@ $('savesList').addEventListener('click', e => {
     saved.rec[key] = JSON.parse(JSON.stringify(s.rec)); saved.pack[s.mode] = JSON.parse(JSON.stringify(s.pack)); saved.decor[s.mode] = JSON.parse(JSON.stringify(s.decor));
     FIELDS.forEach(id => { if (s.f[id] !== undefined) { $(id).value = s.f[id]; saved[id] = s.f[id]; } });
     store(); setMode(s.mode);
-    $('saveName').value = s.name;
+    $('saveName').value = s.name; saved.curName = s.name; store(); renderSaves();
     $('saveMsg').textContent = `Відкрито «${s.name}». Ціни продуктів беруться актуальні. Змінили щось — натисніть «Зберегти», щоб оновити.`;
   } else if (x) {
     lastDeleted = saved.saves.splice(+x.dataset.del, 1)[0]; store(); renderSaves();
     $('saveMsg').innerHTML = `Видалено «${esc(lastDeleted.name)}». <button class="btn ghost sm" id="undoDel">Повернути</button>`;
   }
+});
+$('newCalc').addEventListener('click', () => {
+  const b = $('newCalc');
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = saved.curName ? 'Так, почати новий' : 'Так, очистити все'; $('saveMsg').textContent = saved.curName ? `Поточний розрахунок «${saved.curName}» лишиться в списку таким, яким ви його зберегли.` : 'Поточний розрахунок не збережений. Якщо він потрібен, спершу натисніть «Зберегти».'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Новий розрахунок'; }, 5000); return; }
+  delete b.dataset.sure; b.textContent = 'Новий розрахунок';
+  const m = mode();
+  saved.rec[recKey()] = TPL[recKey()](); saved.pack[m] = PACK0[m].map(o => ({ ...o }));
+  saved.decor[m] = { items: [], mk: '20', ship: '', hMake: '', hLog: '', rate: '' };
+  ['cKg'].forEach(id => { $(id).value = ''; saved[id] = ''; });
+  saved.curName = ''; $('saveName').value = ''; store(); setMode(m); renderSaves();
+  $('saveMsg').textContent = 'Почали новий розрахунок. Впишіть назву і натисніть «Зберегти», коли закінчите.';
+  window.scrollTo({ top: $('parts').offsetTop - 120 });
 });
 $('saveMsg').addEventListener('click', e => { if (e.target.id !== 'undoDel' || !lastDeleted) return; saved.saves.unshift(lastDeleted); lastDeleted = null; store(); renderSaves(); $('saveMsg').textContent = 'Повернуто.'; });
 renderSaves();
