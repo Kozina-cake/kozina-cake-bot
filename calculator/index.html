@@ -274,10 +274,18 @@ summary{cursor:pointer;min-height:28px;font-size:17px}
 <div class="row">
 <label>Замовлена вага торта, кг<input id="gW" inputmode="decimal" placeholder=""></label>
 <label>Коржі разом, г<input id="gB" inputmode="decimal" placeholder=""></label>
-<label>Просочення, г<input id="gS" inputmode="decimal" placeholder=""></label>
-<label>Начинки разом, г<input id="gF2" inputmode="decimal" placeholder=""></label>
 <label>Крем на покриття, г<input id="gC2" inputmode="decimal" placeholder=""></label>
 </div>
+<p class="small" style="font-weight:600;margin:14px 0 6px">Просочення</p>
+<div class="seg" id="skMode">
+<button data-m="yes" aria-pressed="true">Є просочення</button>
+<button data-m="no" aria-pressed="false">Без просочення</button>
+</div>
+<div class="row" id="gSRow"><label>Просочення, г<input id="gS" inputmode="decimal" placeholder=""></label></div>
+<p class="small" style="font-weight:600;margin:14px 0 6px">Начинки (мус, конфі, карамель, хрумкий шар…)</p>
+<div id="fills"></div>
+<button class="btn ghost" id="fillAdd" style="min-height:40px;margin-top:8px">+ Додати начинку</button>
+<p class="small" id="fillMsg" aria-live="polite"></p>
 <div class="res" style="margin:12px 0 0" id="gRes"></div>
 </div>
 <p class="small">Розрахунок орієнтовний. Беремо: бісквіт ≈ 0,42 г на 1 см³, просочення ≈ 0,15 г на 1 см² коржа, крем і начинка ≈ 1 г на 1 см³. Після кількох тортів підправте товщину шарів під себе.</p>
@@ -725,7 +733,9 @@ function calcLayers() {
   drawCake($('lPic'), D, n, h, p, fD, fH, coat, sz(D));
 
   const A = area(S, D, B);
-  const bisc = A * h * n * 0.42, soak = A * n * 0.15;
+  const noSoak = mode('skMode') === 'no';
+  $('gSRow').classList.toggle('hide', noSoak);
+  const bisc = A * h * n * 0.42, soak = noSoak ? 0 : A * n * 0.15;
   const fill = gaps * fA * fH * 1.0;
   // за тортами Людмили: крему в прошарку ≈ товщина прошарку мінус начинка, по всій площі торта
   // (Ø16 ≈ 200–280 г, Ø18 ≈ 200–260 г, Ø20 ≈ 240 г на прошарок)
@@ -779,13 +789,18 @@ function calcLayers() {
 
   // грам у грам
   const set = (id, v) => { $(id).placeholder = v; };
-  set('gW', fmt(total / 1000, 1)); set('gB', fmt(Math.round(bisc))); set('gS', fmt(Math.round(soak))); set('gF2', fmt(Math.round(fill))); set('gC2', fmt(Math.round(creamCoat)));
+  set('gW', fmt(total / 1000, 1)); set('gB', fmt(Math.round(bisc))); set('gS', fmt(Math.round(soak))); set('gC2', fmt(Math.round(creamCoat)));
   const W = (num($('gW').value) * 1000) || total;
   const use = (id, v) => $(id).value.trim() ? num($(id).value) : v;
-  const parts = use('gB', bisc) + use('gS', soak) + use('gF2', fill) + use('gC2', creamCoat);
+  const fl = saved.fills || [];
+  const fIn = [...document.querySelectorAll('#fills .fg')];
+  fIn.forEach((el, i) => { el.placeholder = fl.length === 1 && i === 0 ? fmt(Math.round(fill)) : ''; });
+  const typed = fIn.filter(el => el.value.trim()).reduce((a, el) => a + num(el.value), 0);
+  const fillUse = !fl.length ? 0 : fIn.some(el => el.value.trim()) ? typed : (fl.length === 1 ? fill : 0);
+  const parts = use('gB', bisc) + (noSoak ? 0 : use('gS', soak)) + fillUse + use('gC2', creamCoat);
   const inside = W - parts;
   $('gRes').innerHTML = !gaps ? '<p>Один корж: прошарків немає.</p>' : inside > 0
-    ? `<p>Крему в прошарки</p><div class="big" style="font-size:28px">${gr(inside)}</div><p>Це <b>${gr(inside / gaps)}</b> у кожен з ${gaps} прошарків.</p><p class="small">${fmt(W / 1000, 2)} кг − ${fmt(parts / 1000, 2)} кг (коржі, просочення, начинки, покриття).</p>`
+    ? `<p>Крему в прошарки</p><div class="big" style="font-size:28px">${gr(inside)}</div><p>Це <b>${gr(inside / gaps)}</b> у кожен з ${gaps} прошарків.</p><p class="small">${fmt(W / 1000, 2)} кг − ${fmt(parts / 1000, 2)} кг (коржі${noSoak ? '' : ', просочення'}${fl.length ? ', начинки' : ''}, покриття).</p>`
     : `<p>Складові вже важать ${fmt(parts / 1000, 2)} кг, більше за ${fmt(W / 1000, 2)} кг. Зменште кількість коржів або візьміть менший діаметр.</p>`;
 }
 
@@ -824,8 +839,8 @@ $('svList').addEventListener('click', e => {
       else el.value = el.defaultValue;
     });
     Object.keys(partOv).forEach(k => delete partOv[k]); Object.assign(partOv, saved.partOv || {});
-    qty = saved.qty || {}; lN = saved.lN || 4;
-    [['sMode', 'rq'], ['pMode', 'one'], ['cMode', 'yes']].forEach(([id, def]) => $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === (saved[id] || def))));
+    qty = saved.qty || {}; lN = saved.lN || 4; renderFills();
+    [['sMode', 'rq'], ['pMode', 'one'], ['cMode', 'yes'], ['skMode', 'yes']].forEach(([id, def]) => $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === (saved[id] || def))));
     store(); $('sv').open = false; svMsg('');
     show(saved.tab || 'recipe'); scrollTo(0, 0);
   } else if (b.dataset.del !== undefined) {
@@ -843,6 +858,30 @@ svRender();
 function calc() { calcRecipe(); calcWeight(); calcLayers(); calcSquare(); calcPaska(); }
 document.addEventListener('input', e => { if (e.target.classList.contains('pt')) return; if (e.target.id) { saved[e.target.id] = e.target.value; store(); } calc(); });
 document.addEventListener('change', e => { if (e.target.classList.contains('pt')) return; if (e.target.id) { saved[e.target.id] = e.target.value; store(); } calc(); });
+seg('skMode', 'skMode', 'yes');
+function renderFills() {
+  if (!saved.fills) saved.fills = [{ n: '', g: '' }];
+  $('fills').innerHTML = saved.fills.map((f, i) => `<div class="row" style="align-items:end;margin-top:8px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto">
+    <label>Назва<input class="fn" data-i="${i}" maxlength="40" placeholder="${i ? 'наприклад конфі' : 'наприклад мус'}" value="${esc(f.n || '')}"></label>
+    <label>Вага, г<input class="fg" data-i="${i}" inputmode="decimal" value="${esc(f.g || '')}"></label>
+    <button class="btn ghost fx" data-i="${i}" aria-label="Прибрати начинку" style="min-height:46px;padding:0 14px">×</button></div>`).join('') +
+    (saved.fills.length ? '' : '<p class="small">Начинок немає. Натисніть «+ Додати начинку», якщо потрібно.</p>');
+}
+$('fills').addEventListener('input', e => {
+  const t = e.target, i = +t.dataset.i; if (!saved.fills[i]) return;
+  if (t.classList.contains('fn')) saved.fills[i].n = t.value;
+  if (t.classList.contains('fg')) saved.fills[i].g = t.value;
+  store();
+});
+$('fills').addEventListener('click', e => {
+  const b = e.target.closest('.fx'); if (!b) return;
+  const i = +b.dataset.i, gone = saved.fills.splice(i, 1)[0];
+  store(); renderFills(); calcLayers();
+  $('fillMsg').innerHTML = `Прибрано «${esc(gone.n || 'начинка')}». <button class="btn ghost" id="fillUndo" style="min-height:34px;padding:0 10px">Повернути</button>`;
+  $('fillUndo').onclick = () => { saved.fills.splice(i, 0, gone); store(); renderFills(); calcLayers(); $('fillMsg').textContent = ''; };
+});
+$('fillAdd').addEventListener('click', () => { saved.fills.push({ n: '', g: '' }); store(); renderFills(); calcLayers(); $('fills').querySelectorAll('.fn')[saved.fills.length - 1].focus(); });
+renderFills();
 seg('sMode', 'sMode', 'rq'); seg('cMode', 'cMode', 'yes'); seg('pMode', 'pMode', 'one');
 let lastW = 0;
 const ro = new ResizeObserver(() => { const w = document.body.clientWidth; if (w !== lastW) { lastW = w; calc(); } }); ro.observe(document.body);
