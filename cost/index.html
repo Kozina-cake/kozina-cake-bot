@@ -128,6 +128,7 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 .help{display:inline-flex;align-items:center;margin:10px 0 0;padding:0 14px;min-height:40px;border:1.5px solid var(--acc);border-radius:20px;color:var(--acc);font:800 14px Manrope,sans-serif;text-decoration:none}
 .tplb{margin:8px 0 0;display:flex;gap:8px;flex-wrap:wrap}
 .openbar{margin:0 0 6px;padding:12px 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--acc);line-height:1.4}.openbar.flash{animation:fl 1.6s ease}@keyframes fl{0%,40%{background:var(--acc);color:var(--on-acc)}100%{background:var(--card)}}
+.bx{padding:10px 0;border-bottom:1px solid var(--line)}.bxi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 40px;gap:8px;align-items:end}.bxi label{margin:0}.bxr{margin:8px 0 0;color:var(--ink);line-height:1.45}.bxr:empty{display:none}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>.tg-back{display:inline-block;margin:14px 0 0;color:var(--acc);font:800 15px Manrope,sans-serif;text-decoration:none;min-height:44px;line-height:44px}html.in-tg .tg-back{display:none}</style>
@@ -327,7 +328,14 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 <p class="small">Націнка рахується від собівартості: 1000 + 30% = 1300. Маржа — це частка прибутку в ціні: щоб прибуток був 30% від ціни, треба 1000 ÷ 0,7 = 1429. Податок рахується від ціни продажу: наприклад, ФОП 3 групи в Україні платить 5% з виручки. Якщо ви платите фіксовану суму або живете в іншій країні, впишіть свій відсоток або 0.</p>
 <p style="margin-top:14px"><button class="btn" id="cCopy">Скопіювати розрахунок</button> <span class="small" id="cCopied"></span></p>
 </div>
-<p class="small">Усе, що ви вписали, зберігається тільки на цьому телефоні. Торт і десерти рахуються окремо: можна перемикатися, нічого не зітреться.</p>
+<div class="box hide" id="boxBox">
+<h2>Продаж коробками</h2>
+<p class="small">Якщо продаєте десерти коробками по 9, 12, 16 чи 20 штук, впишіть, скільки штук у коробці і скільки коштує одна коробка разом з усім, що в неї йде: вкладиш, стрічка, наліпка. Тоді «Коробку на всю партію» в упаковці вище залиште порожньою, а капсули й підкладки залиште там.</p>
+<div id="boxList"></div>
+<p style="margin:10px 0 0"><button class="btn ghost sm" id="boxAdd">+ Ще коробка</button></p>
+<p class="small">Ціна штуки в коробці рахується з усієї партії: продукти, світло, час, накладні, декор. Націнка і податок такі самі, як вище.</p>
+</div>
+<p class="small">Усе, що ви вписали, зберігається у вашому Telegram. Торт і десерти рахуються окремо: можна перемикатися, нічого не зітреться.</p>
 <p style="margin:24px 0 0;text-align:center;color:var(--mute);font-size:14px">Хочете навчитися більшого? <a href="../courses/" style="color:var(--acc)">Мої курси</a></p>
 </main>
 
@@ -692,9 +700,34 @@ function calc() {
     + (D.total ? `<br>${piece ? 'Десерти' : 'Торт'}: ${money(cakeP)}${unit ? ` (${money(cakeP / unit, true)} за ${uName})` : ''}<br>Декор: ${money(decP)}` : (unit ? `<br>За ${uName}: <b>${money(price / unit, true)}</b>` : ''))
     + `<br><span class="small">${tx ? `Податок ${fmt(tx * 100, 1)}%: ${money(taxSum)}. ` : ''}Прибуток понад усі витрати${tx ? ' і податок' : ''}: ${money(price - total - taxSum)}</span></div>`
     + (marg ? `<div class="opt"><b>Якщо ${fmt(mp, 1)}% — це маржа: ${money(marg)}</b>${unit && !D.total ? `<br>За ${uName}: ${money(marg / unit, true)}` : ''}</div>` : '') : '';
+  boxLines = [];
+  if (piece) {
+    const bl = boxes(), per = pcs ? total / pcs : 0;
+    $('boxList').querySelectorAll('.bx').forEach(row => {
+      const o = bl[+row.dataset.i], n = num(o.n), bc = num(o.p), out = row.querySelector('.bxr');
+      if (!n || !per) { out.textContent = n ? 'Заповніть рецепт і кількість штук з рецепта' : ''; return; }
+      const cost = n * per + bc, pr = cost * k, full = Math.floor(pcs / n), rest = Math.round((pcs - full * n) * 10) / 10;
+      out.innerHTML = `Собівартість коробки: ${money(cost, true)}<br><b>Ціна коробки: ${money(pr, true)}</b> (${money(pr / n, true)} за штуку)<br><span class="small">${full ? `З партії ${fmt(pcs)} шт: ${full} ${full === 1 ? 'коробка' : full < 5 ? 'коробки' : 'коробок'}${rest ? `, залишиться ${fmt(rest)} шт` : ''}` : `У партії лише ${fmt(pcs)} шт, на одну коробку не вистачає`}</span>`;
+      boxLines.push(`Коробка ${fmt(n)} шт: собівартість ${money(cost, true)}, ціна ${money(pr, true)}`);
+    });
+  }
   const recipeLines = rec().filter(p => p.items.some(it => num(it.q))).map(p => `${p.name}: ${money(partCost(p), true)}`);
-  out = [piece ? `Собівартість: ${tplName().toLowerCase()}, ${fmt(pcs)} шт` : `Собівартість: ${tplName().toLowerCase()}, ${fmt(kg, 2)} кг`, ...recipeLines.map(l => '  ' + l), ...items.map(([n, v]) => `${n}: ${money(v)}`), `Разом: ${money(total)}`, unit ? `${uName}${D.total ? " без декору" : ""}: ${money(cakeTotal / unit, true)}` : '', `Ціна з націнкою ${fmt(mp, 1)}%${tx ? ' і податком ' + fmt(tx * 100, 1) + '%' : ''}: ${money(price)}` + (D.total ? ` (${piece ? 'десерти' : 'торт'} ${money(cakeP)}${unit ? ', ' + money(cakeP / unit, true) + ' за ' + uName : ''}; декор ${money(decP)})` : unit ? ` (${money(price / unit, true)} за ${uName})` : '')].filter(Boolean).join('\n');
+  out = [piece ? `Собівартість: ${tplName().toLowerCase()}, ${fmt(pcs)} шт` : `Собівартість: ${tplName().toLowerCase()}, ${fmt(kg, 2)} кг`, ...recipeLines.map(l => '  ' + l), ...items.map(([n, v]) => `${n}: ${money(v)}`), `Разом: ${money(total)}`, unit ? `${uName}${D.total ? " без декору" : ""}: ${money(cakeTotal / unit, true)}` : '', `Ціна з націнкою ${fmt(mp, 1)}%${tx ? ' і податком ' + fmt(tx * 100, 1) + '%' : ''}: ${money(price)}` + (D.total ? ` (${piece ? 'десерти' : 'торт'} ${money(cakeP)}${unit ? ', ' + money(cakeP / unit, true) + ' за ' + uName : ''}; декор ${money(decP)})` : unit ? ` (${money(price / unit, true)} за ${uName})` : ''), ...boxLines].filter(Boolean).join('\n');
 }
+/* продаж коробками: N штук у коробці + коробка і розхідники на одну коробку */
+const BOX0 = () => [{ n: '12', p: '' }, { n: '16', p: '' }, { n: '20', p: '' }];
+saved.boxes = saved.boxes || {};
+var boxLines = [];
+const boxes = () => saved.boxes[recKey()] || (saved.boxes[recKey()] = BOX0());
+function renderBoxes() {
+  $('boxList').innerHTML = boxes().map((o, i) => `<div class="bx" data-i="${i}"><div class="bxi">
+    <label>У коробці, шт<input data-f="n" inputmode="decimal" value="${esc(o.n)}" placeholder="12"></label>
+    <label>Коробка і розхідники, ${esc(cur().sym)}<input data-f="p" inputmode="decimal" value="${esc(o.p)}" placeholder="0"></label>
+    <button class="x" data-bdel aria-label="Прибрати коробку">×</button></div><p class="bxr"></p></div>`).join('');
+}
+$('boxList').addEventListener('input', e => { const r = e.target.closest('.bx'); if (!r) return; boxes()[+r.dataset.i][e.target.dataset.f] = e.target.value; store(); calc(); });
+$('boxList').addEventListener('click', e => { if (!e.target.closest('[data-bdel]')) return; boxes().splice(+e.target.closest('.bx').dataset.i, 1); store(); renderBoxes(); calc(); });
+$('boxAdd').addEventListener('click', () => { boxes().push({ n: '', p: '' }); store(); renderBoxes(); calc(); });
 $('cCopy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(out); $('cCopied').textContent = 'Скопійовано'; }
   catch (e) { $('cCopied').textContent = 'Не вдалося скопіювати'; }
@@ -754,7 +787,7 @@ $('savesQ').addEventListener('input', renderSaves);
 $('groupChips').addEventListener('click', e => { const b = e.target.closest('[data-gf]'); if (!b) return; groupF = b.dataset.gf === '*' ? '' : b.dataset.gf; renderSaves(); });
 function fillSnap(s) {
   Object.assign(s, { u: Date.now(), mode: mode(), tpl: recKey(), tplName: tplName(), date: new Date().toLocaleDateString('uk-UA'), total: $('cTotal').textContent,
-    rec: JSON.parse(JSON.stringify(rec())), pack: JSON.parse(JSON.stringify(pack())), decor: JSON.parse(JSON.stringify(dec())),
+    rec: JSON.parse(JSON.stringify(rec())), pack: JSON.parse(JSON.stringify(pack())), decor: JSON.parse(JSON.stringify(dec())), boxes: mode() === 'piece' ? JSON.parse(JSON.stringify(boxes())) : undefined,
     f: Object.fromEntries(FIELDS.map(id => [id, $(id).value])) });
   return s;
 }
@@ -804,7 +837,7 @@ $('savesList').addEventListener('click', e => {
     if (!saved.tpls[s.mode].some(t => t.k === key)) saved.tpls[s.mode].push({ k: key, name: s.tplName || (TPLS0[s.mode].find(t => t.k === key) || { name: s.name }).name });
     saved.tplK[s.mode] = key;
     saved.mode = s.mode;
-    saved.rec[key] = JSON.parse(JSON.stringify(s.rec)); saved.pack[s.mode] = JSON.parse(JSON.stringify(s.pack)); saved.decor[s.mode] = JSON.parse(JSON.stringify(s.decor));
+    saved.rec[key] = JSON.parse(JSON.stringify(s.rec)); saved.pack[s.mode] = JSON.parse(JSON.stringify(s.pack)); saved.decor[s.mode] = JSON.parse(JSON.stringify(s.decor)); if (s.boxes) saved.boxes[key] = JSON.parse(JSON.stringify(s.boxes));
     FIELDS.forEach(id => { if (s.f[id] !== undefined) { $(id).value = s.f[id]; saved[id] = s.f[id]; } });
     saved.curName = s.name; saved.curId = s.id; saved.curGroup = s.g || '';
     autoBusy = true; store(); setMode(s.mode); autoBusy = false;
@@ -893,7 +926,8 @@ function setMode(m) {
   $('noDecor').textContent = piece ? 'Ціна за штуку рахується для десертів без декору. Декор рахується окремо, у кроці 4.' : 'Ціна за кг рахується для торта без декору: бісквіт, начинки, крем і покриття. Декор рахується окремо, у кроці 4.';
   $('cNoDecor').textContent = piece ? 'Ціна за штуку — для десертів без декору. Декор рахується окремо, у кроці 4.' : 'Ціна за кг — для торта без декору. Декор рахується окремо, у кроці 4.';
   $('packHint').textContent = piece ? 'На всю партію: коробки, капсули, підкладки, мішки, плівка. Калькулятор сам поділить на кількість штук.' : 'Коробка, підкладка, мішки, пергамент, плівка, рукавички. Декор рахується окремо, у блоці «Декор».';
-  renderParts(); renderPrices(); renderPack(); renderDec(); calc();
+  $('boxBox').classList.toggle('hide', !piece);
+  renderParts(); renderPrices(); renderPack(); renderDec(); renderBoxes(); calc();
 }
 $('mode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); });
 function renderTpl() {
@@ -904,7 +938,7 @@ function renderTpl() {
   $('tpl').value = recKey();
   $('tplDel').textContent = 'Прибрати зі списку'; delete $('tplDel').dataset.sure;
 }
-const afterTpl = () => { store(); renderTpl(); renderParts(); renderPrices(); calc(); };
+const afterTpl = () => { store(); renderTpl(); renderParts(); renderPrices(); renderBoxes(); calc(); };
 $('tpl').addEventListener('change', () => {
   const v = $('tpl').value;
   if (v === '__new') { $('tpl').value = recKey(); $('tplNewRow').classList.remove('hide'); $('tplNew').focus(); return; }
@@ -963,9 +997,9 @@ $('tplMsg').addEventListener('click', e => {
   const l = saved.tpls[lastTpl.m]; l.splice(Math.min(lastTpl.i, l.length), 0, lastTpl.t); saved.tplK[lastTpl.m] = lastTpl.t.k; lastTpl = null;
   afterTpl(); $('tplMsg').textContent = 'Повернуто.';
 });
-const isDyn = t => t.closest('#parts,#prices,#cPack,#decItems,#decF,#saves,#tpl,#tplNewRow');
-document.addEventListener('input', e => { if (isDyn(e.target)) return; if (e.target.id) { saved[e.target.id] = e.target.value; store(); } if (e.target.id === 'cCur' || e.target.id === 'cCurOwn') { renderPrices(); updParts(); } calc(); });
-document.addEventListener('change', e => { if (isDyn(e.target)) return; if (e.target.id) { saved[e.target.id] = e.target.value; store(); } if (e.target.id === 'cCur') { renderPrices(); updParts(); } calc(); });
+const isDyn = t => t.closest('#parts,#prices,#cPack,#decItems,#decF,#saves,#tpl,#tplNewRow,#boxList');
+document.addEventListener('input', e => { if (isDyn(e.target)) return; if (e.target.id) { saved[e.target.id] = e.target.value; store(); } if (e.target.id === 'cCur' || e.target.id === 'cCurOwn') { renderPrices(); updParts(); renderBoxes(); } calc(); });
+document.addEventListener('change', e => { if (isDyn(e.target)) return; if (e.target.id) { saved[e.target.id] = e.target.value; store(); } if (e.target.id === 'cCur') { renderPrices(); updParts(); renderBoxes(); } calc(); });
 setMode(saved.mode || 'cake');
 }
 
