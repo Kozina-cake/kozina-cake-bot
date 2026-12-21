@@ -22,8 +22,8 @@ header{padding:20px 0 8px}
 h1{font:700 clamp(28px,7vw,40px)/1.05 Unbounded,system-ui,sans-serif;margin:0 0 6px}
 h2{font:600 19px/1.2 Unbounded,system-ui,sans-serif;margin:0 0 12px}
 header p{margin:0;color:var(--mute)}
-nav{display:flex;gap:8px;overflow-x:auto;padding:14px 0;position:sticky;top:0;background:var(--bg);z-index:2;scrollbar-width:none}
-nav button{flex:none;border:2px solid var(--acc);background:transparent;color:var(--acc);border-radius:999px;padding:0 16px;min-height:44px;font:800 15px Manrope,sans-serif;cursor:pointer}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0}
+nav button{flex:1 1 auto;border:2px solid var(--acc);background:transparent;color:var(--acc);border-radius:999px;padding:0 16px;min-height:44px;font:800 15px Manrope,sans-serif;cursor:pointer}
 nav button[aria-selected=true]{background:var(--acc);color:var(--on-acc)}
 section{display:none}section.on{display:block}
 .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px}
@@ -138,14 +138,7 @@ summary{cursor:pointer;min-height:28px;font-size:17px}
 <p class="small">Це приклад. Зітріть його і вставте свій рецепт. Вставка, меншa за торт, автоматично збільшується так, щоб лишалась на стільки ж сантиметрів меншою. Діаметр кожної частини можна змінити в таблиці нижче.</p>
 <table id="rTab"><thead><tr><th>Інгредієнт</th><th class="n">Було</th><th class="n">Стало</th></tr></thead><tbody></tbody></table>
 <div class="res" id="rW" style="margin-top:14px"></div>
-<div class="res" style="margin-top:14px;background:var(--bg);border:1.5px solid var(--line)">
-<h2 style="font-size:17px">Зберегти перерахунок</h2>
-<p class="small" style="margin-top:0">Щоб не рахувати наступного разу заново, збережіть його тут. Він з'явиться в «Мої розрахунки» на початку сторінки, звідти відкривається одним натисканням.</p>
-<div class="row" style="align-items:end;grid-template-columns:1fr">
-<label>Назва<input id="rSvName" maxlength="60" placeholder=""></label>
-<div><button class="btn" id="rSave" style="width:100%">Зберегти перерахунок</button></div>
-</div>
-<p class="small" id="rSaved" aria-live="polite"></p>
+<div style="margin-top:14px">
 <p style="margin-top:14px"><button class="btn ghost" id="rCopy">Скопіювати новий рецепт текстом</button></p>
 <p class="small" style="margin:6px 0 0">Копіює готовий рецепт з новими грамами. Потім натисніть «Вставити» в Нотатках, у Telegram (наприклад, у «Збережене») чи в переписці, і рецепт буде у вас під рукою.</p>
 <p class="small" id="rCopied" aria-live="polite"></p>
@@ -336,7 +329,7 @@ summary{cursor:pointer;min-height:28px;font-size:17px}
 </div>
 <div class="row" style="margin-top:10px">
 <label>Тісто займає форму<select id="pFill">
-<option value="0.32" selected>на третину (форма 11×11 см — 335 г тіста)</option>
+<option value="0.32" selected>на третину (як у паски 11×11 см)</option>
 <option value="0.4">на 40%</option>
 <option value="0.5">наполовину</option>
 </select></label>
@@ -368,6 +361,15 @@ summary{cursor:pointer;min-height:28px;font-size:17px}
 </div>
 <p class="small">Розрахунок орієнтовний: тісто буває різне. Після першої випічки підправте пропорцію в «Налаштувати під себе».</p>
 </section>
+<div class="box" id="saveBox">
+<h2>Зберегти цей розрахунок</h2>
+<p class="small" style="margin-top:0">Щоб не рахувати наступного разу заново, збережіть розрахунок (усі вкладки разом). Він з'явиться в «Мої розрахунки» на початку сторінки, звідти відкривається одним натисканням.</p>
+<div class="row" style="align-items:end;grid-template-columns:1fr">
+<label>Назва<input id="rSvName" maxlength="60" placeholder=""></label>
+<div><button class="btn" id="rSave" style="width:100%">Зберегти</button></div>
+</div>
+<p class="small" id="rSaved" aria-live="polite"></p>
+</div>
 <p style="margin:24px 0 0;text-align:center;color:var(--mute);font-size:14px">Хочете навчитися більшого? <a href="../courses/" style="color:var(--acc)">Мої курси</a></p>
 </main>
 
@@ -443,7 +445,7 @@ function shapeFields(p) {
   box.querySelector('.d2').classList.toggle('hide', s !== 'p');
   return { s, a: num($(p + 'a').value), b: num($(p + 'b').value) };
 }
-let recipeOut = '', recipeW = 0;
+let recipeOut = '', recipeW = 0, recipeName = '';
 const partOv = saved.partOv || {};
 const UNIT = /^(кг|гр|г|мл|л|шт|ч\.?\s?л|ст\.?\s?л|g|ml)(?![а-яіїєґa-z])\.?/i;
 const PIECE = /шт|яй|яє|білк|жовт/i;
@@ -542,7 +544,7 @@ function calcRecipe() {
   $('rTab').tBodies[0].innerHTML = rows.join('');
   const firstName = (parts.find(p => p.lines.length && p.name) || {}).name || 'Рецепт';
   const sh = f => f.s === 'r' ? `${fmt(f.a, 1)} см` : f.s === 'q' ? `кв. ${fmt(f.a, 1)}` : `${fmt(f.a, 1)}×${fmt(f.b, 1)}`;
-  $('rSvName').placeholder = k ? `${firstName}: ${sh(f1)} → ${sh(f2)}` : 'Мій перерахунок';
+  recipeName = k ? `${firstName}: ${sh(f1)} → ${sh(f2)}` : 'Мій перерахунок';
   recipeW = f1w / 1000;
   $('rW').innerHTML = f1w ? `<p>Орієнтовна вага готового торта</p><div class="big" style="font-size:28px">${fmt(f1w / 1000, 2)} → ${fmt(f2w / 1000, 2)} кг</div><p class="small">Сума інгредієнтів; бісквіти й коржі втрачають близько 12% ваги при випіканні, яйце без шкаралупи ≈ 50 г, білок ≈ 30 г, жовток ≈ 20 г. Декор не враховано.</p>` +
     (hasCoat ? `<p class="small" style="margin-top:6px">Покриття враховано: калькулятор перерахував його окремо, бо крем на покриття залежить від площі боків торта${f2.s !== 'r' && f1.s === 'r' ? ', а на квадратний чи прямокутний торт його йде більше' : ''}${h2 || h1 ? '' : ' (висота торта взята 12 см, впишіть свою вгорі)'}.</p>`
@@ -775,7 +777,6 @@ function calcLayers() {
     gaps ? [`На прошарки (${gaps} × ${gr(per)})`, gr(creamLayers)] : null,
     [S === 'r' ? 'На покриття' : `На покриття (на ${fmt(coatMore * 100)}% більше, ніж на круглий торт такої ж ваги)`, gr(creamCoat)],
     ['Запас 10% (на мішок, лопатку)', gr((creamLayers + creamCoat) * 0.1)],
-    withF && gaps ? [`Начинки (${gaps} × ${gr(fill / gaps)}, ${sz(fD)})`, gr(fill)] : null,
     cy ? ['Рецепт крему помножити на', '×' + fmt(cTot / cy, 2)] : null
   ].filter(Boolean).map(([a, b]) => `<tr><td>${esc(a)}</td><td class="n now">${esc(b)}</td></tr>`).join('');
   $('cWarn').innerHTML = !withF && p > 1.3 && gaps ? `<b>Увага:</b> прошарок ${fmt(p, 1)} см суцільного крему — це ≈ ${gr(A * p)} на кожен прошарок. Зазвичай крему кладуть шар близько 1 см (≈ ${gr(A)} на цей торт). <button class="btn ghost" id="cOne" style="min-height:36px;padding:0 10px">Поставити 1 см</button>` : '';
@@ -784,7 +785,7 @@ function calcLayers() {
     cy ? `<b>Що означає ×${fmt(cTot / cy, 2)}:</b> ваш рецепт крему дає ${gr(cy)}, а на цей торт потрібно ${gr(cTot)} (прошарки + покриття + запас). ${gr(cTot)} ÷ ${gr(cy)} = ×${fmt(cTot / cy, 2)}, тобто кожен інгредієнт крему множимо на це число.` : '',
     gaps ? `Для звірки з досвідом: 1 см крему в одному прошарку цього торта ≈ ${gr(A)}. Покриття ${fmt(coat, 1)} см ≈ ${gr(creamCoat)}.` : '',
     S !== 'r' ? 'Квадратний і прямокутний торт потребує більше крему чи ганашу на покриття, ніж круглий такої ж ваги: боки довші, а кути вирівнюються товстішим шаром.' : '',
-    withF ? 'Начинка робиться на 3–4 см меншою за торт, щоб по краю був крем.' : ''
+    withF && gaps ? `Окремо від крему: начинки ${gaps} × ${gr(fill / gaps)} (${sz(fD)}), разом ${gr(fill)}. Начинка робиться на 3–4 см меншою за торт, щоб по краю був крем.` : ''
   ].filter(Boolean).map(t => `<span style="display:block;margin-top:6px">${t}</span>`).join('');
 
   // грам у грам
@@ -855,7 +856,16 @@ $('svMsg').addEventListener('click', e => {
 });
 svRender();
 
-function calc() { calcRecipe(); calcWeight(); calcLayers(); calcSquare(); calcPaska(); }
+function calc() { calcRecipe(); calcWeight(); calcLayers(); calcSquare(); calcPaska(); svSuggest(); }
+function svSuggest() {
+  const t = saved.tab || 'recipe', v = id => $(id).value.trim();
+  const sn = { r: 'Ø', q: 'кв.', p: 'рамка' }[$('lS').value];
+  $('rSvName').placeholder = t === 'recipe' ? recipeName
+    : t === 'weight' ? `Торт ${v('w2w') || '?'} кг (з ${v('w1d')} см)`
+    : t === 'layers' ? `Коржі і крем: ${sn} ${v('lD')}${$('lS').value === 'p' ? '×' + v('lB') : ''} см, ${lN} коржі`
+    : t === 'square' ? `Кругла ↔ квадратна ${v('sA')} см`
+    : `Паска ${v('pD')}×${v('pH')} см`;
+}
 document.addEventListener('input', e => { if (e.target.classList.contains('pt')) return; if (e.target.id) { saved[e.target.id] = e.target.value; store(); } calc(); });
 document.addEventListener('change', e => { if (e.target.classList.contains('pt')) return; if (e.target.id) { saved[e.target.id] = e.target.value; store(); } calc(); });
 seg('skMode', 'skMode', 'yes');
