@@ -181,6 +181,13 @@ summary{cursor:pointer;min-height:28px;font-size:17px}
 <h2>Найближчі стандартні форми</h2>
 <div class="opts" id="wOpts"></div>
 </div>
+<div class="box">
+<h2>Квадратна або прямокутна форма</h2>
+<div class="row">
+<label>Одна сторона прямокутної рамки, см<input id="wR" inputmode="decimal" value="20"></label>
+</div>
+<div class="res" style="margin:12px 0 0" id="wRect"></div>
+</div>
 </section>
 
 <!-- 5. Коржі і крем -->
@@ -543,7 +550,7 @@ function calcWeight() {
   if (!d1 || !w1 || !w2) { $('wD').textContent = '—'; $('wInfo').textContent = 'Заповніть діаметр і обидві ваги.'; $('wOpts').innerHTML = ''; return; }
   const d2 = d1 * Math.sqrt(w2 / w1), k = w2 / w1;
   $('wD').textContent = fmt(d2, 1) + ' см';
-  $('wInfo').innerHTML = `Рецепт помножити на <b>×${fmt(k, 2)}</b>. Квадратна форма такої ж площі: ${fmt(d2 * Math.sqrt(Math.PI) / 2, 1)}×${fmt(d2 * Math.sqrt(Math.PI) / 2, 1)} см. Це приблизно ${fmt(Math.round(w2 / 0.15))} порцій по 150 г.`;
+  $('wInfo').innerHTML = `Рецепт помножити на <b>×${fmt(k, 2)}</b>. Квадратна чи прямокутна форма такої ж площі — нижче. Це приблизно ${fmt(Math.round(w2 / 0.15))} порцій по 150 г.`;
   draw($('wPic'), [{ s: 'r', a: d1, label: fmt(d1, 1) + ' см · ' + fmt(w1, 2) + ' кг' }, { s: 'r', a: d2, label: fmt(d2, 1) + ' см · ' + fmt(w2, 2) + ' кг' }]);
   let lo = STD.filter(x => x <= d2).pop(), hi = STD.find(x => x >= d2);
   const list = [...new Set([lo, hi].filter(Boolean))];
@@ -555,6 +562,13 @@ function calcWeight() {
       При висоті ${h1 ? fmt(h1, 1) + ' см' : 'як зараз'} торт важитиме ≈ <b>${fmt(w, 2)} кг</b>, рецепт ×${fmt(rk, 2)}.<br>
       ${hNeed ? `Щоб вийшло рівно ${fmt(w2, 2)} кг, висота має бути ≈ <b>${fmt(hNeed, 1)} см</b>.` : ''}</div>`;
   }).join('');
+  const A2 = Math.PI * d2 * d2 / 4, q = Math.sqrt(A2), side = num($('wR').value);
+  const per = (s2, a, b) => s2 === 'r' ? Math.PI * a : 2 * (a + b);
+  const more = (a, b) => fmt(((per('p', a, b) / per('r', d2)) - 1) * 100);
+  const rect = side ? A2 / side : 0;
+  $('wRect').innerHTML = `<p>Квадратна форма на ${fmt(w2, 2)} кг (та сама висота):</p><div class="big" style="font-size:28px">${fmt(q, 1)}×${fmt(q, 1)} см</div>` +
+    (rect ? `<p style="margin-top:10px">Прямокутна рамка зі стороною ${fmt(side, 1)} см:</p><div class="big" style="font-size:28px">${fmt(side, 1)}×${fmt(rect, 1)} см</div>` : '') +
+    `<p class="small" style="margin-top:8px">Рецепт той самий, що й на круглу ${fmt(d2, 1)} см (×${fmt(k, 2)}). Але крему чи ганашу на покриття піде більше: боки квадрата довші приблизно на ${more(q, q)}%${rect ? `, прямокутника ${fmt(side, 1)}×${fmt(rect, 1)} — на ${more(side, rect)}%` : ''}, і кути вирівнюються товстішим шаром.</p>`;
 }
 
 /* 3. Кругла ↔ квадратна */
