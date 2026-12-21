@@ -140,6 +140,8 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 .it .us{border:0;background:none;cursor:default;display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--mute);font-weight:700;font-size:15px}
 .egg{margin:8px 0 0}.eggl{display:block;margin-top:6px}.eggl input{max-width:120px}
 .bxc{grid-column:1/3}#boxOrder:empty,#cakeOrder:empty{display:none}
+.warn{margin:8px 0 0;color:var(--acc);font-weight:800;font-size:14px}.warn:empty{display:none}
+.qg{display:block;margin:6px 0 4px;font-size:13px}.qg select{margin-top:4px}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>.tg-back{display:inline-block;margin:14px 0 0;color:var(--acc);font:800 15px Manrope,sans-serif;text-decoration:none;min-height:44px;line-height:44px}html.in-tg .tg-back{display:none}</style>
@@ -157,7 +159,7 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 <details class="box" id="saves">
 <summary class="svh">Мої розрахунки <span id="savesCount"></span></summary>
 <p class="cur-calc" id="curCalc"></p>
-<p class="small">Кожен торт зберігайте під своєю назвою: «Медовик Ø18», «Фісташка-малина», «Макарон 24 шт». Відкритий розрахунок зберігається сам: усе, що ви змінили, не загубиться. Щоб порахувати інший торт з нуля, натисніть «Новий розрахунок»: продукти й кількості очистяться, а ціни продуктів і ваші налаштування (світло, година, накладні) залишаться. Щоб зробити копію, впишіть нову назву і натисніть «Зберегти».</p>
+<p class="small">Тут усі ваші збережені торти й десерти. Відкритий розрахунок зберігається сам. «Новий розрахунок» — почати інший з нуля (ціни продуктів і налаштування залишаться). Щоб зробити копію, впишіть нову назву і натисніть «Зберегти».</p>
 <div class="row"><label>Назва розрахунку<input id="saveName" placeholder="наприклад, Медовик 2 кг" maxlength="60"></label>
 <label>Група<select id="saveGroup"></select></label></div>
 <p id="newGroupRow" class="ngr hide"><input id="newGroup" placeholder="Назва нової групи" maxlength="40" aria-label="Назва нової групи"><button class="btn sm" id="newGroupOk">Додати</button></p>
@@ -326,6 +328,7 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 <p id="cUnit"></p>
 <p class="small" id="cNoDecor">Ціна за кг — для торта без декору. Декор рахується окремо, у кроці 4.</p>
 <table id="cTab" style="margin-top:8px"><tbody></tbody></table>
+<p class="warn" id="cMissing"></p>
 <p class="small" id="cOnlyFood"></p>
 </div>
 <div class="box">
@@ -505,7 +508,9 @@ const isEgg = n => /яй|яє/i.test(n);
 const eggW = () => num(saved.eggW) || 50;
 /* кількість у тих одиницях, у яких вписана ціна: яйця можна писати штуками або грамами */
 const qIn = (it, pu) => { const q = num(it.q); if (!pu || pu === it.u) return q; if (it.u !== 'шт' && pu !== 'шт') return q; if (!isEgg(it.n)) return NaN; return it.u === 'шт' ? q * eggW() : q / eggW(); };
-const itemCost = it => { const p = prices[pkey(it.n)]; if (!(p && num(p.p) && num(p.w))) return 0; const q = qIn(it, p.u); return isNaN(q) ? 0 : num(p.p) / num(p.w) * q; };
+/* «за скільки» порожнє — беремо те, що підказано в полі: 1000 г/мл або 10 шт */
+const packW = (p, u) => num(p.w) || ((p.u || u) === 'шт' ? 10 : 1000);
+const itemCost = it => { const p = prices[pkey(it.n)]; if (!(p && num(p.p))) return 0; const q = qIn(it, p.u); return isNaN(q) ? 0 : num(p.p) / packW(p, it.u) * q; };
 const LIQ = /молок|вершк|вод|олі|сік|ром\b|алког|коньяк|лікер|кава|кефір|сироп|рідк/i;
 const autoUnit = n => isEgg(n) ? 'шт' : LIQ.test(n) ? 'мл' : 'г';
 const unitCell = (it, j) => isEgg(it.n) ? `<button class="u" data-unit="${j}" title="Яйця: натисніть, щоб писати штуками або грамами" aria-label="Яйця в ${esc(it.u)}, натисніть, щоб змінити на ${it.u === 'шт' ? 'грами' : 'штуки'}">${esc(it.u)}</button>` : `<span class="u us">${esc(it.u)}</span>`;
@@ -539,7 +544,7 @@ function updParts() {
       const it = p.items[+row.dataset.j], ip = row.querySelector('.ip'); if (!it || !ip) return;
       if (!num(it.q) || !it.n.trim()) { ip.innerHTML = ''; return; }
       const pr = prices[pkey(it.n)], ic = itemCost(it);
-      ip.innerHTML = ic ? `<span>= ${money(ic, true)}</span> <button class="lnk" data-goprice>ціна ${esc(pr.p)} за ${esc(pr.w)} ${esc(pr.u || it.u)} · змінити</button>` : `<button class="lnk strong" data-goprice>Вписати ціну: ${esc(it.n.trim())} ↓</button>`;
+      ip.innerHTML = ic ? `<span>= ${money(ic, true)}</span> <button class="lnk" data-goprice>ціна ${esc(pr.p)} за ${fmt(packW(pr, it.u))} ${esc(pr.u || it.u)} · змінити</button>` : `<button class="lnk strong" data-goprice>Вписати ціну: ${esc(it.n.trim())} ↓</button>`;
     });
   });
 }
@@ -659,7 +664,7 @@ function updPrices() {
   const list = Object.fromEntries(usedItems());
   document.querySelectorAll('.pr').forEach(el => {
     const it = list[el.dataset.k], p = prices[el.dataset.k];
-    const c = it && p && num(p.p) && num(p.w) ? num(p.p) / num(p.w) * it.q : 0;
+    const c = it && p && num(p.p) ? num(p.p) / packW(p, it.u) * it.q : 0;
     el.querySelector('.c').textContent = c ? money(c, true) : '—';
   });
 }
@@ -752,7 +757,7 @@ function calc() {
   $('eduNote').textContent = edu ? `Це ${money(num($('eduY').value) / 12)} на місяць, або ${money(edu, true)} на одне замовлення.` : '';
   const cakeTotal = base + edu, total = cakeTotal + D.total;
   const grams = rec().reduce((s, p) => s + p.items.reduce((a, it) => a + (it.u === 'шт' ? (isEgg(it.n) ? eggW() : 0) * num(it.q) : num(it.q)), 0), 0);
-  const missing = usedItems().filter(([k]) => !(prices[k] && num(prices[k].p) && num(prices[k].w))).map(([, it]) => it.n);
+  const missing = usedItems().filter(([k]) => !(prices[k] && num(prices[k].p))).map(([, it]) => it.n);
   $('cKg').placeholder = grams ? fmt(grams / 1000, 2) : '';
   const kg = num($('cKg').value) || grams / 1000;
   const pcs = num($('pcs').value);
@@ -763,7 +768,8 @@ function calc() {
   $('cUnit').innerHTML = (total && unit ? `${D.total ? (piece ? 'Десерти без декору' : 'Торт без декору') + ', ' : ''}${uName}: <b>${money(cakeTotal / unit, true)}</b>` + (piece ? ` (усього ${fmt(pcs)} шт)` : '') : '') + (D.total ? `<br>${piece ? 'Десерти' : 'Торт'}: ${money(cakeTotal)} + декор ${money(D.total)}` : '');
   const items = [['Продукти', food], [piece ? 'Упаковка на партію' : 'Упаковка і витратні', pk], ['Світло та комунальні', el], ['Мій час', work], ['Накладні', over], ['Амортизація техніки', am], ['Навчання і розвиток', edu], ['Декор', D.total]].filter(([n, v]) => v || !['Декор', 'Амортизація техніки', 'Навчання і розвиток'].includes(n));
   $('cTab').tBodies[0].innerHTML = total ? items.map(([n, v]) => `<tr><td>${n}<div class="bar" style="width:${Math.round(v / total * 100)}%"></div></td><td class="n">${money(v)}</td><td class="n small">${fmt(v / total * 100, 0)}%</td></tr>`).join('') : '';
-  $('cOnlyFood').textContent = (missing.length ? `Ще немає ціни для: ${missing.join(', ')}. ` : '') + (total && food ? `Якщо рахувати тільки продукти, вийшло б ${money(food)}, тобто лише ${fmt(food / total * 100, 0)}% справжньої собівартості.` : '');
+  $('cMissing').textContent = missing.length ? `⚠ Собівартість ще неповна: немає ціни для ${missing.join(', ')}. Впишіть ціни в кроці 2.` : '';
+  $('cOnlyFood').textContent = '' + (total && food ? `Якщо рахувати тільки продукти, вийшло б ${money(food)}, тобто лише ${fmt(food / total * 100, 0)}% справжньої собівартості.` : '');
   const mp = num($('mP').value);
   const tx = Math.min(num($('tax').value), 90) / 100, k = (1 + mp / 100) / (1 - tx), price = total * k, cakeP = cakeTotal * k, decP = D.total * k, marg = mp < 100 ? total / (1 - mp / 100) / (1 - tx) : 0, taxSum = price * tx;
   $('cPrice').innerHTML = total ? `<div class="opt best"><b>Ціна з націнкою ${fmt(mp, 1)}%${tx ? ' і податком' : ''}: ${money(price)}</b>`
@@ -885,14 +891,14 @@ function queueAuto() {
   }, 1200);
 }
 $('saveBtn').addEventListener('click', () => doSave($('saveName').value.trim(), $('saveName'), $('saveMsg')));
-function doSave(name, inp, msg) {
+function doSave(name, inp, msg, grp) {
   if (!name) { msg.textContent = 'Впишіть назву, наприклад «Медовик Ø18» або «Макарон 20 шт».'; inp.focus(); return; }
-  let g = $('saveGroup').value; if (g === '__new') g = '';
+  let g = grp !== undefined ? grp : $('saveGroup').value; if (g === '__new') g = '';
   const i = saved.saves.findIndex(s => s.name.toLowerCase() === name.toLowerCase());
   const snap = fillSnap({ id: i >= 0 ? saved.saves[i].id : uid(), g, name });
   if (i >= 0) saved.saves[i] = snap; else saved.saves.unshift(snap);
   saved.curName = name; saved.curId = snap.id; saved.curGroup = g; $('resizeMsg').textContent = ''; store(); cloudPush(); renderSaves(); renderOpen();
-  $('saveName').value = name;
+  $('saveName').value = name; renderGroups(); $('saveGroup').value = g;
   const t = (i >= 0 ? `Розрахунок «${name}» оновлено` : `Збережено: «${name}»`) + (g ? ` у групі «${g}».` : '.');
   $('saveMsg').textContent = t; if (msg !== $('saveMsg')) msg.textContent = t + ' Далі всі зміни записуються самі.';
 }
@@ -1017,10 +1023,11 @@ if (saved.curName && !$('saveName').value) $('saveName').value = saved.curName;
 function renderOpen() {
   const s = saved.curId && byId(saved.curId);
   const form = (id) => `<span class="small">Спочатку впишіть продукти, потім дайте назву і натисніть «Зберегти». Далі всі зміни записуються самі.</span>
-    <span class="qs"><input id="${id}N" placeholder="Назва, наприклад Макарон 20 шт" maxlength="60" aria-label="Назва розрахунку" value="${esc($('saveName').value)}"><button class="btn sm" id="${id}B">Зберегти</button></span><span class="small" id="${id}M" aria-live="polite"></span>`;
+    <span class="qs"><input id="${id}N" placeholder="${mode() === 'piece' ? 'наприклад, Макарон 20 шт' : 'наприклад, Медовик Ø18'}" maxlength="60" aria-label="Назва розрахунку" value="${esc($('saveName').value)}"><button class="btn sm" id="${id}B">Зберегти</button></span>
+    <label class="qg">Група<select id="${id}G"><option value="">${NOG}</option>${saved.groups.map(g => `<option>${esc(g)}</option>`).join('')}</select></label><span class="small" id="${id}M" aria-live="polite"></span>`;
   $('openBar').innerHTML = s ? `Відкрито: <b>«${esc(s.name)}»</b>${s.g ? ' · ' + esc(s.g) : ''}<br><span class="small">Зміни зберігаються в нього автоматично</span>` : `<b>Новий розрахунок, ще не збережений</b><br>${form('qa')}`;
   $('saveBottom').innerHTML = s ? `<b>Збережено як «${esc(s.name)}»</b><br><span class="small">Усі зміни записуються в нього самі. Знайти його можна вгорі в «Мої розрахунки».</span>` : `<b>Зберегти розрахунок</b><br>${form('qb')}`;
-  ['qa', 'qb'].forEach(id => { const b = $(id + 'B'); if (!b) return; const go = () => { const m = $(id + 'M'); doSave($(id + 'N').value.trim(), $(id + 'N'), m); const t = m.textContent; if (saved.curId) { renderOpen(); const m2 = $(id === 'qa' ? 'autoNote' : 'saveBottomMsg'); if (m2) m2.textContent = t; } };
+  ['qa', 'qb'].forEach(id => { const b = $(id + 'B'); if (!b) return; const go = () => { const m = $(id + 'M'); doSave($(id + 'N').value.trim(), $(id + 'N'), m, $(id + 'G').value); const t = m.textContent; if (saved.curId) { renderOpen(); const m2 = $(id === 'qa' ? 'autoNote' : 'saveBottomMsg'); if (m2) m2.textContent = t; } };
     b.addEventListener('click', go); $(id + 'N').addEventListener('keydown', e => { if (e.key === 'Enter') go(); }); });
 }
 renderOpen();
@@ -1038,6 +1045,7 @@ function setMode(m) {
   $('packHint').textContent = piece ? 'На всю партію: коробки, капсули, підкладки, мішки, плівка. Калькулятор сам поділить на кількість штук.' : 'Коробка, підкладка, мішки, пергамент, плівка, рукавички. Декор рахується окремо, у блоці «Декор».';
   $('boxBox').classList.toggle('hide', !piece); $('tMinBox').classList.toggle('hide', !piece); $('cakeNBox').classList.toggle('hide', piece);
   renderParts(); renderPrices(); renderPack(); renderDec(); renderBoxes(); calc();
+  if (typeof renderOpen === 'function' && $('openBar')) renderOpen();
 }
 $('mode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); });
 function renderTpl() {
