@@ -925,6 +925,7 @@ $('savesList').addEventListener('click', e => {
     $('saveName').value = s.name; renderGroups(); $('saveGroup').value = saved.curGroup; renderSaves(); renderOpen();
     $('saveMsg').textContent = `Відкрито «${s.name}».`; $('resizeMsg').textContent = '';
     $('autoNote').textContent = 'Ціни продуктів беруться актуальні. Усе, що зміните, збережеться в цей розрахунок автоматично.';
+    $('saves').open = false; /* список згортаємо, щоб одразу було видно розрахунок */
     const bar = $('openBar'); bar.classList.remove('flash'); void bar.offsetWidth; bar.classList.add('flash');
     window.scrollTo({ top: bar.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' });
   } else if (x) {
