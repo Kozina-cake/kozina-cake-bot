@@ -244,9 +244,10 @@ summary{cursor:pointer;min-height:28px;font-size:17px}
 <label id="fDl">Діаметр начинки, см<input id="fD" inputmode="decimal" placeholder=""></label>
 </div>
 <div class="row" style="margin-top:10px">
-<label>Крем на покриття, товщина шару, см<input id="cCoat" inputmode="decimal" value="0,7"></label>
+<label>Крем на покриття, товщина шару, см<input id="cCoat" inputmode="decimal" value="0,6"></label>
 <label>Мій рецепт крему дає, г (можна не писати)<input id="cYield" inputmode="decimal" placeholder="наприклад 480"></label>
 </div>
+<p class="small" id="cWarn" style="margin:10px 0 0"></p>
 <div class="res" style="margin:12px 0 0">
 <p>Крему потрібно разом</p>
 <div class="big" id="cTotal"></div>
@@ -694,7 +695,9 @@ function calcLayers() {
   const A = area(S, D, B);
   const bisc = A * h * n * 0.42, soak = A * n * 0.15;
   const fill = gaps * fA * fH * 1.0;
-  const creamLayers = gaps * Math.max(0, A * p - fA * fH);
+  // за тортами Людмили: крему в прошарку ≈ товщина прошарку мінус начинка, по всій площі торта
+  // (Ø16 ≈ 200–280 г, Ø18 ≈ 200–260 г, Ø20 ≈ 240 г на прошарок)
+  const creamLayers = gaps * A * Math.max(0, p - fH);
   const Hall = Hc + coat;
   const coatVol = (s2, a, b) => area(s2, a + 2 * coat, b + 2 * coat) * Hall - area(s2, a, b) * Hc;
   // кути квадратного/прямокутного торта вирівнюються товстішим шаром: +5% запасу
@@ -733,9 +736,11 @@ function calcLayers() {
     withF && gaps ? [`Начинки (${gaps} × ${gr(fill / gaps)}, ${sz(fD)})`, gr(fill)] : null,
     cy ? ['Рецепт крему помножити на', '×' + fmt(cTot / cy, 2)] : null
   ].filter(Boolean).map(([a, b]) => `<tr><td>${esc(a)}</td><td class="n now">${esc(b)}</td></tr>`).join('');
+  $('cWarn').innerHTML = !withF && p > 1.3 && gaps ? `<b>Увага:</b> прошарок ${fmt(p, 1)} см суцільного крему — це ≈ ${gr(A * p)} на кожен прошарок. Зазвичай крему кладуть шар близько 1 см (≈ ${gr(A)} на цей торт). <button class="btn ghost" id="cOne" style="min-height:36px;padding:0 10px">Поставити 1 см</button>` : '';
+  if ($('cOne')) $('cOne').onclick = () => { $('lP').value = '1'; saved.lP = '1'; store(); calcLayers(); };
   $('crNote').innerHTML = [
     cy ? `<b>Що означає ×${fmt(cTot / cy, 2)}:</b> ваш рецепт крему дає ${gr(cy)}, а на цей торт потрібно ${gr(cTot)} (прошарки + покриття + запас). ${gr(cTot)} ÷ ${gr(cy)} = ×${fmt(cTot / cy, 2)}, тобто кожен інгредієнт крему множимо на це число.` : '',
-    gaps ? `Для звірки з вашим досвідом: 1 см крему в одному прошарку цього торта ≈ ${gr(withF ? A - fA : A)}${withF ? ' (кільце крему навколо начинки)' : ''}. Покриття ${fmt(coat, 1)} см ≈ ${gr(creamCoat)}.` : '',
+    gaps ? `Для звірки з досвідом: 1 см крему в одному прошарку цього торта ≈ ${gr(A)}. Покриття ${fmt(coat, 1)} см ≈ ${gr(creamCoat)}.` : '',
     S !== 'r' ? 'Квадратний і прямокутний торт потребує більше крему чи ганашу на покриття, ніж круглий такої ж ваги: боки довші, а кути вирівнюються товстішим шаром.' : '',
     withF ? 'Начинка робиться на 3–4 см меншою за торт, щоб по краю був крем.' : ''
   ].filter(Boolean).map(t => `<span style="display:block;margin-top:6px">${t}</span>`).join('');
