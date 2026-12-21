@@ -136,7 +136,8 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 .lnk{border:0;background:none;padding:4px 0;color:var(--acc);font:700 14px Manrope,sans-serif;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
 .lnk.strong{font-weight:800}.pc .lnk{text-decoration:none;font-size:inherit;font-weight:800;padding:0}
 .pr.flash{animation:fl 1.6s ease}.pmsg:empty{display:none}.pmsg{margin:6px 0}
-.it .u{position:relative}.it .u::after{content:'⇄';position:absolute;right:3px;bottom:1px;font-size:10px;opacity:.6}
+.it .u{position:relative}.it button.u::after{content:'⇄';position:absolute;right:3px;bottom:1px;font-size:10px;opacity:.6}
+.it .us{border:0;background:none;cursor:default;display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--mute);font-weight:700;font-size:15px}
 .egg{margin:8px 0 0}.eggl{display:block;margin-top:6px}.eggl input{max-width:120px}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -212,7 +213,7 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 <p class="openbar" id="openBar"></p>
 <p class="small" id="autoNote" aria-live="polite"></p>
 <h2 class="step">1. Рецепт по частинах</h2>
-<p class="small">Впишіть, скільки чого берете. Якщо якоїсь частини у вашому десерті немає, просто залиште її порожньою: вона не порахується. Ціну продукту впишіть один раз: під продуктом з'явиться кнопка «Вписати ціну». Кнопка «г / мл / шт» змінює одиницю: наприклад, яйця можна писати штуками або грамами. Хрестик праворуч прибирає інгредієнт (його можна повернути).</p>
+<p class="small">Впишіть, скільки чого берете. Якщо якоїсь частини у вашому десерті немає, просто залиште її порожньою: вона не порахується. Ціну продукту впишіть один раз: під продуктом з'явиться кнопка «Вписати ціну». Яйця можна писати штуками або грамами: натисніть рожеву кнопку «шт» біля яєць. Хрестик праворуч прибирає інгредієнт (його можна повернути).</p>
 <div id="parts"></div>
 <p style="margin:0 0 18px;display:flex;gap:8px;flex-wrap:wrap">
 <button class="btn ghost" id="addPart">+ Додати частину</button>
@@ -489,6 +490,9 @@ const eggW = () => num(saved.eggW) || 50;
 /* кількість у тих одиницях, у яких вписана ціна: яйця можна писати штуками або грамами */
 const qIn = (it, pu) => { const q = num(it.q); if (!pu || pu === it.u) return q; if (it.u !== 'шт' && pu !== 'шт') return q; if (!isEgg(it.n)) return NaN; return it.u === 'шт' ? q * eggW() : q / eggW(); };
 const itemCost = it => { const p = prices[pkey(it.n)]; if (!(p && num(p.p) && num(p.w))) return 0; const q = qIn(it, p.u); return isNaN(q) ? 0 : num(p.p) / num(p.w) * q; };
+const LIQ = /молок|вершк|вод|олі|сік|ром\b|алког|коньяк|лікер|кава|кефір|сироп|рідк/i;
+const autoUnit = n => isEgg(n) ? 'шт' : LIQ.test(n) ? 'мл' : 'г';
+const unitCell = (it, j) => isEgg(it.n) ? `<button class="u" data-unit="${j}" title="Яйця: натисніть, щоб писати штуками або грамами" aria-label="Яйця в ${esc(it.u)}, натисніть, щоб змінити на ${it.u === 'шт' ? 'грами' : 'штуки'}">${esc(it.u)}</button>` : `<span class="u us">${esc(it.u)}</span>`;
 const partCost = p => p.items.reduce((s, it) => s + itemCost(it), 0);
 function renderParts() {
   $('parts').innerHTML = rec().map((p, i) => {
@@ -498,7 +502,7 @@ function renderParts() {
     <div class="items">${p.items.map((it, j) => `<div class="it" data-j="${j}">
       <input data-f="n" value="${esc(it.n)}" placeholder="Інгредієнт" aria-label="Інгредієнт">
       <input data-f="q" inputmode="decimal" value="${esc(it.q)}" placeholder="0" aria-label="Скільки">
-      <button class="u" data-unit="${j}" title="Натисніть, щоб змінити: г, мл або шт" aria-label="Одиниці ${esc(it.u)}, натисніть, щоб змінити">${esc(it.u)}</button>
+      ${unitCell(it, j)}
       <button class="x" data-del="${j}" aria-label="Прибрати інгредієнт">×</button><div class="ip"></div></div>`).join('')}</div>
     <p class="small pmsg" aria-live="polite"></p>
     <p class="pbtn"><button class="btn ghost sm" data-add>+ Інгредієнт</button>
@@ -529,7 +533,15 @@ $('parts').addEventListener('input', e => {
   const p = rec()[+t.closest('.part').dataset.p];
   p.items[+row.dataset.j][t.dataset.f] = t.value; save(); updParts(); calc();
 });
-$('parts').addEventListener('change', e => { if (e.target.closest('.it')) renderPrices(); });
+$('parts').addEventListener('change', e => {
+  const row = e.target.closest('.it'); if (!row) return;
+  if (e.target.dataset.f === 'n') {
+    const it = rec()[+e.target.closest('.part').dataset.p].items[+row.dataset.j];
+    const u = isEgg(it.n) ? (it.u === 'г' ? 'г' : 'шт') : autoUnit(it.n);
+    if (u !== it.u || isEgg(it.n) !== !!row.querySelector('button.u')) { it.u = u; row.querySelector('.u').outerHTML = unitCell(it, +row.dataset.j); save(); updParts(); calc(); }
+  }
+  renderPrices();
+});
 $('parts').addEventListener('toggle', e => { const el = e.target; if (!el.classList || !el.classList.contains('part')) return; rec()[+el.dataset.p].open = el.open; save(); }, true);
 function goPrice(k) {
   renderPrices();
@@ -555,7 +567,7 @@ $('parts').addEventListener('click', e => {
     const m = document.querySelector(`.part[data-p="${pi}"] .pmsg`); if (m) m.innerHTML = `Прибрано «${esc(lastItem.it.n || 'інгредієнт')}». <button class="btn ghost sm" data-undoit>Повернути</button>`;
     return;
   }
-  if (b.dataset.unit !== undefined) { const it = p.items[+b.dataset.unit]; it.u = UNITS[(UNITS.indexOf(it.u) + 1) % 3]; b.textContent = it.u; b.setAttribute('aria-label', `Одиниці ${it.u}, натисніть, щоб змінити`); save(); renderPrices(); updParts(); calc(); return; }
+  if (b.dataset.unit !== undefined) { const it = p.items[+b.dataset.unit]; it.u = it.u === 'шт' ? 'г' : 'шт'; b.textContent = it.u; b.setAttribute('aria-label', `Одиниці ${it.u}, натисніть, щоб змінити`); save(); renderPrices(); updParts(); calc(); return; }
   if (b.hasAttribute('data-add')) p.items.push({ n: '', q: '', u: 'г' });
   else if (b.hasAttribute('data-delp')) {
     if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = `Так, видалити «${p.name}»`; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Видалити всю частину'; } }, 4000); return; }
@@ -567,7 +579,7 @@ $('parts').addEventListener('click', e => {
   else if (b.hasAttribute('data-ren')) { renamePart(el); return; }
   else return;
   save(); renderParts(); renderPrices(); calc();
-  if (b.hasAttribute('data-add')) { const ins = el.parentNode.querySelectorAll(`.part[data-p="${el.dataset.p}"] .it input[data-f=n]`); ins[ins.length - 1]?.focus(); }
+  if (b.hasAttribute('data-add')) { const ins = document.querySelectorAll(`.part[data-p="${el.dataset.p}"] .it input[data-f=n]`); ins[ins.length - 1]?.focus(); }
 });
 function renamePart(el) {
   const s = el.querySelector('summary .pn'), p = rec()[+el.dataset.p];
