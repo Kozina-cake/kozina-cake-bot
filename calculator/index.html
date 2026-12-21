@@ -138,7 +138,19 @@ summary{cursor:pointer;min-height:28px;font-size:17px}
 <p class="small">Це приклад. Зітріть його і вставте свій рецепт. Вставка, меншa за торт, автоматично збільшується так, щоб лишалась на стільки ж сантиметрів меншою. Діаметр кожної частини можна змінити в таблиці нижче.</p>
 <table id="rTab"><thead><tr><th>Інгредієнт</th><th class="n">Було</th><th class="n">Стало</th></tr></thead><tbody></tbody></table>
 <div class="res" id="rW" style="margin-top:14px"></div>
-<p style="margin-top:14px"><button class="btn" id="rCopy">Скопіювати новий рецепт</button> <button class="btn ghost" id="rToW">Підібрати форму під іншу вагу</button> <span class="small" id="rCopied"></span></p>
+<div class="res" style="margin-top:14px;background:var(--bg);border:1.5px solid var(--line)">
+<h2 style="font-size:17px">Зберегти перерахунок</h2>
+<p class="small" style="margin-top:0">Щоб не рахувати наступного разу заново, збережіть його тут. Він з'явиться в «Мої розрахунки» на початку сторінки, звідти відкривається одним натисканням.</p>
+<div class="row" style="align-items:end;grid-template-columns:1fr">
+<label>Назва<input id="rSvName" maxlength="60" placeholder=""></label>
+<div><button class="btn" id="rSave" style="width:100%">Зберегти перерахунок</button></div>
+</div>
+<p class="small" id="rSaved" aria-live="polite"></p>
+<p style="margin-top:14px"><button class="btn ghost" id="rCopy">Скопіювати новий рецепт текстом</button></p>
+<p class="small" style="margin:6px 0 0">Копіює готовий рецепт з новими грамами. Потім натисніть «Вставити» в Нотатках, у Telegram (наприклад, у «Збережене») чи в переписці, і рецепт буде у вас під рукою.</p>
+<p class="small" id="rCopied" aria-live="polite"></p>
+</div>
+<p style="margin-top:14px"><button class="btn ghost" id="rToW">Підібрати форму під іншу вагу</button></p>
 </div>
 </section>
 
@@ -427,6 +439,7 @@ let recipeOut = '', recipeW = 0;
 const partOv = saved.partOv || {};
 const UNIT = /^(кг|гр|г|мл|л|шт|ч\.?\s?л|ст\.?\s?л|g|ml)(?![а-яіїєґa-z])\.?/i;
 const PIECE = /шт|яй|яє|білк|жовт/i;
+const EGG = /яй|яє|білк|жовт/i;
 const SKIP = /^(інгредієнти|склад|пропорції|приготування)/i;
 const COAT = /покрит|обмаз|вирівн|фініш/i;
 function calcRecipe() {
@@ -503,36 +516,55 @@ function calcRecipe() {
       const unit = um ? um[0] : '';
       const name = (before + ' ' + (um ? after.trim().slice(um[0].length) : after)).replace(/\s+/g, ' ').replace(/[\s:–—-]+$/, '').trim();
       const piece = !/^(г|гр|кг|мл|л)/i.test(unit) && PIECE.test(unit + ' ' + name);
-      const nvs = piece ? String(Math.max(1, Math.round(nv))) : fmt(nv);
+      const egg = piece && EGG.test(unit + ' ' + name);
+      const eg = /білк/i.test(name) ? 30 : /жовт/i.test(name) ? 20 : 50;
+      const inG = egg && saved.eggG;
+      const nvs = inG ? fmt(Math.round(nv * eg)) : piece ? String(Math.max(1, Math.round(nv))) : fmt(nv);
       if (!piece && /^(г|гр|g|мл|ml)/i.test(unit)) { t1 += v; t2 += nv; f1w += v * loss; f2w += nv * loss; }
-      else if (piece) { const eg = /білк/i.test(name) ? 30 : /жовт/i.test(name) ? 20 : 50; f1w += v * eg * loss; f2w += nv * eg * loss; }
-      const exact = piece && Math.abs(Math.round(nv) - nv) > 0.05 ? `<br><span class="small">точно ${fmt(nv, 1)}</span>` : '';
-      rows.push(`<tr><td>${esc(name)}</td><td class="n">${esc(fmt(v, 2) + (unit ? ' ' + unit : ''))}</td><td class="n now">${esc(nvs + (unit ? ' ' + unit : ''))}${exact}</td></tr>`);
-      out.push(before + nvs + after);
+      else if (piece) { f1w += v * eg * loss; f2w += nv * eg * loss; if (inG) { t1 += v * eg; t2 += nv * eg; } }
+      const exact = !inG && piece && Math.abs(Math.round(nv) - nv) > 0.05 ? `<br><span class="small">точно ${fmt(nv, 1)}</span>` : '';
+      const eggBtn = egg ? `<br><button class="eggT" style="margin-top:4px;border:1.5px solid var(--acc);background:transparent;color:var(--acc);border-radius:10px;min-height:34px;padding:0 10px;font:700 13px Manrope,sans-serif;cursor:pointer">${inG ? 'показати в штуках ⇄' : 'показати в грамах ⇄'}</button>` : '';
+      const wasS = inG ? `${fmt(v, 2)} шт<br><span class="small">${fmt(v * eg)} г</span>` : esc(fmt(v, 2) + (unit ? ' ' + unit : ''));
+      const nowS = inG ? `${nvs} г` : esc(nvs + (unit ? ' ' + unit : ''));
+      rows.push(`<tr><td>${esc(name)}${eggBtn}</td><td class="n">${wasS}</td><td class="n now">${nowS}${exact}</td></tr>`);
+      out.push(inG ? `${name} ${nvs} г` : before + nvs + after);
     });
   });
   if (t1) rows.push(`<tr class="sec"><td>Разом (г і мл)</td><td class="n">${fmt(t1)}</td><td class="n now">${fmt(t2)}</td></tr>`);
   $('rTab').tBodies[0].innerHTML = rows.join('');
+  const firstName = (parts.find(p => p.lines.length && p.name) || {}).name || 'Рецепт';
+  const sh = f => f.s === 'r' ? `${fmt(f.a, 1)} см` : f.s === 'q' ? `кв. ${fmt(f.a, 1)}` : `${fmt(f.a, 1)}×${fmt(f.b, 1)}`;
+  $('rSvName').placeholder = k ? `${firstName}: ${sh(f1)} → ${sh(f2)}` : 'Мій перерахунок';
   recipeW = f1w / 1000;
-  $('rW').innerHTML = f1w ? `<p>Орієнтовна вага готового торта</p><div class="big" style="font-size:28px">${fmt(f1w / 1000, 2)} → ${fmt(f2w / 1000, 2)} кг</div><p class="small">Сума інгредієнтів; бісквіти й коржі втрачають близько 12% ваги при випіканні, яйце ≈ 50 г, білок ≈ 30 г, жовток ≈ 20 г. Декор не враховано.</p>` +
+  $('rW').innerHTML = f1w ? `<p>Орієнтовна вага готового торта</p><div class="big" style="font-size:28px">${fmt(f1w / 1000, 2)} → ${fmt(f2w / 1000, 2)} кг</div><p class="small">Сума інгредієнтів; бісквіти й коржі втрачають близько 12% ваги при випіканні, яйце без шкаралупи ≈ 50 г, білок ≈ 30 г, жовток ≈ 20 г. Декор не враховано.</p>` +
     (hasCoat ? `<p class="small" style="margin-top:6px">Покриття враховано: калькулятор перерахував його окремо, бо крем на покриття залежить від площі боків торта${f2.s !== 'r' && f1.s === 'r' ? ', а на квадратний чи прямокутний торт його йде більше' : ''}${h2 || h1 ? '' : ' (висота торта взята 12 см, впишіть свою вгорі)'}.</p>`
       : `<p style="margin-top:8px"><b>Важливо:</b> у вагу ввійшли тільки ті частини, що вписані в рецепт. Якщо крем або ганаш на покриття не вписаний, допишіть його окремою частиною: рядок «Покриття», а під ним інгредієнти. Тоді і вага, і перерахунок будуть точними.</p>`) : '';
   $('rW').classList.toggle('hide', !f1w);
   recipeOut = out.join('\n');
 }
+$('rTab').addEventListener('click', e => {
+  if (!e.target.closest('.eggT')) return;
+  saved.eggG = !saved.eggG; store(); calcRecipe();
+});
 $('rTab').addEventListener('change', e => {
   const t = e.target; if (!t.classList.contains('pt')) return;
   partOv[t.dataset.k] = { ...(partOv[t.dataset.k] || {}), [t.dataset.f]: t.value };
   saved.partOv = partOv; store(); calcRecipe();
+});
+$('rSave').addEventListener('click', () => {
+  const name = $('rSvName').value.trim() || $('rSvName').placeholder;
+  $('svName').value = name; $('svSave').click();
+  $('rSvName').value = ''; saved.rSvName = ''; store();
+  $('rSaved').textContent = `Збережено «${name}». Знайдете в «Мої розрахунки» на початку сторінки.`;
 });
 $('rToW').addEventListener('click', () => {
   if (recipeW && $('r1s').value === 'r') { $('w1d').value = $('r1a').value; $('w1w').value = fmt(recipeW, 2); saved.w1d = $('w1d').value; saved.w1w = $('w1w').value; if (num($('r1h').value)) { $('w1h').value = $('r1h').value; saved.w1h = $('w1h').value; } }
   show('weight'); scrollTo(0, 0);
 });
 $('rCopy').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(recipeOut); $('rCopied').textContent = 'Скопійовано'; }
+  try { await navigator.clipboard.writeText(recipeOut); $('rCopied').textContent = 'Скопійовано. Тепер відкрийте Нотатки чи Telegram і натисніть «Вставити».'; }
   catch (e) { $('rCopied').textContent = 'Не вдалося скопіювати, виділіть таблицю вручну'; }
-  setTimeout(() => $('rCopied').textContent = '', 2500);
+  setTimeout(() => $('rCopied').textContent = '', 6000);
 });
 
 /* 2. Торт на вагу */
