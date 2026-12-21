@@ -188,7 +188,9 @@ summary{cursor:pointer;min-height:28px;font-size:17px}
 <div class="box">
 <h2>Який торт збираємо</h2>
 <div class="row">
-<label>Діаметр торта, см<input id="lD" inputmode="decimal" value="16"></label>
+<label>Форма торта<select id="lS"><option value="r">Кругла</option><option value="q">Квадратна</option><option value="p">Прямокутна</option></select></label>
+<label id="lDl">Діаметр торта, см<input id="lD" inputmode="decimal" value="16"></label>
+<label id="lBl" class="hide">Друга сторона, см<input id="lB" inputmode="decimal" value="25"></label>
 <label>Висота одного коржа, см<input id="lH" inputmode="decimal" value="2,5"></label>
 <label>Прошарок крему з начинкою, см<input id="lP" inputmode="decimal" value="2"></label>
 </div>
@@ -211,7 +213,7 @@ summary{cursor:pointer;min-height:28px;font-size:17px}
 <div class="box">
 <h2>Скільки пекти бісквіта</h2>
 <div class="row">
-<label>Мій рецепт бісквіта на форму, см<input id="bD" inputmode="decimal" value="16"></label>
+<label>Мій рецепт бісквіта на круглу форму, см<input id="bD" inputmode="decimal" value="16"></label>
 <label>З рецепта виходить коржів<input id="bYield" inputmode="numeric" value="4"></label>
 <label>З однієї форми ріжу коржів<input id="bPer" inputmode="numeric" value="2"></label>
 <label>Тіста з рецепта, г (можна не писати)<input id="bDough" inputmode="decimal" placeholder="наприклад 900"></label>
@@ -232,7 +234,7 @@ summary{cursor:pointer;min-height:28px;font-size:17px}
 </div>
 <div class="row" id="fRow">
 <label>Начинка (конфі, мус), товщина, см<input id="fH" inputmode="decimal" value="1"></label>
-<label>Діаметр начинки, см<input id="fD" inputmode="decimal" placeholder=""></label>
+<label id="fDl">Діаметр начинки, см<input id="fD" inputmode="decimal" placeholder=""></label>
 </div>
 <div class="row" style="margin-top:10px">
 <label>Крем на покриття, товщина шару, см<input id="cCoat" inputmode="decimal" value="0,7"></label>
@@ -416,8 +418,9 @@ function shapeFields(p) {
 let recipeOut = '', recipeW = 0;
 const partOv = saved.partOv || {};
 const UNIT = /^(кг|гр|г|мл|л|шт|ч\.?\s?л|ст\.?\s?л|g|ml)(?![а-яіїєґa-z])\.?/i;
-const PIECE = /шт|яй|білк|жовт/i;
+const PIECE = /шт|яй|яє|білк|жовт/i;
 const SKIP = /^(інгредієнти|склад|пропорції|приготування)/i;
+const COAT = /покрит|обмаз|вирівн|фініш/i;
 function calcRecipe() {
   const f1 = shapeFields('r1'), f2 = shapeFields('r2');
   const h1 = num($('r1h').value), h2 = num($('r2h').value);
@@ -454,24 +457,30 @@ function calcRecipe() {
   });
 
   const rows = [], out = [`Рецепт на форму: ${shapeName(f2.s, f2.a, f2.b)}${h2 && h1 ? ', висота ' + fmt(h2, 1) + ' см' : ''}`];
-  let t1 = 0, t2 = 0, f1w = 0, f2w = 0;
+  let t1 = 0, t2 = 0, f1w = 0, f2w = 0, hasCoat = false;
+  const H1 = h1 || 12, H2 = h2 || h1 || 12;
+  const per = f => f.s === 'r' ? Math.PI * f.a : f.s === 'q' ? 4 * f.a : 2 * (f.a + f.b);
+  const coatK = A1 && A2 ? (A2 + per(f2) * H2) / (A1 + per(f1) * H1) * (f2.s !== 'r' && f1.s === 'r' ? 1.05 : f1.s !== 'r' && f2.s === 'r' ? 1 / 1.05 : 1) : 0;
   parts.forEach((p, i) => {
     const baked = /бісквіт|корж|тісто|шифон|брауні|пісочн|медов|сабле|дакуаз|джоконд/i.test(p.name);
+    const isCoat = COAT.test(p.name);
+    if (isCoat && p.lines.length) hasCoat = true;
     const loss = baked ? 0.88 : 1;
     if (!p.lines.length) return;
     const key = i + ':' + p.name;
     const ov = partOv[key] || {};
     let pk = k, from = 0, to = 0;
-    if (p.from && round && k) {
+    if (isCoat && k) pk = coatK;
+    else if (p.from && round && k) {
       from = num(ov.from) || p.from;
       to = num(ov.to) || Math.max(1, from + (f2.a - f1.a));
       pk = (to / from) ** 2 * hk;
     } else if (round && k && (ov.from || ov.to)) {
       from = num(ov.from) || f1.a; to = num(ov.to) || f2.a; pk = (to / from) ** 2 * hk;
     }
-    const showD = round && k && p.lines.some(l => /\d/.test(l) && !/\d\s*:\s*\d/.test(l));
+    const showD = !isCoat && round && k && p.lines.some(l => /\d/.test(l) && !/\d\s*:\s*\d/.test(l));
     const dFrom = from || f1.a, dTo = to || f2.a;
-    rows.push(`<tr class="sec"><td colspan="3">${esc(p.name || 'Рецепт')}${showD ? `<div class="pd">з <input class="pt" data-k="${esc(key)}" data-f="from" inputmode="decimal" value="${fmt(dFrom, 1)}"> на <input class="pt" data-k="${esc(key)}" data-f="to" inputmode="decimal" value="${fmt(dTo, 1)}"> см · ×${fmt(pk, 2)}</div>` : ''}</td></tr>`);
+    rows.push(`<tr class="sec"><td colspan="3">${esc(p.name || 'Рецепт')}${isCoat && k ? `<div class="pd">покриття · ×${fmt(pk, 2)}</div>` : ''}${showD ? `<div class="pd">з <input class="pt" data-k="${esc(key)}" data-f="from" inputmode="decimal" value="${fmt(dFrom, 1)}"> на <input class="pt" data-k="${esc(key)}" data-f="to" inputmode="decimal" value="${fmt(dTo, 1)}"> см · ×${fmt(pk, 2)}</div>` : ''}</td></tr>`);
     out.push('', (p.name || 'Рецепт') + (showD ? ` (діаметр ${fmt(dTo, 1)} см)` : ''));
     p.lines.forEach(l => {
       const re = /\d+(?:[.,]\d+)?(?!\s*%)(?![.,]?\d)/g;
@@ -497,7 +506,9 @@ function calcRecipe() {
   if (t1) rows.push(`<tr class="sec"><td>Разом (г і мл)</td><td class="n">${fmt(t1)}</td><td class="n now">${fmt(t2)}</td></tr>`);
   $('rTab').tBodies[0].innerHTML = rows.join('');
   recipeW = f1w / 1000;
-  $('rW').innerHTML = f1w ? `<p>Орієнтовна вага готового торта</p><div class="big" style="font-size:28px">${fmt(f1w / 1000, 2)} → ${fmt(f2w / 1000, 2)} кг</div><p class="small">Сума інгредієнтів; бісквіти й коржі втрачають близько 12% ваги при випіканні, яйце ≈ 50 г, білок ≈ 30 г, жовток ≈ 20 г. Декор не враховано.</p>` : '';
+  $('rW').innerHTML = f1w ? `<p>Орієнтовна вага готового торта</p><div class="big" style="font-size:28px">${fmt(f1w / 1000, 2)} → ${fmt(f2w / 1000, 2)} кг</div><p class="small">Сума інгредієнтів; бісквіти й коржі втрачають близько 12% ваги при випіканні, яйце ≈ 50 г, білок ≈ 30 г, жовток ≈ 20 г. Декор не враховано.</p>` +
+    (hasCoat ? `<p class="small" style="margin-top:6px">Покриття враховано: калькулятор перерахував його окремо, бо крем на покриття залежить від площі боків торта${f2.s !== 'r' && f1.s === 'r' ? ', а на квадратний чи прямокутний торт його йде більше' : ''}${h2 || h1 ? '' : ' (висота торта взята 12 см, впишіть свою вгорі)'}.</p>`
+      : `<p style="margin-top:8px"><b>Важливо:</b> у вагу ввійшли тільки ті частини, що вписані в рецепт. Якщо крем або ганаш на покриття не вписаний, допишіть його окремою частиною: рядок «Покриття», а під ним інгредієнти. Тоді і вага, і перерахунок будуть точними.</p>`) : '';
   $('rW').classList.toggle('hide', !f1w);
   recipeOut = out.join('\n');
 }
@@ -620,7 +631,7 @@ $('lPlus').addEventListener('click', () => { lN = Math.min(12, lN + 1); saved.lN
 const korzh = k => k + ' ' + (k % 10 === 1 && k % 100 !== 11 ? 'корж' : [2, 3, 4].includes(k % 10) && ![12, 13, 14].includes(k % 100) ? 'коржі' : 'коржів');
 const circ = d => Math.PI * d * d / 4;
 const gr = g => fmt(Math.round(g / 5) * 5) + ' г';
-function drawCake(svg, D, n, h, p, fD, fH, coat) {
+function drawCake(svg, D, n, h, p, fD, fH, coat, label) {
   const W = svg.clientWidth || 320, H = 230, pad = 24;
   const total = n * h + (n - 1) * p;
   const sc = Math.min((H - pad * 2) / (total + coat), (W - 90) / (D + 2 * coat));
@@ -638,12 +649,17 @@ function drawCake(svg, D, n, h, p, fD, fH, coat) {
     }
   }
   s += `<text x="${x0 + cw + c + 8}" y="${yb - total * sc / 2 + 5}" font-family="Manrope,sans-serif" font-weight="800" font-size="14" fill="var(--acc)">${fmt(total, 1)} см</text>`;
-  s += `<text x="${W / 2}" y="${H - 4}" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="13" fill="var(--ink)">Ø ${fmt(D, 1)} см</text>`;
+  s += `<text x="${W / 2}" y="${H - 4}" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="13" fill="var(--ink)">${esc(label || 'Ø ' + fmt(D, 1) + ' см')}</text>`;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.innerHTML = s;
 }
 function calcLayers() {
-  const D = num($('lD').value), h = num($('lH').value), p = num($('lP').value), want = num($('lWant').value);
+  const S = $('lS').value, D = num($('lD').value), h = num($('lH').value), p = num($('lP').value), want = num($('lWant').value);
+  $('lDl').firstChild.textContent = S === 'r' ? 'Діаметр торта, см' : S === 'q' ? 'Сторона торта, см' : 'Перша сторона, см';
+  $('lBl').classList.toggle('hide', S !== 'p');
+  $('fDl').firstChild.textContent = S === 'r' ? 'Діаметр начинки, см' : S === 'q' ? 'Сторона начинки, см' : 'Начинка, перша сторона, см';
+  const B = S === 'p' ? (num($('lB').value) || D) : D;
+  const sz = d => S === 'r' ? `Ø ${fmt(d, 1)} см` : S === 'q' ? `${fmt(d, 1)}×${fmt(d, 1)} см` : `${fmt(d, 1)}×${fmt(B - (D - d), 1)} см`;
   if (want && h) {
     lN = Math.max(1, Math.round((want + p) / (h + p)));
     const ht = k => k * h + (k - 1) * p;
@@ -657,33 +673,38 @@ function calcLayers() {
   $('fRow').classList.toggle('hide', !withF);
   $('fD').placeholder = fmt(Math.max(D - 4, 1), 1);
   const fD = withF ? (num($('fD').value) || Math.max(D - 4, 1)) : 0, fH = withF ? Math.min(num($('fH').value), p) : 0;
+  const fA = fD ? area(S, fD, Math.max(B - (D - fD), 1)) : 0;
   const coat = num($('cCoat').value);
-  drawCake($('lPic'), D, n, h, p, fD, fH, coat);
+  drawCake($('lPic'), D, n, h, p, fD, fH, coat, sz(D));
 
-  const A = circ(D);
+  const A = area(S, D, B);
   const bisc = A * h * n * 0.42, soak = A * n * 0.15;
-  const fill = gaps * circ(fD) * fH * 1.0;
-  const creamLayers = gaps * Math.max(0, A * p - circ(fD) * fH);
-  const R = D / 2 + coat, Hall = Hc + coat;
-  const creamCoat = Math.PI * R * R * Hall - A * Hc;
+  const fill = gaps * fA * fH * 1.0;
+  const creamLayers = gaps * Math.max(0, A * p - fA * fH);
+  const Hall = Hc + coat;
+  const coatVol = (s2, a, b) => area(s2, a + 2 * coat, b + 2 * coat) * Hall - area(s2, a, b) * Hc;
+  // кути квадратного/прямокутного торта вирівнюються товстішим шаром: +5% запасу
+  const creamCoat = S === 'r' ? coatVol('r', D, D) : coatVol(S, D, B) * 1.05;
+  const dEq = Math.sqrt(4 * A / Math.PI), coatRound = coatVol('r', dEq, dEq);
+  const coatMore = S === 'r' ? 0 : creamCoat / coatRound - 1;
   const total = bisc + soak + fill + creamLayers + creamCoat;
   const per = gaps ? creamLayers / gaps : 0;
 
   $('lHeight').textContent = `${fmt(Hc, 1)} см`;
-  $('lInfo').innerHTML = `${n} × ${fmt(h, 1)} см коржі + ${gaps} × ${fmt(p, 1)} см прошарки. З покриттям ≈ ${fmt(Hall, 1)} см.<br>Вага торта ≈ <b>${fmt(total / 1000, 1)} кг</b>, це ${fmt(Math.floor(total / 200))}–${fmt(Math.floor(total / 150))} порцій по 150–200 г.`;
-  const r = Hc / D;
+  $('lInfo').innerHTML = `${n} × ${fmt(h, 1)} см коржі + ${gaps} × ${fmt(p, 1)} см прошарки. З покриттям ≈ ${fmt(Hall, 1)} см.<br>Торт ${esc(sz(D))}. Вага ≈ <b>${fmt(total / 1000, 1)} кг</b>, це ${fmt(Math.floor(total / 200))}–${fmt(Math.floor(total / 150))} порцій по 150–200 г.`;
+  const r = Hc / Math.sqrt(A);
   $('lProp').textContent = (r < 0.6 ? 'Торт виходить невисоким, «пласким» на вигляд. ' : r <= 1.15 ? 'Гарна пропорція: сучасні торти зазвичай приблизно такої висоти, як діаметр. ' : 'Торт виходить високим, як вежа. ') + (Hc > 20 ? 'Вище 20 см без опор (трубочки, підложка всередині) торт може осісти.' : '');
 
   // бісквіт
   const bY = Math.max(1, num($('bYield').value) || 1), bD = num($('bD').value), per1 = Math.max(1, Math.round(num($('bPer').value) || 1)), dough = num($('bDough').value);
   if (bD) {
-    const K = (D / bD) ** 2 * n / bY;
+    const K = A / circ(bD) * n / bY;
     $('bK').textContent = '×' + fmt(K, 2);
     const rings = Math.ceil(n / per1), list = [];
     let left = n;
     for (let i = 0; i < rings; i++) { const k = Math.min(per1, left); list.push(k); left -= k; }
     const desc = K === 1 ? 'Рецепт не змінюється.' : K < 1 ? `Тобто ${fmt(K * 100)}% від рецепта, і зайвих коржів не залишиться.` : '';
-    $('bRings').innerHTML = `<p>${esc(desc)}</p><p>Печемо в <b>${rings}</b> ${rings === 1 ? 'формі' : 'формах'} Ø ${fmt(D, 1)} см:</p><ul style="margin:4px 0;padding-left:20px">` +
+    $('bRings').innerHTML = `<p>${esc(desc)}</p><p>Печемо в <b>${rings}</b> ${rings === 1 ? 'формі' : 'формах'} ${esc(sz(D))}:</p><ul style="margin:4px 0;padding-left:20px">` +
       list.map((k, i) => `<li>форма ${i + 1}: ${korzh(k)} — ${fmt(k / n * 100)}% тіста${dough ? `, ≈ <b>${gr(dough * K * k / n)}</b>` : ''}</li>`).join('') + '</ul>' +
       (dough ? `<p class="small">Усього тіста ≈ ${gr(dough * K)}.</p>` : '');
   } else { $('bK').textContent = '—'; $('bRings').innerHTML = ''; }
@@ -693,12 +714,17 @@ function calcLayers() {
   $('cTotal').textContent = gr(cTot);
   $('cTab').tBodies[0].innerHTML = [
     gaps ? [`На прошарки (${gaps} × ${gr(per)})`, gr(creamLayers)] : null,
-    ['На покриття', gr(creamCoat)],
+    [S === 'r' ? 'На покриття' : `На покриття (на ${fmt(coatMore * 100)}% більше, ніж на круглий торт такої ж ваги)`, gr(creamCoat)],
     ['Запас 10% (на мішок, лопатку)', gr((creamLayers + creamCoat) * 0.1)],
-    withF && gaps ? [`Начинки (${gaps} × ${gr(fill / gaps)}, Ø ${fmt(fD, 1)} см)`, gr(fill)] : null,
+    withF && gaps ? [`Начинки (${gaps} × ${gr(fill / gaps)}, ${sz(fD)})`, gr(fill)] : null,
     cy ? ['Рецепт крему помножити на', '×' + fmt(cTot / cy, 2)] : null
   ].filter(Boolean).map(([a, b]) => `<tr><td>${esc(a)}</td><td class="n now">${esc(b)}</td></tr>`).join('');
-  $('crNote').textContent = withF ? 'Начинка робиться на 3–4 см меншою за торт, щоб по краю був крем.' : '';
+  $('crNote').innerHTML = [
+    cy ? `<b>Що означає ×${fmt(cTot / cy, 2)}:</b> ваш рецепт крему дає ${gr(cy)}, а на цей торт потрібно ${gr(cTot)} (прошарки + покриття + запас). ${gr(cTot)} ÷ ${gr(cy)} = ×${fmt(cTot / cy, 2)}, тобто кожен інгредієнт крему множимо на це число.` : '',
+    gaps ? `Для звірки з вашим досвідом: 1 см крему в одному прошарку цього торта ≈ ${gr(withF ? A - fA : A)}${withF ? ' (кільце крему навколо начинки)' : ''}. Покриття ${fmt(coat, 1)} см ≈ ${gr(creamCoat)}.` : '',
+    S !== 'r' ? 'Квадратний і прямокутний торт потребує більше крему чи ганашу на покриття, ніж круглий такої ж ваги: боки довші, а кути вирівнюються товстішим шаром.' : '',
+    withF ? 'Начинка робиться на 3–4 см меншою за торт, щоб по краю був крем.' : ''
+  ].filter(Boolean).map(t => `<span style="display:block;margin-top:6px">${t}</span>`).join('');
 
   // грам у грам
   const set = (id, v) => { $(id).placeholder = v; };
