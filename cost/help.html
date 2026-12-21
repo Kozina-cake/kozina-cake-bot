@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Як рахувати собівартість</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1a1214);--ink:light-dark(#3a2422,#f6e9e6);--mute:light-dark(#86625d,#c7a8a3);
+--acc:light-dark(#d81b60,#ff6f9c);--on-acc:light-dark(#fff,#1a1214);
+--soft:light-dark(#fde4ec,#3a1f28);--line:light-dark(#f0d3da,#4a2c35);--card:light-dark(#fff7f9,#24181b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;
+padding:0 max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+main{max-width:640px;margin:0 auto}
+header{padding:20px 0 8px}
+h1{font:700 clamp(28px,7vw,40px)/1.05 Unbounded,system-ui,sans-serif;margin:0 0 6px}
+h2{font:600 19px/1.2 Unbounded,system-ui,sans-serif;margin:0 0 12px}
+header p{margin:0;color:var(--mute)}
+nav{display:flex;gap:8px;overflow-x:auto;padding:14px 0;position:sticky;top:0;background:var(--bg);z-index:2;scrollbar-width:none}
+nav button{flex:none;border:2px solid var(--acc);background:transparent;color:var(--acc);border-radius:999px;padding:0 16px;min-height:44px;font:800 15px Manrope,sans-serif;cursor:pointer}
+nav button[aria-selected=true]{background:var(--acc);color:var(--on-acc)}
+section{display:none}section.on{display:block}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute)}
+input,select,textarea{display:block;width:100%;margin-top:4px;font:16px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px}
+textarea{min-height:190px;line-height:1.6;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.res{background:var(--soft);border-radius:18px;padding:16px;margin:0 0 14px}
+.big{font:700 clamp(30px,8vw,44px)/1.05 Unbounded,system-ui,sans-serif;color:var(--acc);margin:2px 0 6px}
+.res p{margin:4px 0}
+svg.pic{display:block;width:100%;height:230px;margin:4px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+td.now{font-weight:800;color:var(--acc)}
+tr.sec td{font-weight:800;padding-top:14px}
+.pd{font-weight:600;font-size:14px;color:var(--mute);display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pd input{display:inline-block;width:64px;min-height:40px;margin:0;padding:6px 8px;text-align:center}
+.btn{border:0;background:var(--acc);color:var(--on-acc);border-radius:12px;min-height:46px;padding:0 18px;font:800 15px Manrope,sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--acc);border:2px solid var(--acc)}
+.small{font-size:13px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.seg button{flex:1 1 auto;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;min-height:44px;padding:0 12px;font:600 14px Manrope,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--acc);background:var(--soft);color:var(--acc);font-weight:800}
+.opts{display:grid;gap:10px}
+.opt{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--bg)}
+.opt b{font-size:17px}
+.opt.best{border-color:var(--acc)}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--acc);background:transparent;color:var(--acc);font:800 20px Manrope,sans-serif;cursor:pointer}
+.qty span{min-width:24px;text-align:center;font-weight:800}
+.hide{display:none}
+@media(prefers-reduced-motion:no-preference){nav button,.seg button{transition:background .15s}}
+
+.back{display:inline-block;margin:14px 0 0;color:var(--acc);font:800 15px Manrope,sans-serif;text-decoration:none;min-height:44px;line-height:44px}
+.toc{position:static;display:flex;flex-wrap:wrap;gap:8px}.toc a{padding:8px 12px;border-radius:16px;background:var(--bg);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px}
+section p,section li{line-height:1.5}section ul,section ol{padding-left:22px}
+.f{background:var(--bg);border-left:4px solid var(--acc);padding:10px 12px;border-radius:8px;font-weight:600}
+.f::before{content:'Формула: ';color:var(--acc)}
+.why{color:var(--mute)}.tag{font:600 12px Manrope,sans-serif;color:var(--acc);vertical-align:middle}
+td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}#ex td:last-child,#ex th:last-child{text-align:right;white-space:nowrap}
+tr.t td{font-weight:800}a.btn{display:inline-flex;align-items:center;text-decoration:none}
+section{display:block;scroll-margin-top:10px}
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>.tg-back{display:inline-block;margin:14px 0 0;color:var(--acc);font:800 15px Manrope,sans-serif;text-decoration:none;min-height:44px;line-height:44px}html.in-tg .tg-back{display:none}</style>
+</head>
+<body>
+<main>
+<script>(function(){var t=window.Telegram&&Telegram.WebApp;if(!t||!t.initData)return;document.documentElement.classList.add('in-tg');t.ready();t.expand();t.BackButton.show();t.BackButton.onClick(function(){location.href='./'})})()</script>
+
+<a class="back tg-back" href="./">← До калькулятора</a>
+<header>
+<h1>Як рахувати собівартість</h1>
+<p>Інструкція до калькулятора: що вписати в кожен розділ, чому саме так і як часто оновлювати</p>
+</header>
+
+<nav class="toc box">
+<a href="#why">Навіщо це все</a><a href="#rec">Рецепт і ціни</a><a href="#pack">Упаковка</a><a href="#el">Світло</a><a href="#time">Мій час</a><a href="#oh">Накладні</a><a href="#am">Амортизація</a><a href="#edu">Навчання</a><a href="#dec">Декор</a><a href="#price">Націнка і податок</a><a href="#ex">Приклад</a><a href="#save">Мої розрахунки</a>
+</nav>
+
+<section id="why" class="box">
+<h2>Навіщо це все</h2>
+<p>Собівартість — це скільки торт коштує вам самим, коли врахувати все: не лише продукти, а й коробку, світло, ваш час, рекламу, знос техніки і навчання. Якщо рахувати тільки продукти, ви працюєте собі в мінус і не помічаєте цього.</p>
+<p>Заповнюйте калькулятор зверху вниз, а результат з'явиться внизу сторінки.</p>
+<table><tr><th>Що</th><th>Як часто оновлювати</th></tr>
+<tr><td>Ціни продуктів і упаковки</td><td>коли змінилась ціна в магазині</td></tr>
+<tr><td>Рецепт, упаковка, години роботи</td><td>для кожного торта</td></tr>
+<tr><td>Тариф на світло, ваша година</td><td>коли змінились</td></tr>
+<tr><td>Накладні і кількість замовлень</td><td>раз на місяць</td></tr>
+<tr><td>Амортизація техніки</td><td>раз на рік або коли купили щось велике</td></tr>
+<tr><td>Навчання і розвиток</td><td>раз на рік</td></tr></table>
+</section>
+
+<section id="rec" class="box">
+<h2>Рецепт і ціни продуктів</h2>
+<p>Впишіть рецепт по частинах (бісквіт, крем, начинка, покриття) у грамах. Частину, якої у торті немає, залиште порожньою.</p>
+<p>Ціну кожного продукту пишете один раз: скільки коштує упаковка і скільки в ній грамів. Наприклад, вершки 1 л за 220 грн. Калькулятор запам'ятає ціну і далі рахуватиме сам.</p>
+<p class="why">Чому так: ви купуєте продукт упаковкою, а в торт кладете лише частину. Калькулятор рахує ціну саме тих грамів, які пішли в торт.</p>
+<p>Декор у вагу торта не входить. Його рахуєте окремо, у кроці 4.</p>
+</section>
+
+<section id="pack" class="box">
+<h2>Упаковка і витратні</h2>
+<p>Сюди йде все, що йде з тортом до клієнта або витрачається на нього: коробка, підкладка, кондитерські мішки, пергамент, плівка, рукавички.</p>
+<p>Заповнюєте так само, як продукти: ціна упаковки, скільки в ній, скільки взяли.</p>
+<ul><li>Коробка: 45 грн, в упаковці 1, взяли 1 = 45 грн.</li><li>Фольга: рулон 10 м за 120 грн, взяли 1 м = 12 грн.</li></ul>
+<p>Якщо «В упаковці» і «Взяли» не заповнити, калькулятор порахує 1 штуку.</p>
+</section>
+
+<section id="el" class="box">
+<h2>Світло та комунальні</h2>
+<p class="f">Потужність духовки (кВт) × години роботи × тариф за кВт·год. Плюс окремою сумою міксер, вода, газ.</p>
+<p>Потужність духовки є в інструкції або на наліпці ззаду. 2000 Вт = 2 кВт.</p>
+<p>Приклад: 2 кВт × 1,5 год × 4,32 грн = 13 грн. Плюс міксер і вода 20 грн. Разом 33 грн.</p>
+</section>
+
+<section id="time" class="box">
+<h2>Мій час</h2>
+<p class="f">Години роботи × ваша година.</p>
+<p>Рахуйте тільки активну роботу: випікання, крем, складання, декор, пакування, прибирання. Час, коли торт стоїть у холодильнику, не рахуйте.</p>
+<p class="why">Чому це обов'язково: якщо свій час не вписати, ви працюєте безкоштовно, а прибуток насправді є лише платою за вашу роботу. Вашу годину оберіть самі: скільки ви хочете заробляти за годину роботи. В Україні це зараз зазвичай 150–250 грн.</p>
+</section>
+
+<section id="oh" class="box">
+<h2>Накладні витрати <span class="tag">щомісяця</span></h2>
+<p>Накладні — це витрати, які ви платите щомісяця, навіть якщо замовлень немає: реклама, оренда, інтернет, телефон, програми, підписки.</p>
+<p class="f">Накладні за місяць ÷ замовлень за місяць.</p>
+<p>Приклад: реклама 2000 + інтернет і телефон 500 + програми 500 = 3000 грн на місяць. Замовлень за місяць 10. На одне замовлення: 3000 ÷ 10 = 300 грн.</p>
+<p class="why">Чому ділимо на замовлення: ці гроші треба повернути з тортів, які ви продали за місяць. Кожен торт бере на себе свою частину.</p>
+<p><b>Як заповнювати «Замовлень за місяць»:</b></p>
+<ul><li>Пишіть усі замовлення разом: і торти, і десерти. Реклама й оренда спільні для всього.</li>
+<li>Пишіть реальну кількість, навіть якщо їх 2. Тоді кожне замовлення бере більшу частину витрат, і це чесно.</li>
+<li>У десертах одне замовлення — це одна партія для одного клієнта (наприклад, 24 макарон), а не кожне тістечко.</li></ul>
+<p>Раз на місяць перевірте, скільки ви реально витратили і скільки було замовлень, і оновіть ці дві цифри. Ця сама кількість замовлень використовується для амортизації і навчання.</p>
+</section>
+
+<section id="am" class="box">
+<h2>Амортизація техніки <span class="tag">раз на рік</span></h2>
+<p>Амортизація — це скарбничка на нову техніку. Духовка, міксер, холодильник і форми зношуються, і колись їх доведеться міняти. Щоб це не стало несподіванкою, кожен торт трохи відкладає на їх заміну.</p>
+<ul><li><b>Вартість техніки</b> — скільки коштує вся техніка, якою ви працюєте, разом. Рахуйте за тими цінами, за які ви купили б її сьогодні.</li>
+<li><b>Служить років</b> — скільки в середньому вона працює до заміни. Зазвичай 4–5 років.</li></ul>
+<p class="f">Вартість техніки ÷ (років × 12 місяців) ÷ замовлень за місяць.</p>
+<p>Приклад: духовка 20 000 + планетарний міксер 12 000 + форми і дрібна техніка 8 000 = 40 000 грн. Служить 5 років.</p>
+<ol><li>5 років × 12 = 60 місяців.</li><li>40 000 ÷ 60 = 667 грн треба відкладати щомісяця.</li><li>667 ÷ 10 замовлень = 67 грн на один торт.</li></ol>
+<p class="why">Чому саме так: за 5 років з таких невеличких сум набереться саме 40 000 грн. Коли духовка зламається, гроші на нову вже заплачені клієнтами, а не взяті з вашого сімейного бюджету.</p>
+<p>Раз на рік або після великої покупки (нова духовка, другий холодильник) перепишіть вартість техніки. Якщо духовка чи холодильник спільні з сім'єю, впишіть частину їхньої вартості, наприклад половину.</p>
+</section>
+
+<section id="edu" class="box">
+<h2>Навчання і розвиток <span class="tag">раз на рік</span></h2>
+<p>Це гроші на те, щоб ви росли: курси, майстер-класи, нові форми й інструменти. Вписуєте одну суму: скільки плануєте витратити за рік.</p>
+<p class="f">Сума за рік ÷ 12 місяців ÷ замовлень за місяць.</p>
+<p>Приклад: два курси по 2000 + нові форми на 2000 = 6000 грн на рік.</p>
+<ol><li>6000 ÷ 12 = 500 грн на місяць.</li><li>500 ÷ 10 замовлень = 50 грн на один торт.</li></ol>
+<p class="why">Чому так: курс ви купуєте одним разом, а користуєтесь знаннями весь рік. Тому його вартість розкладаємо на всі замовлення року, і навчання оплачують клієнти, а не ви з кишені.</p>
+<p>Раз на рік, наприклад у січні, подумайте, що хочете вивчити і купити за рік, і перепишіть суму. Якщо навчання не плануєте, поставте 0.</p>
+</section>
+
+<section id="dec" class="box">
+<h2>Декор</h2>
+<p>Декор рахується окремо від ціни за кг, бо він у кожного торта свій. Вписуєте матеріали, доставку, години роботи над декором і години на те, щоб усе замовити й забрати. Націнка на куплене (за замовчуванням 20%) — це плата за те, що ви обирали, замовляли і ризикували. Якщо декору немає (медовик, наполеон), залиште порожнім.</p>
+</section>
+
+<section id="price" class="box">
+<h2>Націнка, податок і ціна</h2>
+<p>Собівартість — це лише те, що ви витратили. Націнка — це ваш прибуток понад усі витрати, гроші на розвиток справи і запас на несподіванки. За замовчуванням у калькуляторі 30%.</p>
+<ul><li><b>Націнка</b> рахується від собівартості: 1000 + 30% = 1300.</li>
+<li><b>Податок</b> рахується від ціни продажу. Наприклад, ФОП 3 групи в Україні платить 5% з виручки. Немає ФОП чи податку — поставте 0.</li></ul>
+<p class="f">Собівартість × (1 + націнка) ÷ (1 − податок).</p>
+<p class="why">Чому податок не додаємо, а ділимо: податкова бере 5% з усієї ціни, яку заплатив клієнт, а не з собівартості. Якщо просто додати 5%, після сплати податку вам залишиться менше, ніж ви розраховували.</p>
+<p><b>Націнка і маржа — різні речі.</b> Маржа — це частка прибутку в ціні. Щоб прибуток був 30% від ціни, треба 1000 ÷ 0,7 = 1429. Калькулятор показує обидва варіанти.</p>
+</section>
+
+<section id="ex" class="box">
+<h2>Усе разом: торт 2 кг без декору</h2>
+<p>Торт вагою 2 кг коштує вам 1622 грн, а продавати його треба за 2219 грн, тобто приблизно 1110 грн за кг. Замовлень у прикладі 10 на місяць.</p>
+<table><tr><th>Розділ</th><th>Як порахували</th><th>Грн</th></tr>
+<tr><td>Продукти</td><td>за рецептом</td><td>500</td></tr>
+<tr><td>Упаковка</td><td>коробка 45 + підкладка 15 + фольга 12</td><td>72</td></tr>
+<tr><td>Світло</td><td>2 кВт × 1,5 год × 4,32 + 20</td><td>33</td></tr>
+<tr><td>Мій час</td><td>4 год × 150</td><td>600</td></tr>
+<tr><td>Накладні</td><td>3000 ÷ 10</td><td>300</td></tr>
+<tr><td>Амортизація</td><td>40 000 ÷ 60 міс ÷ 10</td><td>67</td></tr>
+<tr><td>Навчання</td><td>6000 ÷ 12 ÷ 10</td><td>50</td></tr>
+<tr class="t"><td>Собівартість</td><td>сума всього</td><td>1622</td></tr>
+<tr class="t"><td>Ціна для клієнта</td><td>1622 × 1,3 ÷ 0,95</td><td>2219</td></tr>
+<tr><td>Податок 5%</td><td>2219 × 0,05</td><td>111</td></tr>
+<tr><td>Ваш прибуток</td><td>2219 − 1622 − 111</td><td>486</td></tr>
+<tr><td>Ціна за кг</td><td>2219 ÷ 2 кг</td><td>≈ 1110</td></tr></table>
+<p>Зверніть увагу: продукти тут — лише третина собівартості. Якби ви рахували тільки продукти, то продали б торт дешевше, ніж він вам коштує.</p>
+<p>У десертах усе так само, тільки в кінці сума ділиться не на кілограми, а на кількість штук у партії.</p>
+</section>
+
+<section id="save" class="box">
+<h2>Мої розрахунки: зберегти, знайти, почати новий</h2>
+<p>Угорі сторінки калькулятора є блок «Мої розрахунки». Натисніть на нього, щоб він відкрився.</p>
+<p><b>Зберегти торт:</b></p>
+<ol><li>Заповніть розрахунок.</li><li>У полі «Назва розрахунку» напишіть, наприклад, «Медовик 2 кг» або «Макарон 24 шт».</li><li>У полі «Група» виберіть, куди його покласти: «Бісквітні торти», «Класичні торти», «Пляцки», «Печиво» тощо. Потрібна своя група — виберіть «+ Нова група…», впишіть назву і натисніть «Додати».</li><li>Натисніть «Зберегти». Розрахунок з'явиться в списку нижче, у своїй групі.</li></ol>
+<p><b>Знайти збережений:</b> коли розрахунків стає 4 і більше, з'являється пошук. Почніть писати назву, наприклад «напол», і список покаже тільки потрібне. Або натисніть на групу, щоб бачити лише її.</p>
+<p><b>Перенести в іншу групу:</b> у рядку розрахунку виберіть іншу групу у списку.</p>
+<p><b>Відкрити збережений:</b> натисніть «Відкрити». Продукти перерахуються за вашими нинішніми цінами. «Назва» — змінити назву, «×» — видалити (одразу можна «Повернути»).</p>
+<p><b>Порахувати інший торт з нуля:</b> натисніть «Новий розрахунок». Рецепт, упаковка і декор очистяться. Ціни продуктів і ваші налаштування (світло, година, накладні, амортизація, навчання) залишаться, їх не треба вводити знову.</p>
+<p><b>Надіслати розрахунок:</b> внизу сторінки натисніть «Скопіювати розрахунок» і вставте текст у нотатки чи в чат.</p>
+<p><b>Де зберігається:</b> коли ви відкриваєте калькулятор у боті, розрахунки, групи і ціни зберігаються у вашому Telegram. Вони будуть і на іншому телефоні, якщо зайти в бот з того самого акаунта. Ніхто, крім вас, їх не бачить. Якщо відкрити сторінку просто в браузері, розрахунки зберігаються лише на цьому пристрої.</p>
+</section>
+
+<p style="text-align:center"><a class="btn" href="./">← До калькулятора</a></p>
+</main>
+
+</body>
+</html>

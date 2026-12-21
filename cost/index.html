@@ -119,6 +119,13 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 .cur-calc{font-weight:800;color:var(--acc);margin:0 0 8px}
 .sv .svb{display:flex;gap:6px;align-items:center}
 .sv{grid-template-columns:minmax(0,1fr)}
+.gh{font:800 14px Manrope,sans-serif;color:var(--mute);margin:10px 0 0;text-transform:none}
+.sv .svb{flex-wrap:wrap}
+.sv select[data-mv]{width:auto;max-width:170px;min-height:40px;margin:0;padding:6px 8px;font-size:13px}
+.srch input{margin-top:4px}
+
+.ngr{margin:8px 0 0;display:flex;gap:8px;align-items:center}.ngr input{margin:0;flex:1;min-width:0}.ngr .btn{flex:none}.ngr.hide{display:none}
+.help{display:inline-flex;align-items:center;margin:10px 0 0;padding:0 14px;min-height:40px;border:1.5px solid var(--acc);border-radius:20px;color:var(--acc);font:800 14px Manrope,sans-serif;text-decoration:none}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>.tg-back{display:inline-block;margin:14px 0 0;color:var(--acc);font:800 15px Manrope,sans-serif;text-decoration:none;min-height:44px;line-height:44px}html.in-tg .tg-back{display:none}</style>
@@ -130,16 +137,24 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 <header>
 <h1>Собівартість</h1>
 <p>Помічник кондитера: скільки коштує ваш торт чи десерт і за скільки його продавати</p>
+<a class="help" href="help.html">❓ Як рахувати</a>
 </header>
 
 <details class="box" id="saves">
 <summary class="svh">Мої розрахунки <span id="savesCount"></span></summary>
 <p class="cur-calc" id="curCalc"></p>
 <p class="small">Кожен торт зберігайте під своєю назвою: «Медовик 2 кг», «Фісташка-малина», «Макарон 24 шт». Сторінка завжди відкривається з тим, що ви рахували останнім. Щоб порахувати інший торт з нуля, натисніть «Новий розрахунок»: продукти й кількості очистяться, а ціни продуктів і ваші налаштування (світло, година, накладні) залишаться.</p>
-<div class="row"><label>Назва розрахунку<input id="saveName" placeholder="наприклад, Медовик 2 кг" maxlength="60"></label></div>
+<div class="row"><label>Назва розрахунку<input id="saveName" placeholder="наприклад, Медовик 2 кг" maxlength="60"></label>
+<label>Група<select id="saveGroup"></select></label></div>
+<p id="newGroupRow" class="ngr hide"><input id="newGroup" placeholder="Назва нової групи" maxlength="40" aria-label="Назва нової групи"><button class="btn sm" id="newGroupOk">Додати</button></p>
 <p style="margin:10px 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="saveBtn">Зберегти</button><button class="btn ghost" id="newCalc">Новий розрахунок</button></p>
 <p class="small" id="saveMsg" aria-live="polite"></p>
+<div id="savesFind" class="hide">
+<label class="srch">Пошук за назвою<input id="savesQ" type="search" placeholder="🔍 наприклад, наполеон" autocomplete="off"></label>
+<div class="chips" id="groupChips" style="margin:10px 0"></div>
+</div>
 <div id="savesList" class="opts"></div>
+<p class="small" id="cloudNote"></p>
 </details>
 
 <div class="seg big2" id="mode">
@@ -648,50 +663,97 @@ $('cCopy').addEventListener('click', async () => {
 
 /* Мої розрахунки */
 const FIELDS = ['cKg', 'pcs', 'eKw', 'eH', 'eT', 'eOther', 'tH', 'tR', 'oM', 'oN', 'amC', 'amY', 'eduY', 'mP', 'tax'];
+const GROUPS0 = ['Бісквітні торти', 'Класичні торти (медовик, наполеон)', 'Пляцки', 'Мусові тістечка', 'Корпусні тістечка', 'Макарон', 'Печиво', 'Кенді-бар'];
 saved.saves = saved.saves || [];
-let lastDeleted = null;
+saved.groups = saved.groups || GROUPS0.slice();
+saved.dead = saved.dead || [];
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+saved.saves.forEach(s => { if (!s.id) s.id = uid(); if (!s.u) s.u = 0; if (s.g === undefined) s.g = ''; });
+let lastDeleted = null, groupF = '';
+const NOG = 'Без групи';
+function renderGroups() {
+  const sel = $('saveGroup'), keep = sel.value;
+  sel.innerHTML = `<option value="">${NOG}</option>` + saved.groups.map(g => `<option>${esc(g)}</option>`).join('') + '<option value="__new">+ Нова група…</option>';
+  sel.value = saved.groups.includes(keep) ? keep : (saved.groups.includes(saved.curGroup) ? saved.curGroup : '');
+}
 function renderSaves() {
-  const l = saved.saves;
+  const l = saved.saves, q = pkey($('savesQ').value);
   $('curCalc').textContent = saved.curName ? `Зараз відкрито: «${saved.curName}»` : 'Зараз відкрито: новий розрахунок (ще не збережений)';
   $('savesCount').textContent = l.length ? `(${l.length})` : '';
-  $('savesList').innerHTML = l.length ? l.map((s, i) => `<div class="sv"><div><b>${esc(s.name)}</b><br><span class="small">${s.mode === 'piece' ? 'поштучно' : 'торт на вагу'} · ${esc(s.date)}${s.total ? ' · ' + esc(s.total) : ''}</span></div>
-    <span class="svb"><button class="btn sm" data-open="${i}">Відкрити</button><button class="btn ghost sm" data-ren="${i}">Назва</button><button class="x" data-del="${i}" aria-label="Видалити">×</button></span></div>`).join('') : '<p class="small">Поки що немає збережених розрахунків.</p>';
+  $('savesFind').classList.toggle('hide', l.length < 4);
+  const used = [...new Set(l.map(s => s.g || ''))];
+  const gl = saved.groups.filter(g => used.includes(g)).concat(used.includes('') ? [''] : []);
+  if (groupF !== null && groupF !== '' && !gl.includes(groupF)) groupF = '';
+  $('groupChips').innerHTML = `<button data-gf="*" aria-pressed="${groupF === ''}">Усі (${l.length})</button>` + gl.map(g => `<button data-gf="${esc(g)}" aria-pressed="${groupF === g && groupF !== ''}">${esc(g || NOG)} (${l.filter(s => (s.g || '') === g).length})</button>`).join('');
+  const show = l.filter(s => (!q || pkey(s.name).includes(q)) && (groupF === '' || (s.g || '') === groupF));
+  const row = s => `<div class="sv" data-id="${esc(s.id)}"><div><b>${esc(s.name)}</b><br><span class="small">${s.mode === 'piece' ? 'поштучно' : 'торт на вагу'} · ${esc(s.date)}${s.total ? ' · ' + esc(s.total) : ''}</span></div>
+    <span class="svb"><button class="btn sm" data-open>Відкрити</button><button class="btn ghost sm" data-ren>Назва</button><select data-mv aria-label="Перемістити в групу"><option value="">${NOG}</option>${saved.groups.map(g => `<option${g === s.g ? ' selected' : ''}>${esc(g)}</option>`).join('')}</select><button class="x" data-del aria-label="Видалити">×</button></span></div>`;
+  if (!l.length) { $('savesList').innerHTML = '<p class="small">Поки що немає збережених розрахунків.</p>'; return; }
+  if (!show.length) { $('savesList').innerHTML = '<p class="small">Нічого не знайдено. Спробуйте іншу назву або виберіть «Усі».</p>'; return; }
+  const order = saved.groups.concat(['']);
+  const groupsShown = order.filter(g => show.some(s => (s.g || '') === g));
+  $('savesList').innerHTML = groupsShown.map(g => `<h3 class="gh">${esc(g || NOG)}</h3>` + show.filter(s => (s.g || '') === g).map(row).join('')).join('');
 }
+const byId = id => saved.saves.find(s => s.id === id);
+$('saveGroup').addEventListener('change', () => {
+  const nw = $('saveGroup').value === '__new';
+  $('newGroupRow').classList.toggle('hide', !nw);
+  if (nw) $('newGroup').focus();
+});
+function addGroup() {
+  const v = $('newGroup').value.trim();
+  if (!v) return;
+  if (!saved.groups.some(g => g.toLowerCase() === v.toLowerCase())) saved.groups.push(v);
+  saved.curGroup = saved.groups.find(g => g.toLowerCase() === v.toLowerCase());
+  $('newGroup').value = ''; $('newGroupRow').classList.add('hide');
+  store(); cloudPush(); renderGroups(); $('saveGroup').value = saved.curGroup; renderSaves();
+}
+$('newGroupOk').addEventListener('click', addGroup);
+$('newGroup').addEventListener('keydown', e => { if (e.key === 'Enter') addGroup(); });
+$('savesQ').addEventListener('input', renderSaves);
+$('groupChips').addEventListener('click', e => { const b = e.target.closest('[data-gf]'); if (!b) return; groupF = b.dataset.gf === '*' ? '' : b.dataset.gf; renderSaves(); });
 $('saveBtn').addEventListener('click', () => {
   const name = $('saveName').value.trim();
   if (!name) { $('saveMsg').textContent = 'Впишіть назву, наприклад «Медовик 2 кг».'; $('saveName').focus(); return; }
+  let g = $('saveGroup').value; if (g === '__new') g = '';
   const m = mode(), d = new Date();
-  const snap = { name, mode: m, tpl: $('tpl').value, date: d.toLocaleDateString('uk-UA'), total: $('cTotal').textContent,
+  const i = saved.saves.findIndex(s => s.name.toLowerCase() === name.toLowerCase());
+  const snap = { id: i >= 0 ? saved.saves[i].id : uid(), u: Date.now(), g, name, mode: m, tpl: $('tpl').value, date: d.toLocaleDateString('uk-UA'), total: $('cTotal').textContent,
     rec: JSON.parse(JSON.stringify(rec())), pack: JSON.parse(JSON.stringify(pack())), decor: JSON.parse(JSON.stringify(dec())),
     f: Object.fromEntries(FIELDS.map(id => [id, $(id).value])) };
-  const i = saved.saves.findIndex(s => s.name.toLowerCase() === name.toLowerCase());
   if (i >= 0) saved.saves[i] = snap; else saved.saves.unshift(snap);
-  saved.curName = name; store(); renderSaves();
-  $('saveMsg').textContent = i >= 0 ? `Розрахунок «${name}» оновлено.` : `Збережено: «${name}».`;
+  saved.curName = name; saved.curGroup = g; store(); cloudPush(); renderSaves();
+  $('saveMsg').textContent = (i >= 0 ? `Розрахунок «${name}» оновлено` : `Збережено: «${name}»`) + (g ? ` у групі «${g}».` : '.');
+});
+$('savesList').addEventListener('change', e => {
+  const sel = e.target.closest('[data-mv]'); if (!sel) return;
+  const s = byId(sel.closest('.sv').dataset.id); s.g = sel.value; s.u = Date.now();
+  store(); cloudPush(); renderSaves(); $('saveMsg').textContent = `«${s.name}» тепер у групі «${s.g || NOG}».`;
 });
 $('savesList').addEventListener('click', e => {
+  const row = e.target.closest('.sv'); if (!row) return;
+  const s = byId(row.dataset.id);
   const o = e.target.closest('[data-open]'), x = e.target.closest('[data-del]'), rn = e.target.closest('[data-ren]');
   if (rn) {
-    const s = saved.saves[+rn.dataset.ren], row = rn.closest('.sv');
     const inp = document.createElement('input'); inp.value = s.name; inp.className = 'ren'; inp.setAttribute('aria-label', 'Нова назва');
     row.after(inp); inp.focus(); inp.select();
-    const done = () => { const v = inp.value.trim(); if (v && v !== s.name) { if (saved.curName === s.name) saved.curName = v; s.name = v; store(); $('saveMsg').textContent = `Назву змінено: «${v}».`; } inp.remove(); renderSaves(); };
+    const done = () => { const v = inp.value.trim(); if (v && v !== s.name) { if (saved.curName === s.name) saved.curName = v; s.name = v; s.u = Date.now(); store(); cloudPush(); $('saveMsg').textContent = `Назву змінено: «${v}».`; } inp.remove(); renderSaves(); };
     inp.addEventListener('blur', done); inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') inp.blur(); });
     return;
   }
   if (o) {
-    const s = saved.saves[+o.dataset.open];
     if (s.mode === 'piece') { $('tpl').value = s.tpl; saved.tpl = s.tpl; }
     saved.mode = s.mode;
     const key = s.mode === 'cake' ? 'cake' : s.tpl;
     saved.rec[key] = JSON.parse(JSON.stringify(s.rec)); saved.pack[s.mode] = JSON.parse(JSON.stringify(s.pack)); saved.decor[s.mode] = JSON.parse(JSON.stringify(s.decor));
     FIELDS.forEach(id => { if (s.f[id] !== undefined) { $(id).value = s.f[id]; saved[id] = s.f[id]; } });
+    saved.curName = s.name; saved.curGroup = s.g || '';
     store(); setMode(s.mode);
-    $('saveName').value = s.name; saved.curName = s.name; store(); renderSaves();
+    $('saveName').value = s.name; renderGroups(); $('saveGroup').value = saved.curGroup; renderSaves();
     $('saveMsg').textContent = `Відкрито «${s.name}». Ціни продуктів беруться актуальні. Змінили щось — натисніть «Зберегти», щоб оновити.`;
   } else if (x) {
-    lastDeleted = saved.saves.splice(+x.dataset.del, 1)[0]; store(); renderSaves();
-    $('saveMsg').innerHTML = `Видалено «${esc(lastDeleted.name)}». <button class="btn ghost sm" id="undoDel">Повернути</button>`;
+    lastDeleted = s; saved.saves = saved.saves.filter(z => z !== s); saved.dead.push(s.id); store(); cloudPush(); renderSaves();
+    $('saveMsg').innerHTML = `Видалено «${esc(s.name)}». <button class="btn ghost sm" id="undoDel">Повернути</button>`;
   }
 });
 $('newCalc').addEventListener('click', () => {
@@ -706,8 +768,51 @@ $('newCalc').addEventListener('click', () => {
   $('saveMsg').textContent = 'Почали новий розрахунок. Впишіть назву і натисніть «Зберегти», коли закінчите.';
   window.scrollTo({ top: $('parts').offsetTop - 120 });
 });
-$('saveMsg').addEventListener('click', e => { if (e.target.id !== 'undoDel' || !lastDeleted) return; saved.saves.unshift(lastDeleted); lastDeleted = null; store(); renderSaves(); $('saveMsg').textContent = 'Повернуто.'; });
-renderSaves();
+$('saveMsg').addEventListener('click', e => { if (e.target.id !== 'undoDel' || !lastDeleted) return; lastDeleted.u = Date.now(); saved.dead = saved.dead.filter(d => d !== lastDeleted.id); saved.saves.unshift(lastDeleted); lastDeleted = null; store(); cloudPush(); renderSaves(); $('saveMsg').textContent = 'Повернуто.'; });
+
+/* Хмара Telegram: розрахунки, групи й ціни не губляться при зміні телефона */
+const CS = tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9') && tg.initData ? tg.CloudStorage : null;
+const CHUNK = 3800;
+let pushT = 0;
+function cloudPush() {
+  if (!CS) return;
+  clearTimeout(pushT);
+  pushT = setTimeout(() => {
+    const blob = JSON.stringify({ saves: saved.saves, groups: saved.groups, prices, dead: saved.dead.slice(-300) });
+    const parts = []; for (let i = 0; i < blob.length; i += CHUNK) parts.push(blob.slice(i, i + CHUNK));
+    if (parts.length > 1000) { $('cloudNote').textContent = 'Розрахунків дуже багато: у Telegram зберігаються не всі, але на телефоні є все.'; return; }
+    let left = parts.length;
+    parts.forEach((p, i) => CS.setItem('c' + i, p, () => { if (--left === 0) CS.setItem('cmeta', JSON.stringify({ n: parts.length, t: Date.now() }), (err) => { if (!err) { saved.cloudT = Date.now(); store(); $('cloudNote').textContent = 'Збережено в Telegram: розрахунки будуть і на іншому телефоні з вашим акаунтом.'; } }); }));
+  }, 800);
+}
+function cloudPull() {
+  if (!CS) { $('cloudNote').textContent = 'Розрахунки зберігаються на цьому пристрої.'; return; }
+  CS.getItem('cmeta', (err, v) => {
+    if (err || !v) { if (saved.saves.length) cloudPush(); return; }
+    let meta; try { meta = JSON.parse(v); } catch (e) { return; }
+    const keys = Array.from({ length: meta.n }, (_, i) => 'c' + i);
+    const got = {}, batches = [];
+    for (let i = 0; i < keys.length; i += 50) batches.push(keys.slice(i, i + 50));
+    let left = batches.length;
+    batches.forEach(bk => CS.getItems(bk, (e2, vals) => {
+      if (!e2 && vals) Object.assign(got, vals);
+      if (--left) return;
+      let data; try { data = JSON.parse(keys.map(k => got[k] || '').join('')); } catch (e) { return; }
+      const dead = new Set([...(saved.dead || []), ...(data.dead || [])]);
+      const map = new Map(saved.saves.map(s => [s.id, s]));
+      (data.saves || []).forEach(s => { const m = map.get(s.id); if (!m || (s.u || 0) > (m.u || 0)) map.set(s.id, s); });
+      saved.saves = [...map.values()].filter(s => !dead.has(s.id)).sort((x, y) => (y.u || 0) - (x.u || 0));
+      saved.dead = [...dead];
+      (data.groups || []).forEach(g => { if (!saved.groups.includes(g)) saved.groups.push(g); });
+      Object.entries(data.prices || {}).forEach(([k, p]) => { if (!prices[k] || !num(prices[k].p)) prices[k] = p; });
+      store(); renderGroups(); renderSaves(); renderPrices(); calc();
+      $('cloudNote').textContent = 'Розрахунки збережені в Telegram: вони будуть і на іншому телефоні з вашим акаунтом.';
+      cloudPush();
+    }));
+  });
+}
+if (saved.curName && !$('saveName').value) $('saveName').value = saved.curName;
+renderGroups(); renderSaves(); cloudPull();
 
 /* режими */
 function setMode(m) {
