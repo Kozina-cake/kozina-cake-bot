@@ -139,6 +139,7 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 .it .u{position:relative}.it button.u::after{content:'⇄';position:absolute;right:3px;bottom:1px;font-size:10px;opacity:.6}
 .it .us{border:0;background:none;cursor:default;display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--mute);font-weight:700;font-size:15px}
 .egg{margin:8px 0 0}.eggl{display:block;margin-top:6px}.eggl input{max-width:120px}
+.bxc{grid-column:1/3}#boxOrder:empty,#cakeOrder:empty{display:none}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>.tg-back{display:inline-block;margin:14px 0 0;color:var(--acc);font:800 15px Manrope,sans-serif;text-decoration:none;min-height:44px;line-height:44px}html.in-tg .tg-back{display:none}</style>
@@ -252,6 +253,8 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 <label>Годин роботи<input id="tH" inputmode="decimal" value="4"></label>
 <label>Моя година, <span class="cur">грн</span><input id="tR" inputmode="decimal" value="150"></label>
 </div>
+<div id="tMinBox" class="hide"><label>Хвилин на 1 штуку (розпис, збирання)<input id="tMin" inputmode="decimal" placeholder="наприклад, 8"></label>
+<p class="small">Якщо кожну штуку прикрашаєте окремо, наприклад розпис пряника 6–10 хв, впишіть хвилини на одну штуку: калькулятор помножить їх на кількість штук і додасть до годин вище.</p><p class="small" id="tMinNote"></p></div>
 </div>
 <div class="box">
 <h2 class="h3">Накладні витрати</h2>
@@ -335,6 +338,8 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 <div class="row">
 </div>
 <div class="opts" id="cPrice" style="margin-top:12px"></div>
+<div id="cakeNBox"><label>Скільки таких тортів замовили<input id="cakeN" inputmode="decimal" placeholder="1"></label>
+<div class="opts" style="margin-top:8px"><div class="opt best" id="cakeOrder"></div></div></div>
 <p class="small">Націнка рахується від собівартості: 1000 + 30% = 1300. Маржа — це частка прибутку в ціні: щоб прибуток був 30% від ціни, треба 1000 ÷ 0,7 = 1429. Податок рахується від ціни продажу: наприклад, ФОП 3 групи в Україні платить 5% з виручки. Якщо ви платите фіксовану суму або живете в іншій країні, впишіть свій відсоток або 0.</p>
 <div class="openbar" id="saveBottom" style="margin:14px 0 0"></div><p class="small" id="saveBottomMsg" aria-live="polite"></p>
 <p style="margin-top:14px"><button class="btn" id="cCopy">Скопіювати розрахунок</button> <span class="small" id="cCopied"></span></p>
@@ -344,6 +349,7 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 <p class="small">Якщо продаєте десерти коробками по 9, 12, 16 чи 20 штук, впишіть, скільки штук у коробці і скільки коштує одна коробка разом з усім, що в неї йде: вкладиш, стрічка, наліпка. Тоді «Коробку на всю партію» в упаковці вище залиште порожньою, а капсули й підкладки залиште там.</p>
 <div id="boxList"></div>
 <p style="margin:10px 0 0"><button class="btn ghost sm" id="boxAdd">+ Ще коробка</button></p>
+<div class="opts" style="margin-top:10px"><div class="opt best" id="boxOrder"></div></div>
 <p class="small">Ціна штуки в коробці рахується з усієї партії: продукти, світло, час, накладні, декор. Націнка і податок такі самі, як вище.</p>
 </div>
 <p class="small">Усе, що ви вписали, зберігається у вашому Telegram. Торт і десерти рахуються окремо: можна перемикатися, нічого не зітреться.</p>
@@ -431,6 +437,14 @@ const TPL = {
     P('Начинка', ['Пюре ягідне', 'Цукор', 'Пектин NH']),
     P('Крем-шапочка', ['Крем-сир', 'Цукрова пудра', 'Вершки 33%|мл'])
   ],
+  pryanyky: () => [
+    P('Тісто', ['Борошно', 'Мед', 'Цукор', 'Вершкове масло', 'Яйця|шт', 'Спеції', 'Сода']),
+    P('Айсинг (глазур)', ['Цукрова пудра', 'Білки', 'Лимонний сік|мл', 'Барвник'])
+  ],
+  zefir: () => [
+    P('Зефір', ['Пюре ягідне', 'Цукор', 'Білки', 'Агар-агар', 'Патока']),
+    P('Обсипка', ['Цукрова пудра'])
+  ],
   empty: () => [P('Частина 1', ['', '', ''])]
 };
 const PACK0 = {
@@ -463,12 +477,14 @@ const mode = () => $('mode').querySelector('[aria-pressed=true]').dataset.m;
 /* шаблони: свій список для тортів і для поштучних, можна перейменувати, прибрати, додати свій */
 const TPLS0 = {
   cake: [{ k: 'cake', name: 'Бісквітний торт' }, { k: 'classic', name: 'Класичний торт (медовик, наполеон)' }, { k: 'plyatsok', name: 'Пляцок' }],
-  piece: [{ k: 'mousse', name: 'Мусові тістечка' }, { k: 'macaron', name: 'Макарон' }, { k: 'cupcake', name: 'Капкейки' }]
+  piece: [{ k: 'mousse', name: 'Мусові тістечка' }, { k: 'macaron', name: 'Макарон' }, { k: 'cupcake', name: 'Капкейки' }, { k: 'pryanyky', name: 'Пряники' }, { k: 'zefir', name: 'Зефір' }]
 };
 if (!saved.tpls) {
   saved.tpls = JSON.parse(JSON.stringify(TPLS0));
   if (saved.rec.empty) saved.tpls.piece.push({ k: 'empty', name: 'Свій рецепт' });
 }
+if (saved.tpls && !saved.tplsV) { ['pryanyky', 'zefir'].forEach(k => { if (!saved.tpls.piece.some(t => t.k === k)) saved.tpls.piece.push(TPLS0.piece.find(t => t.k === k)); }); }
+saved.tplsV = 2;
 if (saved.rec.macaron) saved.rec.macaron.forEach(p => { if (p.name === 'Черепашки') p.name = 'Кришечки'; });
 saved.tplK = saved.tplK || { cake: 'cake', piece: saved.tpl || 'mousse' };
 /* виправлення: старі торти відкривались у заготовку десертів (мусові, макарон) — прибираємо її зі списку тортів */
@@ -723,7 +739,8 @@ function calc() {
   const food = rec().reduce((s, p) => s + partCost(p), 0);
   const pk = pack().reduce((s, o) => s + packCost(o), 0);
   const el = num($('eKw').value) * num($('eH').value) * num($('eT').value) + num($('eOther').value);
-  const work = num($('tH').value) * num($('tR').value);
+  const work = num($('tH').value) * num($('tR').value) + (piece ? num($('tMin').value) / 60 * num($('pcs').value) * num($('tR').value) : 0);
+  $('tMinNote').textContent = piece && num($('tMin').value) && num($('pcs').value) ? `${fmt(num($('tMin').value))} хв × ${fmt(num($('pcs').value))} шт = ${fmt(num($('tMin').value) * num($('pcs').value) / 60, 1)} год.` : '';
   const oN = num($('oN').value), over = oN ? num($('oM').value) / oN : 0;
   const D = decCost();
   $('decRate').placeholder = $('tR').value || '';
@@ -756,14 +773,22 @@ function calc() {
   boxLines = [];
   if (piece) {
     const bl = boxes(), per = pcs ? total / pcs : 0;
+    let oPcs = 0, oCost = 0, oPr = 0, oBox = 0;
     $('boxList').querySelectorAll('.bx').forEach(row => {
-      const o = bl[+row.dataset.i], n = num(o.n), bc = num(o.p), out = row.querySelector('.bxr');
+      const o = bl[+row.dataset.i], n = num(o.n), bc = num(o.p), out = row.querySelector('.bxr'), cnt = num(o.c);
       if (!n || !per) { out.textContent = n ? 'Заповніть рецепт і кількість штук з рецепта' : ''; return; }
       const cost = n * per + bc, pr = cost * k, full = Math.floor(pcs / n), rest = Math.round((pcs - full * n) * 10) / 10;
       out.innerHTML = `Собівартість коробки: ${money(cost, true)}<br><b>Ціна коробки: ${money(pr, true)}</b> (${money(pr / n, true)} за штуку)<br><span class="small">${full ? `З партії ${fmt(pcs)} шт: ${full} ${full === 1 ? 'коробка' : full < 5 ? 'коробки' : 'коробок'}${rest ? `, залишиться ${fmt(rest)} шт` : ''}` : `У партії лише ${fmt(pcs)} шт, на одну коробку не вистачає`}</span>`;
-      boxLines.push(`Коробка ${fmt(n)} шт: собівартість ${money(cost, true)}, ціна ${money(pr, true)}`);
+      boxLines.push(`Коробка ${fmt(n)} шт: собівартість ${money(cost, true)}, ціна ${money(pr, true)}${cnt ? ` × ${fmt(cnt)} = ${money(pr * cnt)}` : ''}`);
+      if (cnt) { oPcs += n * cnt; oCost += cost * cnt; oPr += pr * cnt; oBox += cnt; }
     });
+    const bt = oPcs && pcs ? Math.ceil(oPcs / pcs - 1e-9) : 0;
+    $('boxOrder').innerHTML = oBox ? `<b>Замовлення: ${fmt(oBox)} ${oBox === 1 ? 'коробка' : oBox < 5 ? 'коробки' : 'коробок'}, ${fmt(oPcs)} шт</b><br>Собівартість: ${money(oCost)}<br><b>Ціна для клієнта: ${money(oPr)}</b><br><span class="small">Треба спекти ${bt} ${bt === 1 ? 'партію' : bt < 5 ? 'партії' : 'партій'} по ${fmt(pcs)} шт${bt * pcs > oPcs ? `, залишиться ${fmt(bt * pcs - oPcs)} шт` : ''}.</span>` : '';
+    if (oBox) boxLines.push(`Замовлення: ${fmt(oBox)} кор., ${fmt(oPcs)} шт, ціна ${money(oPr)}`);
   }
+  const cN = !piece ? num($('cakeN').value) : 0;
+  $('cakeOrder').innerHTML = cN > 1 && total ? `<b>Замовлення: ${fmt(cN)} ${cN < 5 ? 'торти' : 'тортів'} × ${money(price)} = ${money(price * cN)}</b><br><span class="small">Собівартість усіх: ${money(total * cN)}. ${food ? `Продукти на ${fmt(cN)} рецепти: ${money(food * cN)}.` : ''}</span>` : '';
+  if (cN > 1 && total) boxLines.push(`Замовлення: ${fmt(cN)} торти × ${money(price)} = ${money(price * cN)}`);
   const recipeLines = rec().filter(p => p.items.some(it => num(it.q))).map(p => `${p.name}: ${money(partCost(p), true)}`);
   out = [piece ? `Собівартість: ${tplName().toLowerCase()}, ${fmt(pcs)} шт` : `Собівартість: ${tplName().toLowerCase()}, ${fmt(kg, 2)} кг`, ...recipeLines.map(l => '  ' + l), ...items.map(([n, v]) => `${n}: ${money(v)}`), `Разом: ${money(total)}`, unit ? `${uName}${D.total ? " без декору" : ""}: ${money(cakeTotal / unit, true)}` : '', `Ціна з націнкою ${fmt(mp, 1)}%${tx ? ' і податком ' + fmt(tx * 100, 1) + '%' : ''}: ${money(price)}` + (D.total ? ` (${piece ? 'десерти' : 'торт'} ${money(cakeP)}${unit ? ', ' + money(cakeP / unit, true) + ' за ' + uName : ''}; декор ${money(decP)})` : unit ? ` (${money(price / unit, true)} за ${uName})` : ''), ...boxLines].filter(Boolean).join('\n');
 }
@@ -776,7 +801,8 @@ function renderBoxes() {
   $('boxList').innerHTML = boxes().map((o, i) => `<div class="bx" data-i="${i}"><div class="bxi">
     <label>У коробці, шт<input data-f="n" inputmode="decimal" value="${esc(o.n)}" placeholder="12"></label>
     <label>Коробка і розхідники, ${esc(cur().sym)}<input data-f="p" inputmode="decimal" value="${esc(o.p)}" placeholder="0"></label>
-    <button class="x" data-bdel aria-label="Прибрати коробку">×</button></div><p class="bxr"></p></div>`).join('');
+    <button class="x" data-bdel aria-label="Прибрати коробку">×</button>
+    <label class="bxc">Скільки таких коробок замовили<input data-f="c" inputmode="decimal" value="${esc(o.c || '')}" placeholder="0"></label></div><p class="bxr"></p></div>`).join('');
 }
 $('boxList').addEventListener('input', e => { const r = e.target.closest('.bx'); if (!r) return; boxes()[+r.dataset.i][e.target.dataset.f] = e.target.value; store(); calc(); });
 $('boxList').addEventListener('click', e => { if (!e.target.closest('[data-bdel]')) return; boxes().splice(+e.target.closest('.bx').dataset.i, 1); store(); renderBoxes(); calc(); });
@@ -788,7 +814,7 @@ $('cCopy').addEventListener('click', async () => {
 });
 
 /* Мої розрахунки */
-const FIELDS = ['fShape', 'fSize', 'cKg', 'pcs', 'eKw', 'eH', 'eT', 'eOther', 'tH', 'tR', 'oM', 'oN', 'amC', 'amY', 'eduY', 'mP', 'tax'];
+const FIELDS = ['tMin', 'cakeN', 'fShape', 'fSize', 'cKg', 'pcs', 'eKw', 'eH', 'eT', 'eOther', 'tH', 'tR', 'oM', 'oN', 'amC', 'amY', 'eduY', 'mP', 'tax'];
 const GROUPS0 = ['Бісквітні торти', 'Класичні торти (медовик, наполеон)', 'Пляцки', 'Мусові тістечка', 'Корпусні тістечка', 'Макарон', 'Печиво', 'Кенді-бар'];
 saved.saves = saved.saves || [];
 saved.groups = saved.groups || GROUPS0.slice();
@@ -1009,7 +1035,7 @@ function setMode(m) {
   $('noDecor').textContent = piece ? 'Ціна за штуку рахується для десертів без декору. Декор рахується окремо, у кроці 4.' : 'Ціна за кг рахується для торта без декору: бісквіт, начинки, крем і покриття. Декор рахується окремо, у кроці 4.';
   $('cNoDecor').textContent = piece ? 'Ціна за штуку — для десертів без декору. Декор рахується окремо, у кроці 4.' : 'Ціна за кг — для торта без декору. Декор рахується окремо, у кроці 4.';
   $('packHint').textContent = piece ? 'На всю партію: коробки, капсули, підкладки, мішки, плівка. Калькулятор сам поділить на кількість штук.' : 'Коробка, підкладка, мішки, пергамент, плівка, рукавички. Декор рахується окремо, у блоці «Декор».';
-  $('boxBox').classList.toggle('hide', !piece);
+  $('boxBox').classList.toggle('hide', !piece); $('tMinBox').classList.toggle('hide', !piece); $('cakeNBox').classList.toggle('hide', piece);
   renderParts(); renderPrices(); renderPack(); renderDec(); renderBoxes(); calc();
 }
 $('mode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); });
