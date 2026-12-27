@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Як користуватися клієнтською базою</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1a1214);--ink:light-dark(#3a2422,#f6e9e6);--mute:light-dark(#86625d,#c7a8a3);
+--acc:light-dark(#d81b60,#ff6f9c);--on-acc:light-dark(#fff,#1a1214);
+--soft:light-dark(#fde4ec,#3a1f28);--line:light-dark(#f0d3da,#4a2c35);--card:light-dark(#fff7f9,#24181b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;
+padding:0 max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+main{max-width:640px;margin:0 auto}
+header{padding:20px 0 8px}
+h1{font:700 clamp(28px,7vw,40px)/1.05 Unbounded,system-ui,sans-serif;margin:0 0 6px}
+h2{font:600 19px/1.2 Unbounded,system-ui,sans-serif;margin:0 0 12px}
+header p{margin:0;color:var(--mute)}
+nav{display:flex;gap:8px;overflow-x:auto;padding:14px 0;position:sticky;top:0;background:var(--bg);z-index:2;scrollbar-width:none}
+nav button{flex:none;border:2px solid var(--acc);background:transparent;color:var(--acc);border-radius:999px;padding:0 16px;min-height:44px;font:800 15px Manrope,sans-serif;cursor:pointer}
+nav button[aria-selected=true]{background:var(--acc);color:var(--on-acc)}
+section{display:none}section.on{display:block}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute)}
+input,select,textarea{display:block;width:100%;margin-top:4px;font:16px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px}
+textarea{min-height:190px;line-height:1.6;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.res{background:var(--soft);border-radius:18px;padding:16px;margin:0 0 14px}
+.big{font:700 clamp(30px,8vw,44px)/1.05 Unbounded,system-ui,sans-serif;color:var(--acc);margin:2px 0 6px}
+.res p{margin:4px 0}
+svg.pic{display:block;width:100%;height:230px;margin:4px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+td.now{font-weight:800;color:var(--acc)}
+tr.sec td{font-weight:800;padding-top:14px}
+.pd{font-weight:600;font-size:14px;color:var(--mute);display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pd input{display:inline-block;width:64px;min-height:40px;margin:0;padding:6px 8px;text-align:center}
+.btn{border:0;background:var(--acc);color:var(--on-acc);border-radius:12px;min-height:46px;padding:0 18px;font:800 15px Manrope,sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--acc);border:2px solid var(--acc)}
+.small{font-size:13px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.seg button{flex:1 1 auto;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;min-height:44px;padding:0 12px;font:600 14px Manrope,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--acc);background:var(--soft);color:var(--acc);font-weight:800}
+.opts{display:grid;gap:10px}
+.opt{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--bg)}
+.opt b{font-size:17px}
+.opt.best{border-color:var(--acc)}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--acc);background:transparent;color:var(--acc);font:800 20px Manrope,sans-serif;cursor:pointer}
+.qty span{min-width:24px;text-align:center;font-weight:800}
+.hide{display:none}
+@media(prefers-reduced-motion:no-preference){nav button,.seg button{transition:background .15s}}
+
+.back{display:inline-block;margin:14px 0 0;color:var(--acc);font:800 15px Manrope,sans-serif;text-decoration:none;min-height:44px;line-height:44px}
+.toc{position:static;display:flex;flex-wrap:wrap;gap:8px}.toc a{padding:8px 12px;border-radius:16px;background:var(--bg);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px}
+section p,section li{line-height:1.5}section ul,section ol{padding-left:22px}
+.f{background:var(--bg);border-left:4px solid var(--acc);padding:10px 12px;border-radius:8px;font-weight:600}
+.f::before{content:'Формула: ';color:var(--acc)}
+.why{color:var(--mute)}.tag{font:600 12px Manrope,sans-serif;color:var(--acc);vertical-align:middle}
+td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}#ex td:last-child,#ex th:last-child{text-align:right;white-space:nowrap}
+tr.t td{font-weight:800}a.btn{display:inline-flex;align-items:center;text-decoration:none}
+section{display:block;scroll-margin-top:10px}
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>.tg-back{display:inline-block;margin:14px 0 0;color:var(--acc);font:800 15px Manrope,sans-serif;text-decoration:none;min-height:44px;line-height:44px}html.in-tg .tg-back{display:none}</style>
+</head>
+<body>
+<main>
+<script>(function(){var t=window.Telegram&&Telegram.WebApp;if(!t||!t.initData)return;document.documentElement.classList.add('in-tg');t.ready();t.expand();t.BackButton.show();t.BackButton.onClick(function(){location.href='./'})})()</script>
+
+<a class="back tg-back" href="./">← До клієнтів</a>
+<header>
+<h1>Як користуватися клієнтською базою</h1>
+<p>Від першого дзвінка клієнта до виданого торта</p>
+</header>
+
+<nav class="toc box">
+<a href="#main">Головне</a><a href="#order">Додати замовлення</a><a href="#done">Торт віддали</a><a href="#ex">Приклад</a><a href="#client">Картка клієнта</a><a href="#cal">Дні народження</a><a href="#profit">Прибуток</a><a href="#save">Збереження</a>
+</nav>
+
+<section id="main" class="box">
+<h2>Головне за хвилину</h2>
+<p>Тут є дві різні речі, і їх легко сплутати:</p>
+<table><tr><th>Що</th><th>Для чого</th></tr>
+<tr><td><b>Замовлення</b></td><td>Торт, який ви маєте зробити й віддати: дата, вага, ціна, передоплата.</td></tr>
+<tr><td><b>Важлива дата</b></td><td>Лише нагадування. Наприклад, у доньки клієнта день народження, і варто написати заздалегідь.</td></tr></table>
+<p>Якщо клієнт замовив торт на день народження, додайте <b>замовлення</b>. Важливу дату теж запишіть, щоб наступного року написати першими.</p>
+</section>
+
+<section id="order" class="box">
+<h2>Додати замовлення</h2>
+<ol><li>На першому екрані внизу натисніть <b>«+ Замовлення»</b>.</li>
+<li>У рядку «Клієнт» виберіть людину зі списку. Якщо її ще немає, виберіть <b>«+ Новий клієнт»</b> і впишіть ім'я, картка створиться сама.</li>
+<li>Впишіть дату видачі, що замовили, вагу або кількість, ціну і передоплату. Залишок до оплати бот порахує сам.</li>
+<li>Натисніть <b>«Зберегти»</b>.</li></ol>
+<p>Замовлення з'явиться у вкладці «Замовлення», найближчі зверху. У вкладці «Календар» воно позначене 📦.</p>
+<p><b>Щось змінилося?</b> Натисніть на замовлення, виправте і збережіть. Коли почали готувати, можна поставити статус «В роботі».</p>
+</section>
+
+<section id="done" class="box">
+<h2>Торт віддали</h2>
+<p>У вкладці «Замовлення» натисніть <b>«✓ Видано»</b> під цим замовленням. Бот запише сьогоднішню дату.</p>
+<p><b>Куди воно зникло?</b> Нікуди. Видані замовлення лежать нижче, у рядку «Видані замовлення», і назавжди лишаються в картці клієнта, в «Історії замовлень».</p>
+<p><b>Натиснули випадково?</b> Унизу кілька секунд видно «Скасувати». Пізніше відкрийте замовлення і поставте статус «Нове» або «В роботі».</p>
+<p><b>Віддали вчора?</b> Відкрийте замовлення і змініть дату в полі «Коли видали».</p>
+</section>
+
+<section id="ex" class="box">
+<h2>Приклад: «Снікерс» на 2 кг</h2>
+<p>Олена замовила торт на день народження доньки. Числа вигадані, лише щоб показати, куди що писати.</p>
+<table><tr><th>Поле</th><th>Що вписати</th></tr>
+<tr><td>Клієнт</td><td>Олена</td></tr>
+<tr><td>Дата видачі</td><td>завтрашня дата</td></tr>
+<tr><td>Що замовили</td><td>Торт «Снікерс»</td></tr>
+<tr><td>Вага або кількість</td><td>2 кг</td></tr>
+<tr><td>Ціна</td><td>2400</td></tr>
+<tr><td>Передоплата</td><td>1000</td></tr>
+<tr><td>Повна собівартість з декором</td><td>1500</td></tr></table>
+<p>Бот покаже: <b>залишок до оплати 1400 грн</b>, <b>ваш прибуток 900 грн</b>. Віддали торт — натисніть «✓ Видано».</p>
+</section>
+
+<section id="client" class="box">
+<h2>Картка клієнта</h2>
+<p>Вкладка «Клієнти» — це всі ваші клієнти. Натисніть на ім'я, і відкриється картка: телефон, Instagram, важливі дати, скільки разів замовляли і на яку суму.</p>
+<ul><li><b>«Змінити»</b> — дописати телефон, дати, алергії, звідки прийшов клієнт.</li>
+<li><b>«+ Замовлення»</b> — нове замовлення одразу для цієї людини.</li></ul>
+<p>Алергії обов'язково впишіть: бот покаже ⚠️ щоразу, коли ви відкриєте замовлення цього клієнта.</p>
+</section>
+
+<section id="cal" class="box">
+<h2>Дні народження і календар</h2>
+<ol><li>Відкрийте клієнта і натисніть «Змінити».</li>
+<li>У «Важливих датах» напишіть, чия це дата, наприклад «Донька Соня», і виберіть день та місяць.</li>
+<li>Натисніть «Зберегти».</li></ol>
+<p>За 7 днів до свята клієнт з'явиться у вкладці «Календар», у списку «Час написати». Кнопка «Написати» скопіює готовий текст і відкриє Instagram або Telegram, а вам лишиться вставити й надіслати. Кількість днів і текст можна змінити в «Налаштуваннях».</p>
+<p><b>Бот сам не надсилає нагадувань.</b> Щоб нагадав телефон, у «Календарі» внизу натисніть «Додати дати в календар телефону».</p>
+</section>
+
+<section id="profit" class="box">
+<h2>Собівартість і прибуток</h2>
+<p>У замовленні є поле «Повна собівартість з декором». Порахуйте торт у розділі «Собівартість» і перепишіть звідти суму з рядка «Повна собівартість». Декор туди вже входить, якщо ви вписали його в розрахунку.</p>
+<p>Прибуток бот рахує так: ціна мінус собівартість. У картці клієнта видно прибуток з усіх його замовлень, де собівартість вписана.</p>
+<p>Це поле можна лишити порожнім або заповнити пізніше.</p>
+</section>
+
+<section id="save" class="box">
+<h2>Де це зберігається</h2>
+<p>На вашому пристрої та у вашому акаунті Telegram. На іншому телефоні або ноутбуці з тим самим акаунтом клієнти з'являться, коли відкриєте там бот.</p>
+<p>Унизу першого екрана видно, чи все записано: «✓ Усе записано у ваш Telegram». Якщо там ⚠️, лишіть бот відкритим або натисніть «Звірити зараз».</p>
+<p><b>Закрили бот, не дописавши?</b> Коли відкриєте «Клієнти» знову, форма буде такою, якою ви її лишили.</p>
+<p>Ваших клієнтів бачите тільки ви. Людмила та інші користувачі бота їх не бачать.</p>
+</section>
+
+<p style="text-align:center"><a class="btn" href="./">← До клієнтів</a></p>
+</main>
+
+</body>
+</html>

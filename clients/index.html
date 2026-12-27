@@ -68,7 +68,6 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 .tag.late{background:light-dark(#fff3cd,#3d3112);color:var(--warn)}
 .empty{text-align:center;color:var(--mute);padding:26px 10px;border:1.5px dashed var(--line);border-radius:16px}
 .empty p{margin:0 0 12px}
-.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:5;border-radius:999px;min-height:54px;padding:0 22px;box-shadow:0 6px 20px light-dark(#d81b6044,#0008)}
 .hero{display:flex;gap:14px;align-items:center;margin:4px 0 12px}
 .hero .av{width:60px;height:60px;font-size:22px}
 .hero h1{font-size:clamp(24px,6vw,32px);margin:0}
@@ -90,7 +89,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 .bd input{flex:0 0 76px}
 .bd select:last-of-type{flex:1.4}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:800;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s}
-.toast.on{opacity:1}
+.toast.on{opacity:1}.toast button{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;padding:6px 0 6px 14px;min-height:36px}.toast.on.act{pointer-events:auto;display:flex;align-items:center;white-space:nowrap;padding:4px 18px}
 .note{font-size:14px;color:var(--mute);margin:18px 0 0;line-height:1.5}
 .note a,.link{color:var(--acc);font-weight:800}
 .link{background:none;border:0;font:800 15px Manrope,sans-serif;padding:8px 0;cursor:pointer;min-height:44px}
@@ -109,6 +108,18 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 .item.due{border-color:var(--acc);border-radius:16px 16px 0 0;margin-bottom:-10px;cursor:default}.item.due .tx{cursor:pointer}
 .dueb{display:flex;gap:8px;background:var(--card);border:1px solid var(--acc);border-top:0;border-radius:0 0 16px 16px;padding:0 14px 12px}.dueb .btn{flex:1;min-height:42px}
 .item.past{opacity:.55}
+.help{display:inline-flex;align-items:center;margin:10px 0 0;padding:0 14px;min-height:44px;border:1.5px solid var(--acc);border-radius:22px;color:var(--acc);font:800 14px Manrope,sans-serif;text-decoration:none}
+.ord{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ord .item{border:0;border-radius:0;background:none}
+.ord .give{display:block;width:calc(100% - 28px);margin:0 14px 12px;min-height:46px;border:2px solid var(--ok);border-radius:12px;background:transparent;color:var(--ok);font:800 15px Manrope,sans-serif;cursor:pointer}
+.ord .give:active{background:light-dark(#e3f4e4,#1d3320)}
+.given>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:800;color:var(--mute)}
+.given>summary::before{content:'▸';margin-right:8px;color:var(--acc)}.given[open]>summary::before{content:'▾'}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.bar div{max-width:640px;margin:0 auto;display:flex;gap:8px}.bar .btn{flex:1;min-height:52px;padding:0 8px}
+.money.minus{color:var(--warn)}
+.tip{font-size:13px;font-weight:400;color:var(--mute);display:block;margin-top:4px;line-height:1.45}
+.lnk{border:0;background:none;color:var(--acc);font:800 13px Manrope,sans-serif;padding:0;min-height:44px;cursor:pointer}
 .hide{display:none!important}
 .priv{margin:18px 0 0;padding:0 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;font-size:15px;line-height:1.5}
 .priv summary{cursor:pointer;min-height:48px;padding:12px 0;font-weight:800}.priv p{margin:0 0 12px}
@@ -127,8 +138,30 @@ const MON3 = ['січ', 'лют', 'бер', 'кві', 'тра', 'чер', 'ли�
 const CUR = { UAH: 'грн', PLN: 'zł', EUR: '€', GBP: '£', USD: '$', CZK: 'Kč', RUB: '₽', KZT: '₸', MDL: 'лей', GEL: '₾', CAD: 'C$' };
 
 let db = { clients: [], orders: [], cur: '' };
-try { db = Object.assign(db, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
-const save = () => { db.updatedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast('Не вдалося зберегти'); } cloudPush(); };
+const parse = t => { try { return JSON.parse(t); } catch (e) { return null; } };
+const isO = o => !!o && typeof o === 'object' && !Array.isArray(o);
+const arr = a => Array.isArray(a) ? a : [];
+/* Кожен клієнт і кожне замовлення мають свій час зміни u, а видалені номери лежать у dead:
+   так два пристрої зливаються по одному запису, а не «хто останній, той затирає всіх».
+   Записи зі старої версії часу не мають, їм даємо час останньої зміни всієї тієї бази. */
+const SETS = ['cur', 'remind', 'tpl'];
+function norm(d) {
+  d = isO(d) ? d : {}; const at = +d.updatedAt || 0, o = Object.assign({}, d);
+  ['clients', 'orders'].forEach(k => { o[k] = arr(d[k]).filter(x => isO(x) && x.id).map(x => Object.assign({}, x, { u: +x.u || at || +x.created || 1 })); });
+  o.cur = d.cur || ''; o.dead = arr(d.dead); o.contacted = isO(d.contacted) ? d.contacted : {}; o.st = isO(d.st) ? d.st : {};
+  SETS.forEach(k => { if (d[k] && !o.st[k]) o.st[k] = at || 1; });
+  return o;
+}
+try {
+  const raw = localStorage.getItem(KEY);
+  if (raw && !localStorage.getItem(KEY + '-old')) localStorage.setItem(KEY + '-old', raw); // копія бази, якою вона була до цього оновлення
+  db = norm(parse(raw || '{}'));
+} catch (e) { db = norm(db); }
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); return true; } catch (e) { toast('Не вдалося зберегти'); return false; } };
+const save = () => { db.updatedAt = Date.now(); store(); cloudPush(); };
+const stamp = x => { x.u = Math.max(Date.now(), (+x.u || 0) + 1); return x; };
+const setSet = (k, v) => { db[k] = v; db.st[k] = Math.max(Date.now(), (+db.st[k] || 0) + 1); };
+const bury = f => { ['clients', 'orders'].forEach(k => { db[k] = db[k].filter(x => { if (!f(x, k)) return true; db.dead.push(x.id); return false; }); }); };
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 
 // валюта: власна або з калькулятора собівартості
@@ -149,7 +182,14 @@ const parseD = s => { if (!s) return null; const [y, m, d] = s.split('-').map(Nu
 const dayDiff = d => Math.round((d - today()) / 864e5);
 const fmtD = s => { const d = parseD(s); return d ? d.getDate() + ' ' + MONTHS[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '') : ''; };
 const whenTxt = n => n === 0 ? 'сьогодні' : n === 1 ? 'завтра' : n === 2 ? 'післязавтра' : n < 0 ? (-n === 1 ? 'вчора' : (-n) + ' дн. тому') : 'через ' + n + ' дн.';
+const isoD = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const client = id => db.clients.find(c => c.id === id);
+const order = id => db.orders.find(o => o.id === id);
+const sortedClients = () => db.clients.slice().sort((a, b) => (a.name || '').localeCompare(b.name || '', 'uk'));
+/* прибуток показуємо лише тоді, коли вписано і ціну, і собівартість */
+const hasV = v => /\d/.test(String(v == null ? '' : v));
+const profit = o => num(o.price) && hasV(o.cost) ? num(o.price) - num(o.cost) : null;
+const profitTxt = p => p < 0 ? 'мінус ' + money(-p) : 'прибуток ' + money(p);
 const ordersOf = id => db.orders.filter(o => o.cid === id).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 const telHref = p => 'tel:' + String(p).replace(/[^\d+]/g, '');
 function socialHref(s) {
@@ -171,7 +211,11 @@ function nextDate(x) {
   return d;
 }
 function ask(t, yes) { if (tg && tg.showConfirm) tg.showConfirm(t, ok => ok && yes()); else if (confirm(t)) yes(); }
-function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 1800); }
+function toast(t, undo) {
+  const e = $('toast'); e.textContent = t; e.classList.toggle('act', !!undo);
+  if (undo) { const b = document.createElement('button'); b.textContent = 'Скасувати'; b.onclick = () => { e.classList.remove('on'); undo(); }; e.append(b); }
+  e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), undo ? 6000 : 1800);
+}
 
 // ---------- навігація ----------
 let stack = [{ v: 'home' }];
@@ -179,59 +223,169 @@ let tab = 'orders', query = '';
 const tg = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData ? Telegram.WebApp : null;
 if (tg) { document.documentElement.classList.add('in-tg'); tg.ready(); tg.expand(); tg.BackButton.show(); tg.BackButton.onClick(goBack); }
 
-// ---------- автозбереження в Telegram (CloudStorage: прив'язано до акаунта Telegram, не наш сервер) ----------
-// ліміти Telegram: до 1024 записів, до 4096 символів у записі → ділимо дані на частини
+/* ===== Синхронізація через Telegram =====
+   cloudSync — той самий блок, що в cost/ і calculator/, правити в усіх трьох разом.
+   Telegram може не відповісти зовсім, відмовити або віддати старе, тому:
+   пишемо лише після вдалого читання і злиття; кожен запит має час очікування і повтори;
+   частини йдуть у запасний набір ключів, перечитуються, і тільки тоді meta показує на них.
+   Старі ключі cb_meta і cb_p* (до 28.12.2026) лише читаємо, не стираємо. */
 const CS = tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9') ? tg.CloudStorage : null;
-const CHUNK = 3500, PFX = 'cb_';
-let cloudState = CS ? 'ok' : 'off', pushT = 0;
-function cloudPush() {
-  if (!CS) return; clearTimeout(pushT);
-  pushT = setTimeout(() => {
-    const txt = JSON.stringify({ clients: db.clients, orders: db.orders, cur: db.cur, remind: db.remind, tpl: db.tpl, contacted: db.contacted, updatedAt: db.updatedAt });
-    const parts = []; for (let i = 0; i < txt.length; i += CHUNK) parts.push(txt.slice(i, i + CHUNK));
-    if (parts.length > 1000) { cloudState = 'full'; return; }
-    let left = parts.length, fail = false;
-    const fin = () => {
-      if (fail) { cloudState = 'err'; return; }
-      CS.setItem(PFX + 'meta', JSON.stringify({ n: parts.length, at: db.updatedAt }), err => {
-        cloudState = err ? 'err' : 'ok';
-        CS.getKeys((e, keys) => { if (e || !keys) return; const old = keys.filter(k => k.startsWith(PFX + 'p') && +k.slice(PFX.length + 1) >= parts.length); if (old.length) CS.removeItems(old); });
-      });
-    };
-    parts.forEach((v, i) => CS.setItem(PFX + 'p' + i, v, err => { if (err) fail = true; if (--left === 0) fin(); }));
-  }, 800);
-}
-function cloudPull() {
-  if (!CS) return;
-  CS.getItem(PFX + 'meta', (err, m) => {
-    if (err) { cloudState = 'err'; return; }
-    let meta; try { meta = JSON.parse(m || 'null'); } catch (e) {}
-    if (!meta || !meta.n) { if (db.clients.length) cloudPush(); return; }       // у хмарі порожньо: вивантажити те, що є
-    if ((db.updatedAt || 0) >= meta.at) { if ((db.updatedAt || 0) > meta.at) cloudPush(); return; }
-    const keys = []; for (let i = 0; i < meta.n; i++) keys.push(PFX + 'p' + i);
-    CS.getItems(keys, (e, vals) => {
-      if (e || !vals) return;
-      try {
-        const d = JSON.parse(keys.map(k => vals[k] || '').join(''));
-        if (!Array.isArray(d.clients)) return;
-        Object.assign(db, d); localStorage.setItem(KEY, JSON.stringify(db));
-        if (stack.length === 1) render();
-      } catch (x) {}
-    });
+/* текст пошкоджений (запис обірвався) — дістаємо всі цілі записи */
+function salvage(t) {
+  const o = { clients: [], orders: [] };
+  Object.keys(o).forEach(n => {
+    let i = t.indexOf('"' + n + '":['); if (i < 0) return; i += n.length + 4;
+    while (t[i] === '{') {
+      let d = 0, q = false, j = i;
+      for (; j < t.length; j++) { const c = t[j]; if (q) { if (c === '\\') j++; else if (c === '"') q = false; } else if (c === '"') q = true; else if (c === '{') d++; else if (c === '}' && !--d) break; }
+      const s = parse(t.slice(i, j + 1)); if (!s) break; o[n].push(s); i = j + 1; if (t[i] === ',') i++;
+    }
   });
+  return o;
 }
-cloudPull();
-function go(v, p) { stack.push(Object.assign({ v }, p)); render(); scrollTo(0, 0); }
-function goBack() { const f = $('fClient') || $('fOrder'); if (f && commitForm(f)) toast('Збережено ✓'); if (stack.length > 1) { stack.pop(); render(); scrollTo(0, 0); } else location.href = '../'; }
+function cloudSync(o) {
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  let busy = false, again = false, timer = 0, fails = 0, seen = '', remote = null, torn = false, force = false;
+  const once = (m, a) => new Promise((ok, no) => {
+    const t = setTimeout(() => no(new Error('timeout ' + m)), 8000);
+    try { CS[m](...a, (e, v) => { clearTimeout(t); if (e) no(new Error(m + ': ' + e)); else ok(v); }); } catch (e) { clearTimeout(t); no(e); }
+  });
+  const ask = async (m, ...a) => { for (let i = 0; ; i++) try { return await once(m, a); } catch (e) { if (i > 1) throw e; await wait(500 * (i + 1)); } };
+  const hash = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h; };
+  /* межа Telegram 4096; рахуємо в байтах (кирилична літера = 2) і не ріжемо емодзі та біля пробілів */
+  const split = t => {
+    const r = []; let b = 0, s = 0;
+    for (let i = 0; i < t.length; i++) {
+      const c = t.charCodeAt(i), n = c < 128 ? 1 : c < 2048 || (c >= 0xD800 && c < 0xE000) ? 2 : 3;
+      if (b + n > 3600 && !(c >= 0xDC00 && c < 0xE000) && !/\s/.test(t[i - 1] + t[i])) { r.push(t.slice(s, i)); s = i; b = 0; }
+      b += n;
+    }
+    r.push(t.slice(s)); return r;
+  };
+  const read = async (pre, n) => {
+    const ks = Array.from({ length: Math.min(n, 1024) }, (_, i) => pre + i); let t = '';
+    for (let i = 0; i < ks.length; i += 40) { const b = ks.slice(i, i + 40), r = await ask('getItems', b); if (!isO(r)) throw new Error('getItems'); t += b.map(k => r[k] || '').join(''); }
+    return t;
+  };
+  const getMeta = async k => { const v = await ask('getItem', k), m = v && parse(v); return m && m.n > 0 ? m : null; };
+  const idOf = m => m ? [m.s, m.t, m.n].join('|') : '';
+  async function pull() {
+    const m = await getMeta(o.meta), id = idOf(m);
+    if (!m) { seen = ''; remote = null; return m; }
+    if (id === seen) return m;
+    const t = await read(m.s, m.n); let d = parse(t);
+    if (!d || (m.h !== undefined && m.h !== hash(t))) {
+      if (!torn) { torn = true; throw new Error('torn'); } /* може, інший пристрій саме пише: перечитаємо */
+      if (!d) d = salvage(t); force = true;
+    }
+    torn = false; o.merge(d); remote = d; seen = id; return m;
+  }
+  async function push(m) {
+    const t = JSON.stringify(o.data()), ps = split(t); if (ps.length > o.max) return 'big';
+    const slot = m && m.s === o.slots[0] ? o.slots[1] : o.slots[0]; let i = 0;
+    const work = async () => { while (i < ps.length) { const j = i++; await ask('setItem', slot + j, ps[j]); } };
+    await Promise.all([work(), work(), work()]);
+    if (await read(slot, ps.length) !== t) throw new Error('verify');
+    if (idOf(await getMeta(o.meta)) !== idOf(m)) { again = true; return 'race'; } /* поки писали, записав інший пристрій: спершу злити */
+    const nm = { n: ps.length, s: slot, t: Date.now(), h: hash(t) };
+    await ask('setItem', o.meta, JSON.stringify(nm)); seen = idOf(nm); remote = JSON.parse(t); force = false; return 'ok';
+  }
+  async function run() {
+    if (busy) { again = true; return; } busy = true; clearTimeout(timer); timer = 0; again = false;
+    let st = 'ok';
+    try {
+      if (o.first) { await o.first(async (k, pre) => { const m = await getMeta(k); if (!m) return null; const t = await read(pre, m.n); return parse(t) || salvage(t); }); o.first = null; }
+      const m = await pull(); if (force || o.newer(remote)) { o.note('busy'); st = await push(m); }
+      fails = 0;
+    } catch (e) { console.warn('cloud', e && e.message); st = 'fail'; fails++; }
+    busy = false; if (st !== 'race') o.note(st);
+    if (st === 'fail') timer = setTimeout(run, Math.min(60000, 1500 * 2 ** fails)); else if (again) later();
+  }
+  function later() { if (busy) { again = true; return; } clearTimeout(timer); timer = setTimeout(run, 800); }
+  /* згортають бот — дописуємо відразу; повертаються або просто тримають відкритим — забираємо нове */
+  document.addEventListener('visibilitychange', () => { if (!document.hidden || timer) run(); });
+  window.addEventListener('pagehide', () => { if (timer) run(); });
+  setInterval(() => { if (!document.hidden && !timer && !busy) run(); }, 30000);
+  return { run, later };
+}
+const typing = () => { const a = document.activeElement; return !!a && /INPUT|SELECT|TEXTAREA/.test(a.tagName); };
+let cloudSt = 'read', cloudAt = '';
+function cNote(st) {
+  if (st) { cloudSt = st; cloudAt = new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' }); }
+  const t = !CS ? '📱 Клієнти зберігаються лише на цьому пристрої. Відкрийте цю сторінку через бота в Telegram, тоді вони будуть і у вашому акаунті Telegram.' : {
+    busy: '☁️ Записую у ваш Telegram…', read: '☁️ Звіряю з вашим Telegram…',
+    ok: `✓ Усе записано у ваш Telegram, перевірено о ${cloudAt}. На іншому пристрої з цим самим акаунтом клієнти з'являться, коли відкриєте там бот.`,
+    fail: '⚠️ Клієнти є на цьому пристрої, але Telegram зараз не відповідає, тому на іншому пристрої останніх змін ще може не бути. Бот пробує ще раз сам.',
+    big: '⚠️ Записів уже дуже багато, і в Telegram вони не вміщаються. На цьому пристрої вони збережені. Зробіть копію вручну в «Налаштуваннях».'
+  }[cloudSt];
+  document.querySelectorAll('[data-cloud]').forEach(e => { e.textContent = t + ' '; if (CS && cloudSt !== 'busy' && cloudSt !== 'read') { const b = document.createElement('button'); b.className = 'lnk'; b.textContent = 'Звірити зараз'; b.onclick = () => { cNote('read'); cloud.run(); }; e.append(b); } });
+}
+const deadOut = () => [...new Set(db.dead)].sort().slice(-2000);
+const cloudData = () => ({ v: 2, clients: db.clients, orders: db.orders, dead: deadOut(), st: db.st, cur: db.cur, remind: db.remind, tpl: db.tpl, contacted: db.contacted });
+function merge(d) {
+  const src = norm(d), dead = new Set([...db.dead, ...src.dead]);
+  ['clients', 'orders'].forEach(k => {
+    src[k].forEach(x => { const m = db[k].find(y => y.id === x.id); if (!m) db[k].push(x); else if (x.u > m.u) { Object.keys(m).forEach(f => delete m[f]); Object.assign(m, x); } });
+    db[k] = db[k].filter(x => !dead.has(x.id));
+  });
+  db.dead = [...dead]; db.contacted = Object.assign({}, src.contacted, db.contacted);
+  SETS.forEach(k => { if ((+src.st[k] || 0) > (+db.st[k] || 0)) { db[k] = src[k]; db.st[k] = src.st[k]; } });
+}
+/* чи є на цьому пристрої щось новіше, ніж у Telegram (дзеркало merge) */
+function newer(d) {
+  if (!d) return db.clients.length > 0 || db.orders.length > 0 || SETS.some(k => db.st[k]);
+  const s = norm(d), gone = new Set(s.dead);
+  return ['clients', 'orders'].some(k => { const by = {}; s[k].forEach(x => { by[x.id] = x.u; }); return db[k].some(x => !gone.has(x.id) && !(by[x.id] >= x.u)); })
+    || deadOut().some(x => !gone.has(x)) || SETS.some(k => (+db.st[k] || 0) > (+s.st[k] || 0)) || Object.keys(db.contacted).some(k => !s.contacted[k]);
+}
+function take(d) {
+  const was = JSON.stringify(cloudData()); merge(d); store();
+  /* відкриту форму і поле, у якому пишуть, не чіпаємо: нове буде видно на наступному екрані */
+  if (JSON.stringify(cloudData()) !== was && !typing() && !theForm()) { const y = scrollY; render(); scrollTo(0, y); }
+}
+const cloud = CS && cloudSync({
+  meta: 'c2meta', slots: ['c2a', 'c2b'], max: 80, data: cloudData, merge: take, newer, note: cNote,
+  first: async read => { if (db.c1) return; const d = await read('cb_meta', 'cb_p'); if (d) take(d); db.c1 = 1; store(); } /* база зі старої версії */
+});
+const cloudPush = () => { if (cloud) cloud.later(); };
+
+/* ---------- чернетка: недописана форма переживає закриття бота ---------- */
+const DKEY = 'kozina-clients-draft', FORMS = ['editClient', 'editOrder'];
+const theForm = () => $('fClient') || $('fOrder');
+const topV = () => stack[stack.length - 1];
+function keepDraft() {
+  const f = theForm(); if (!f) return; const top = topV(); top.draft = readForm(f);
+  try { if (JSON.stringify(top.draft) === top.was) localStorage.removeItem(DKEY); else localStorage.setItem(DKEY, JSON.stringify({ v: top.v, id: top.id, cid: top.cid, draft: top.draft })); } catch (e) {}
+}
+const dropDraft = () => { delete topV().draft; try { localStorage.removeItem(DKEY); } catch (e) {} };
+function openDraft() {
+  let d = null; try { d = parse(localStorage.getItem(DKEY) || 'null'); } catch (e) {}
+  if (!isO(d) || !FORMS.includes(d.v) || !isO(d.draft)) return false;
+  if (d.id && !(d.v === 'editClient' ? client(d.id) : order(d.id))) delete d.id; // запис уже видалено на іншому пристрої
+  const c = d.v === 'editClient' ? d.id : d.cid || (d.id && order(d.id).cid);
+  stack = [{ v: 'home' }].concat(c && client(c) ? [{ v: 'client', id: c }] : [], [d]); return true;
+}
+/* «Скасувати» живе лише на своєму екрані, щоб не закривало кнопок на наступному */
+const hideUndo = () => { if ($('toast').classList.contains('act')) $('toast').classList.remove('on'); };
+function go(v, p) { hideUndo(); stack.push(Object.assign({ v }, p)); render(); scrollTo(0, 0); }
+function goBack() {
+  hideUndo();
+  const f = theForm(); if (f) { const r = commitForm(f); if (r && r.saved) toast(r.noClient ? 'Збережено без клієнта' : 'Збережено ✓'); }
+  if (stack.length > 1) { stack.pop(); render(); scrollTo(0, 0); } else location.href = '../';
+}
 function replaceTop(v, p) { stack[stack.length - 1] = Object.assign({ v }, p); render(); scrollTo(0, 0); }
 const backLink = () => stack.length > 1 ? '<button class="back" data-a="back">← Назад</button>' : '<a class="tg-back" href="../">← Меню</a>';
 
 function render() {
-  const top = stack[stack.length - 1];
-  const html = ({ home: vHome, client: vClient, editClient: vEditClient, editOrder: vEditOrder, backup: vBackup, ics: vIcs })[top.v](top);
-  $('app').innerHTML = backLink() + html;
+  let top = topV(); if (top.v === 'client' && !client(top.id)) { stack = [{ v: 'home' }]; top = topV(); } // клієнта видалили на іншому пристрої
+  const draw = () => { $('app').innerHTML = backLink() + ({ home: vHome, client: vClient, editClient: vEditClient, editOrder: vEditOrder, backup: vBackup, ics: vIcs })[top.v](top); };
+  if (FORMS.includes(top.v) && top.was === undefined) { // was — якою форма була до правок, щоб потім зберегти лише змінене
+    const d = top.draft; delete top.draft; draw(); top.was = JSON.stringify(readForm(theForm())); top.draft = d;
+  }
+  draw();
   if (top.v === 'home') renderHomeList();
-  if (top.v === 'editOrder') updLeft();
+  if (top.v === 'editOrder') updOrder();
+  cNote();
 }
 
 // ---------- календар ----------
@@ -244,7 +398,7 @@ function allDates() {                             // усі дати клієн�
   const L = []; db.clients.forEach(c => datesOf(c).forEach((x, i) => { const d = nextDate(x); if (d) L.push({ c, x, i, d, n: dayDiff(d) }); }));
   return L.sort((a, b) => a.d - b.d);
 }
-const dueList = () => allDates().filter(e => e.n <= remindDays() && !(db.contacted || {})[occKey(e.c, e.i, e.d)]);
+const dueList = () => allDates().filter(e => e.n <= remindDays() && !db.contacted[occKey(e.c, e.i, e.d)]);
 function msgText(e) {
   return (db.tpl || DEF_TPL).replace(/\{ім'я\}/g, e.c.name || '').replace(/\{свято\}/g, (e.x.who || 'свято').toLowerCase()).replace(/\{дата\}/g, e.d.getDate() + ' ' + MONTHS[e.d.getMonth()]);
 }
@@ -327,49 +481,54 @@ function vIcs({ data }) {
 function vHome() {
   const active = db.orders.filter(o => o.status !== 'done').length;
   const soon = dueList().length;
-  return `<header><h1>Клієнти</h1><p>Ваша клієнтська база${CS ? '' : '. Зберігається на цьому телефоні'}.</p></header>
+  return `<header><h1>Клієнти</h1><p>Замовлення, оплати і важливі дати.</p><a class="help" href="help.html">❓ Як користуватися</a></header>
   <div class="seg" role="group" aria-label="Розділ">
     <button data-tab="orders" aria-pressed="${tab === 'orders'}">Замовлення${active ? `<span class="n">${active}</span>` : ''}</button>
     <button data-tab="cal" aria-pressed="${tab === 'cal'}">Календар${soon ? `<span class="n">${soon}</span>` : ''}</button>
     <button data-tab="all" aria-pressed="${tab === 'all'}">Клієнти<span class="n">${db.clients.length || ''}</span></button>
   </div>
-  <p class="hint">${({ orders: 'Замовлення, які ще не видано. Найближчі зверху.', cal: 'Дні народження, річниці і замовлення по місяцях. Зверху ті, кому вже час написати.', all: 'Усі ваші клієнти. Натисніть на ім\'я, щоб відкрити картку, додати замовлення чи дати.' })[tab]}</p>
+  <p class="hint">${({ orders: 'Торти, які треба віддати. Найближчі зверху. Віддали торт — натисніть «✓ Видано».', cal: 'Дні народження, річниці і замовлення по місяцях. Зверху ті, кому вже час написати.', all: 'Усі ваші клієнти. Натисніть на ім\'я, щоб відкрити картку: контакти, важливі дати, історія замовлень.' })[tab]}</p>
   <div class="search ${tab === 'all' ? '' : 'hide'}"><input id="q" type="search" placeholder="Пошук: ім'я, телефон, Instagram" value="${esc(query)}" aria-label="Пошук клієнта"></div>
   <div id="list" class="list" style="margin-top:12px"></div>
-  <p class="note">${CS ? '☁️ Усе зберігається автоматично у вашому Telegram. Нічого робити не треба.' : 'Відкрийте цю сторінку через бота в Telegram, тоді дані зберігатимуться автоматично.'}<br><button class="link" data-a="backup">⚙️ Налаштування і збереження</button></p>
+  <p class="note"><span data-cloud></span><br><button class="link" data-a="backup">⚙️ Налаштування і збереження</button></p>
   <details class="priv"><summary>🔒 Ваших клієнтів бачите тільки ви</summary>
 <p>Рецепти, розрахунки, ціни й дані клієнтів, які ви вписуєте, зберігаються лише на вашому пристрої та у вашому акаунті Telegram.</p>
 <p>Людмила та інші користувачі бота їх не бачать і не отримують.</p>
 <p>Їх зможе відкрити той, хто користується вашим телефоном чи вашим акаунтом Telegram, або кому ви самі надішлете скопійований розрахунок.</p>
 </details>
-  <div style="height:70px"></div>
-  <button class="btn fab" data-a="newClient">+ Клієнт</button>`;
+  <div style="height:84px"></div>
+  <div class="bar"><div><button class="btn ghost" data-a="newClient">+ Клієнт</button><button class="btn" data-a="newOrder">+ Замовлення</button></div></div>`;
 }
 
+/* рядок замовлення: names — на головній (з ім'ям клієнта), інакше в картці клієнта */
+function orderRow(o, names) {
+  const c = client(o.cid), d = parseD(o.date), dd = d ? dayDiff(d) : null, done = o.status === 'done', late = !done && dd !== null && dd < 0;
+  const price = num(o.price), left = price - num(o.prepay), p = profit(o), what = esc(o.what || 'Замовлення') + (o.amount ? ' · ' + esc(o.amount) : '');
+  const day = done && parseD(o.doneAt) || d;
+  const info = names ? '' : [price && num(o.prepay) ? 'передоплата ' + money(num(o.prepay)) : '', p !== null ? profitTxt(p) : ''].filter(Boolean).join(' · ');
+  return `<div class="ord"><button class="item" data-oid="${o.id}">
+    <span class="date ${late ? 'late' : ''}">${day ? `<b>${day.getDate()}</b><br><span>${MON3[day.getMonth()]}</span>` : '<span>без дати</span>'}</span>
+    <span class="tx"><b>${names ? esc(c ? c.name : 'Клієнта не вибрано') : what}</b>${names ? `<span class="s">${what}</span>` : ''}${info ? `<span class="s">${info}</span>` : ''}
+    <span class="tag ${late ? 'late' : o.status}">${late ? 'Прострочено · ' : ''}${done ? '✓ Видано' + (o.doneAt ? ' ' + fmtD(o.doneAt) : '') : STATUS[o.status]}${dd !== null && !late && !done ? ' · ' + whenTxt(dd) : ''}</span></span>
+    ${price ? `<span class="rt ${done || left <= 0 ? 'mute' : ''}">${money(price)}${done ? '' : `<br><span class="small">${left > 0 ? 'ще ' + money(left) : 'оплачено'}</span>`}</span>` : ''}
+  </button>${done ? '' : `<button class="give" data-a="give" data-id="${o.id}">✓ Видано</button>`}</div>`;
+}
+let givenOpen = false;
 function renderHomeList() {
   const L = $('list'); let h = '';
-  if (!db.clients.length) {
-    L.innerHTML = `<div class="empty"><p>Тут ще порожньо. Додайте першого клієнта, а потім його замовлення.</p><button class="btn" data-a="newClient">+ Додати клієнта</button></div>`; return;
-  }
   if (tab === 'orders') {
     const list = db.orders.filter(o => o.status !== 'done').sort((a, b) => (a.date || '9').localeCompare(b.date || '9'));
-    if (!list.length) h = `<div class="empty"><p>Немає активних замовлень. Відкрийте клієнта і натисніть «+ Замовлення».</p></div>`;
-    list.forEach(o => {
-      const c = client(o.cid) || {}; const d = parseD(o.date); const dd = d ? dayDiff(d) : null; const late = dd !== null && dd < 0;
-      const left = num(o.price) - num(o.prepay);
-      h += `<button class="item" data-oid="${o.id}">
-        <span class="date ${late ? 'late' : ''}">${d ? `<b>${d.getDate()}</b><br><span>${MON3[d.getMonth()]}</span>` : '<span>без дати</span>'}</span>
-        <span class="tx"><b>${esc(c.name || 'Без імені')}</b><span class="s">${esc(o.what || 'Замовлення')}${o.amount ? ' · ' + esc(o.amount) : ''}</span>
-        <span class="tag ${late ? 'late' : o.status}">${late ? 'Прострочено · ' : ''}${STATUS[o.status]}${dd !== null && !late ? ' · ' + whenTxt(dd) : ''}</span></span>
-        ${num(o.price) ? `<span class="rt ${left <= 0 ? 'mute' : ''}">${left > 0 ? 'ще ' + money(left) : 'оплачено'}</span>` : ''}
-      </button>`;
-    });
+    const done = db.orders.filter(o => o.status === 'done').sort((a, b) => (b.doneAt || b.date || '').localeCompare(a.doneAt || a.date || ''));
+    if (!list.length) h = `<div class="empty"><p>${done.length ? 'Усе видано. Нових замовлень поки немає.' : 'Замовлень ще немає. Впишіть торт, дату видачі, ціну й передоплату, і він з\'явиться тут.'}</p><button class="btn" data-a="newOrder">+ Замовлення</button></div>`;
+    list.forEach(o => { h += orderRow(o, true); });
+    if (done.length) h += `<details class="given" ${givenOpen ? 'open' : ''}><summary>Видані замовлення: ${done.length}</summary><div class="list">${done.slice(0, 30).map(o => orderRow(o, true)).join('')}</div>${done.length > 30 ? '<p class="small">Тут останні 30. Решта є в картках клієнтів.</p>' : ''}</details>`;
+  } else if (!db.clients.length) {
+    h = `<div class="empty"><p>Тут ще порожньо. Додайте першого клієнта.</p><button class="btn" data-a="newClient">+ Клієнт</button></div>`;
   } else if (tab === 'cal') {
     h = renderCal();
   } else {
     const q = query.trim().toLowerCase(), qd = q.replace(/\D/g, '');
-    const list = db.clients.filter(c => !q || (c.name || '').toLowerCase().includes(q) || (c.social || '').toLowerCase().includes(q) || (qd.length >= 3 && (c.phone || '').replace(/\D/g, '').includes(qd)))
-      .sort((a, b) => (a.name || '').localeCompare(b.name || '', 'uk'));
+    const list = sortedClients().filter(c => !q || (c.name || '').toLowerCase().includes(q) || (c.social || '').toLowerCase().includes(q) || (qd.length >= 3 && (c.phone || '').replace(/\D/g, '').includes(qd)));
     if (!list.length) h = `<div class="empty"><p>Нікого не знайдено.</p></div>`;
     list.forEach(c => {
       const os = ordersOf(c.id), sum = os.reduce((s, o) => s + num(o.price), 0);
@@ -379,24 +538,18 @@ function renderHomeList() {
     });
   }
   L.innerHTML = h;
+  const g = L.querySelector('.given'); if (g) g.addEventListener('toggle', () => { givenOpen = g.open; });
 }
 
 // ---------- картка клієнта ----------
 function vClient({ id }) {
-  const c = client(id); if (!c) { stack = [{ v: 'home' }]; return vHome(); }
+  const c = client(id);
   const os = ordersOf(id), sum = os.reduce((s, o) => s + num(o.price), 0);
   const dates = datesOf(c).map(x => { const d = nextDate(x); return { x, d, n: d ? dayDiff(d) : null }; }).sort((a, b) => (a.d || 0) - (b.d || 0));
   const sh = socialHref(c.social);
   const fact = (k, v) => v ? `<div class="fact"><span class="k">${k}</span><span class="v">${v}</span></div>` : '';
-  let oh = '';
-  os.forEach(o => {
-    const d = parseD(o.date), left = num(o.price) - num(o.prepay);
-    oh += `<button class="item" data-oid="${o.id}">
-      <span class="date">${d ? `<b>${d.getDate()}</b><br><span>${MON3[d.getMonth()]}</span>` : '<span>—</span>'}</span>
-      <span class="tx"><b>${esc(o.what || 'Замовлення')}</b><span class="s">${esc(o.amount || '')}${d && d.getFullYear() !== new Date().getFullYear() ? (o.amount ? ' · ' : '') + d.getFullYear() : ''}</span><span class="tag ${o.status}">${STATUS[o.status]}</span></span>
-      ${num(o.price) ? `<span class="rt ${left <= 0 ? 'mute' : ''}">${money(num(o.price))}${left > 0 && o.status !== 'done' ? '<br><span class="small">ще ' + money(left) + '</span>' : ''}</span>` : ''}
-    </button>`;
-  });
+  const known = os.filter(o => profit(o) !== null), gain = known.reduce((s, o) => s + profit(o), 0);
+  const oh = os.map(o => orderRow(o)).join('');
   return `<div class="hero"><span class="av">${esc(initials(c.name))}</span><div><h1>${esc(c.name)}</h1>${c.source ? `<span class="small">Звідки: ${esc(c.source)}</span>` : ''}</div></div>
   ${c.allergy ? `<div class="alert">⚠️ ${esc(c.allergy)}</div>` : ''}
   <div class="box facts">
@@ -407,14 +560,15 @@ function vClient({ id }) {
     ${!c.phone && !c.social && !dates.length && !c.notes ? '<span class="small">Контактів ще немає. Натисніть «Змінити», щоб додати.</span>' : ''}
   </div>
   <div class="stats"><div class="stat"><b>${os.length}</b><span>замовлень</span></div><div class="stat"><b>${sum ? money(sum) : '—'}</b><span>усього</span></div><div class="stat"><b>${os.length && sum ? money(sum / os.length) : '—'}</b><span>середній чек</span></div></div>
-  <div class="btns" style="margin-top:0"><button class="btn" data-a="newOrder" data-id="${c.id}">+ Замовлення</button><button class="btn ghost" data-a="editClient" data-id="${c.id}">Змінити</button></div>
+  ${known.length ? `<p class="hint">${gain < 0 ? 'Мінус' : 'Прибуток'}: <b>${money(Math.abs(gain))}</b>${known.length < os.length ? `. Рахую лише замовлення, де вписано собівартість: ${known.length} з ${os.length}` : ''}</p>` : ''}
+  <div class="btns" style="margin-top:0"><button class="btn" data-a="newOrder" data-cid2="${c.id}">+ Замовлення</button><button class="btn ghost" data-a="editClient" data-id="${c.id}">Змінити</button></div>
   <h2>Історія замовлень</h2>
   <div class="list">${oh || '<div class="empty"><p>Замовлень ще немає.</p></div>'}</div>`;
 }
 
 // ---------- форма клієнта ----------
-function vEditClient({ id }) {
-  const c = id ? client(id) : {};
+function vEditClient({ id, draft }) {
+  const c = draft || (id && client(id)) || {};
   let src = '<option value="">— оберіть —</option>'; const srcs = SOURCES.slice(); if (c.source && !srcs.includes(c.source)) srcs.push(c.source);
   srcs.forEach(s => src += `<option ${c.source === s ? 'selected' : ''}>${esc(s)}</option>`);
   return `<header><h1>${id ? 'Змінити клієнта' : 'Новий клієнт'}</h1></header>
@@ -422,14 +576,14 @@ function vEditClient({ id }) {
     <label>Ім'я *<input name="name" required value="${esc(c.name)}" placeholder="Наприклад, Олена"></label>
     <label>Телефон<input name="phone" type="tel" inputmode="tel" value="${esc(c.phone)}" placeholder="+380…"></label>
     <label>Instagram або Telegram<input name="social" value="${esc(c.social)}" placeholder="@нікнейм"></label>
-    <div><span class="lbl">Важливі дати</span><span class="small">Дні народження клієнта і його рідних, річниця. Рік можна не вказувати.</span>
-      <div id="dates">${(id && datesOf(c).length ? datesOf(c) : [{ who: 'День народження' }]).map(dateRow).join('')}</div>
+    <div><span class="lbl">Важливі дати</span><span class="small">Дні народження клієнта і його рідних, річниця. Рік можна не вказувати. Це лише нагадування в календарі, а сам торт додавайте кнопкою «+ Замовлення».</span>
+      <div id="dates">${(datesOf(c).length ? datesOf(c) : [{ who: 'День народження' }]).map(dateRow).join('')}</div>
       <button type="button" class="btn ghost" data-a="addDate" style="margin-top:8px">+ Додати дату</button>
       <datalist id="whoList">${WHO.map(w => `<option value="${esc(w)}">`).join('')}</datalist></div>
     <label>Звідки прийшов клієнт<select name="source">${src}</select></label>
     <label>Алергії та побажання<textarea name="allergy" placeholder="Наприклад: без горіхів, не любить мастику">${esc(c.allergy)}</textarea></label>
     <label>Нотатки<textarea name="notes" placeholder="Будь-що корисне: улюблена начинка, діти, адреса доставки">${esc(c.notes)}</textarea></label>
-    <div class="btns"><button class="btn" type="submit">Зберегти</button>${id ? `<button class="btn del" type="button" data-a="delClient" data-id="${id}">Видалити клієнта</button>` : ''}</div>
+    <div class="btns"><button class="btn" type="submit">Зберегти</button>${id ? `<button class="btn del" type="button" data-a="delClient" data-id="${id}">Видалити клієнта</button>` : '<button class="btn del" type="button" data-a="cancel">Не зберігати</button>'}</div>
   </form>`;
 }
 
@@ -442,28 +596,40 @@ function dateRow(x) {
 }
 
 // ---------- форма замовлення ----------
-function vEditOrder({ id, cid }) {
-  const o = id ? db.orders.find(x => x.id === id) : { cid, status: 'new' };
-  const c = client(o.cid) || {};
+function vEditOrder({ id, cid, draft }) {
+  const o = Object.assign({ cid, status: 'new' }, id && order(id), draft), c = client(o.cid);
   const st = Object.keys(STATUS).map(k => `<button type="button" data-st="${k}" aria-pressed="${o.status === k}">${STATUS[k]}</button>`).join('');
-  return `<header><h1>${id ? 'Замовлення' : 'Нове замовлення'}</h1><p>${esc(c.name || '')}</p></header>
-  ${c.allergy ? `<div class="alert">⚠️ ${esc(c.allergy)}</div>` : ''}
+  /* клієнта вибираємо тут, якщо замовлення додають не з його картки */
+  const pick = !(client(cid) || (id && order(id) && client(order(id).cid))), isNew = o.cid === '__new' || (!o.cid && !db.clients.length);
+  return `<header><h1>${id ? 'Замовлення' : 'Нове замовлення'}</h1>${pick ? '' : `<p>${esc(c.name)}</p>`}</header>
   <form id="fOrder" class="box stack" autocomplete="off">
+    ${pick ? `<label>Клієнт<select name="cid"><option value="">— оберіть клієнта —</option><option value="__new" ${isNew ? 'selected' : ''}>+ Новий клієнт</option>${sortedClients().map(x => `<option value="${x.id}" ${x.id === o.cid ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+    <div id="newC" class="stack"><label>Ім'я нового клієнта<input name="nName" value="${esc(o.nName)}" placeholder="Наприклад, Олена"></label><label>Телефон або Instagram<input name="nCont" value="${esc(o.nCont)}" placeholder="+380… або @нікнейм"></label></div>` : ''}
+    <div class="alert hide" id="alg" style="margin:0"></div>
     <label>Дата видачі<input name="date" type="date" value="${esc(o.date || '')}"></label>
     <label>Що замовили<textarea name="what" placeholder="Наприклад: торт шоколад-вишня, бенто, 12 капкейків">${esc(o.what)}</textarea></label>
     <label>Вага або кількість<input name="amount" value="${esc(o.amount)}" placeholder="2 кг або 12 шт"></label>
     <div class="row"><label>Ціна, ${esc(curSym())}<input name="price" inputmode="decimal" value="${esc(o.price)}"></label><label>Передоплата, ${esc(curSym())}<input name="prepay" inputmode="decimal" value="${esc(o.prepay)}"></label></div>
     <div id="left" class="money"></div>
-    <div><span class="small" style="font-weight:600">Статус</span><div class="seg" id="st" style="position:static;margin:4px 0 0;padding:0">${st}</div><input type="hidden" name="status" value="${o.status}"></div>
-    <div class="btns"><button class="btn" type="submit">Зберегти</button>${id ? `<button class="btn del" type="button" data-a="delOrder" data-id="${id}">Видалити</button>` : ''}</div>
+    <label>Повна собівартість з декором, ${esc(curSym())}<input name="cost" inputmode="decimal" value="${esc(o.cost)}"><span class="tip">Можна вписати пізніше. Готову суму візьміть у розділі «Собівартість», рядок «Повна собівартість». Клієнт її не бачить.</span></label>
+    <div id="gain" class="money"></div>
+    <div><span class="lbl">Статус</span><div class="seg" id="st" style="position:static;margin:4px 0 0;padding:0">${st}</div><input type="hidden" name="status" value="${esc(o.status)}"></div>
+    <label id="doneL">Коли видали<input name="doneAt" type="date" value="${esc(o.doneAt || '')}"></label>
+    <div class="btns"><button class="btn" type="submit">Зберегти</button>${id ? `<button class="btn del" type="button" data-a="delOrder" data-id="${id}">Видалити</button>` : '<button class="btn del" type="button" data-a="cancel">Не зберігати</button>'}</div>
   </form>
-  ${id ? `<button class="link" data-a="openClient" data-id="${o.cid}">Картка клієнта ›</button>` : ''}`;
+  ${id && !pick ? `<button class="link" data-a="openClient" data-id="${o.cid}">Картка клієнта ›</button>` : ''}`;
 }
-function updLeft() {
+function updOrder() {
   const f = $('fOrder'); if (!f) return;
-  const p = num(f.price.value), pp = num(f.prepay.value), l = p - pp, e = $('left');
+  const p = num(f.price.value), l = p - num(f.prepay.value), done = f.status.value === 'done', e = $('left'), g = $('gain');
   e.classList.toggle('hide', !p); e.classList.toggle('paid', p > 0 && l <= 0);
-  e.textContent = l > 0 ? 'Залишок до оплати: ' + money(l) : 'Оплачено повністю ✓';
+  e.textContent = l > 0 ? (done ? 'Решта після передоплати: ' : 'Залишок до оплати: ') + money(l) : 'Оплачено повністю ✓';
+  const pr = profit({ price: f.price.value, cost: f.cost.value });
+  g.classList.toggle('hide', pr === null); g.classList.toggle('minus', pr < 0);
+  g.textContent = pr === null ? '' : pr < 0 ? 'Ви в мінусі на ' + money(-pr) + ': ціна менша за собівартість' : 'Ваш прибуток: ' + money(pr);
+  $('doneL').classList.toggle('hide', !done);
+  if (f.cid) $('newC').classList.toggle('hide', f.cid.value !== '__new');
+  const c = client(readForm(f).cid), a = $('alg'); a.classList.toggle('hide', !(c && c.allergy)); a.textContent = c && c.allergy ? '⚠️ ' + c.allergy : '';
 }
 
 // ---------- резервна копія ----------
@@ -471,12 +637,9 @@ function vBackup() {
   const cs = curSym();
   let opts = Object.values(CUR).map(s => `<option ${s === cs ? 'selected' : ''}>${s}</option>`).join('');
   if (!Object.values(CUR).includes(cs)) opts += `<option selected>${esc(cs)}</option>`;
-  const st = { ok: ['☁️', 'Усе зберігається автоматично', 'Кожна зміна одразу зберігається у вашому акаунті Telegram. Якщо зміните телефон, просто відкрийте бота з того самого акаунта, і клієнти будуть на місці. Більше ніхто ці дані не бачить.'],
-    err: ['⚠️', 'Не вдалося зберегти в Telegram', 'Дані поки є на цьому телефоні. Перевірте інтернет і відкрийте сторінку ще раз.'],
-    full: ['⚠️', 'Забагато даних для Telegram', 'Дані є на цьому телефоні. Зробіть копію вручну нижче.'],
-    off: ['📱', 'Зараз дані тільки на цьому пристрої', 'Відкрийте «Клієнти» через бота в Telegram, і все зберігатиметься автоматично у вашому акаунті Telegram.'] }[cloudState];
   return `<header><h1>Налаштування</h1></header>
-  <div class="box"><h2 style="margin-top:0">${st[0]} ${st[1]}</h2><p style="margin:0">${st[2]}</p>
+  <div class="box"><h2 style="margin-top:0">Збереження</h2><p style="margin:0" data-cloud></p>
+    ${CS ? '<p class="small">Якщо зміните телефон, відкрийте бота з того самого акаунта Telegram, і клієнти будуть на місці. Більше ніхто ці дані не бачить.</p>' : ''}
     <p class="small">Клієнтів: ${db.clients.length}, замовлень: ${db.orders.length}</p></div>
   <details class="box"><summary class="lbl" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Копія вручну, на всякий випадок</summary>
     <p class="small">Натисніть «Скопіювати», відкрийте в Telegram чат «Збережене» (Saved Messages) і вставте туди. Щоб повернути дані, скопіюйте той текст назад сюди.</p>
@@ -492,12 +655,17 @@ function vBackup() {
     <label id="curOwnL" class="hide" style="margin-top:10px">Своє позначення<input id="curOwn" maxlength="6" placeholder="наприклад CHF"></label></div>`;
 }
 function backupText() { return JSON.stringify({ app: 'kozina-clients', v: 1, at: new Date().toISOString(), clients: db.clients, orders: db.orders, cur: db.cur, remind: db.remind, tpl: db.tpl, contacted: db.contacted }); }
-function markSaved() { const d = new Date(); db.savedAt = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); save(); }
+function markSaved() { const d = new Date(); db.savedAt = isoD(d); save(); }
 function restore(txt) {
   let d; try { d = JSON.parse(txt.trim()); } catch (e) { toast('Це не схоже на копію'); return; }
   if (!d || !Array.isArray(d.clients) || !Array.isArray(d.orders)) { toast('Це не схоже на копію'); return; }
   ask(`Відновити ${d.clients.length} клієнтів і ${d.orders.length} замовлень? Поточні дані буде замінено.`, () => {
-    db.clients = d.clients; db.orders = d.orders; ['cur', 'remind', 'tpl', 'contacted'].forEach(k => { if (d[k]) db[k] = d[k]; }); save();
+    /* номери, які вже розійшлись як видалені, у копії отримують нові, інакше злиття знову їх прибере */
+    const n = norm(d), keep = new Set([...n.clients, ...n.orders].map(x => x.id)); bury(x => !keep.has(x.id));
+    const dead = new Set(db.dead), ids = {}; [...n.clients, ...n.orders].forEach(x => { if (dead.has(x.id)) x.id = ids[x.id] = uid(); });
+    n.orders.forEach(o => { if (ids[o.cid]) o.cid = ids[o.cid]; });
+    db.clients = n.clients.map(stamp); db.orders = n.orders.map(stamp); SETS.forEach(k => { if (d[k]) setSet(k, d[k]); });
+    Object.assign(db.contacted, n.contacted); save();
     stack = [{ v: 'home' }]; tab = 'all'; render(); toast('Відновлено ✓');
   });
 }
@@ -505,21 +673,23 @@ function restore(txt) {
 // ---------- події ----------
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a],[data-tab],[data-cid],[data-oid],[data-st],[data-mon]'); if (!b) return;
-  if (b.dataset.tab) { tab = b.dataset.tab; render(); return; }
+  if (b.dataset.tab) { hideUndo(); tab = b.dataset.tab; render(); return; }
   if (b.dataset.mon) { calM = +b.dataset.mon; renderHomeList(); return; }
-  if (b.dataset.st) { const f = $('fOrder'); f.status.value = b.dataset.st; document.querySelectorAll('#st button').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
+  if (b.dataset.st) { const f = $('fOrder'); f.status.value = b.dataset.st; if (b.dataset.st === 'done' && !f.doneAt.value) f.doneAt.value = isoD(new Date()); document.querySelectorAll('#st button').forEach(x => x.setAttribute('aria-pressed', x === b)); updOrder(); keepDraft(); return; }
   if (b.dataset.cid) { go('client', { id: b.dataset.cid }); return; }
   if (b.dataset.oid) { go('editOrder', { id: b.dataset.oid }); return; }
   const a = b.dataset.a, id = b.dataset.id;
   if (a === 'back') goBack();
   else if (a === 'newClient') go('editClient', {});
   else if (a === 'editClient') go('editClient', { id });
-  else if (a === 'openClient') go('client', { id });
-  else if (a === 'newOrder') go('editOrder', { cid: id });
+  else if (a === 'openClient') { const f = theForm(); if (f) commitForm(f); stack.pop(); if (topV().v === 'client' && topV().id === id) { render(); scrollTo(0, 0); } else go('client', { id }); }
+  else if (a === 'newOrder') go('editOrder', { cid: b.dataset.cid2 });
+  else if (a === 'cancel') { dropDraft(); stack.pop(); render(); scrollTo(0, 0); toast('Не збережено'); }
+  else if (a === 'give') give(id);
   else if (a === 'backup') go('backup');
   else if (a === 'write' || a === 'contacted') {
     const c = client(id), i = +b.dataset.i, x = datesOf(c)[i], d = nextDate(x), ev = { c, x, i, d };
-    if (a === 'contacted') { db.contacted = db.contacted || {}; db.contacted[occKey(c, i, d)] = 1; save(); renderHomeList(); toast('Прибрано зі списку'); return; }
+    if (a === 'contacted') { db.contacted[occKey(c, i, d)] = 1; save(); renderHomeList(); toast('Прибрано зі списку'); return; }
     const t = msgText(ev), href = socialHref(c.social);
     const open = () => {
       if (href) { if (tg && /t\.me\//.test(href)) tg.openTelegramLink(href); else if (tg) tg.openLink(href); else window.open(href, '_blank'); }
@@ -535,15 +705,15 @@ document.addEventListener('click', e => {
   }
   else if (a === 'icsGo') { const top = stack[stack.length - 1]; location.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(icsText(top.data.e, top.data.n)); }
   else if (a === 'addDate') { $('dates').insertAdjacentHTML('beforeend', dateRow()); $('dates').lastElementChild.querySelector('input').focus(); }
-  else if (a === 'delDate') b.closest('.drow').remove();
+  else if (a === 'delDate') { b.closest('.drow').remove(); keepDraft(); }
   else if (a === 'delClient') {
     const c = client(id), n = ordersOf(id).length;
     ask(`Видалити ${c.name}${n ? ' і ' + n + ' замовлень' : ''}? Це не можна скасувати.`, () => {
-      db.clients = db.clients.filter(x => x.id !== id); db.orders = db.orders.filter(o => o.cid !== id); save();
+      bury((x, k) => k === 'clients' ? x.id === id : x.cid === id); dropDraft(); save();
       stack = [{ v: 'home' }]; render(); toast('Видалено');
     });
   } else if (a === 'delOrder') {
-    ask('Видалити це замовлення?', () => { db.orders = db.orders.filter(o => o.id !== id); save(); goBack(); toast('Видалено'); });
+    ask('Видалити це замовлення?', () => { bury((x, k) => k === 'orders' && x.id === id); dropDraft(); save(); stack.pop(); render(); scrollTo(0, 0); toast('Видалено'); });
   } else if (a === 'copyBackup') {
     const t = backupText();
     const done = () => { markSaved(); render(); toast('Скопійовано ✓ Тепер вставте у «Збережене»'); };
@@ -554,43 +724,68 @@ document.addEventListener('click', e => {
     setTimeout(() => URL.revokeObjectURL(u), 2000); markSaved(); render();
   } else if (a === 'restoreTxt') restore($('restoreTxt').value);
 });
+/* список після натискання зсувається, тому другий швидкий дотик не має зачепити наступне замовлення */
+let gaveAt = 0;
+function give(id) {
+  const o = order(id); if (!o || Date.now() - gaveAt < 700) return; gaveAt = Date.now();
+  const was = { status: o.status, doneAt: o.doneAt || '' }, redraw = () => { if (!theForm()) { const y = scrollY; render(); scrollTo(0, y); } };
+  o.status = 'done'; o.doneAt = isoD(new Date()); stamp(o); save(); redraw();
+  toast('Видано ✓', () => { const x = order(id); if (!x) return; Object.assign(x, was); stamp(x); save(); redraw(); });
+}
 function fallbackCopy(t, done) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Не вдалося скопіювати'); } ta.remove(); }
 
 document.addEventListener('input', e => {
   if (e.target.id === 'q') { query = e.target.value; renderHomeList(); }
-  if (e.target.id === 'remind') { const n = Math.round(num(e.target.value)); if (n >= 1 && n <= 60) { db.remind = n; save(); } }
-  if (e.target.id === 'tpl') { db.tpl = e.target.value.trim() && e.target.value !== DEF_TPL ? e.target.value : ''; save(); }
-  if (e.target.form && e.target.form.id === 'fOrder') updLeft();
+  if (e.target.id === 'remind') { const n = Math.round(num(e.target.value)); if (n >= 1 && n <= 60) { setSet('remind', n); save(); } }
+  if (e.target.id === 'tpl') { setSet('tpl', e.target.value.trim() && e.target.value !== DEF_TPL ? e.target.value : ''); save(); }
+  if (e.target.form && FORMS.includes(topV().v)) { updOrder(); keepDraft(); }
 });
 document.addEventListener('change', e => {
   if (e.target.id === 'restoreFile' && e.target.files[0]) { const r = new FileReader(); r.onload = () => restore(String(r.result)); r.readAsText(e.target.files[0]); }
   if (e.target.id === 'curSel') {
     const v = e.target.value;
     if (v === '__own') { $('curOwnL').classList.remove('hide'); $('curOwn').focus(); return; }
-    db.cur = v; save(); render(); toast('Валюта: ' + v);
+    $('curOwnL').classList.add('hide'); setSet('cur', v); save(); toast('Валюта: ' + v);
   }
   if (e.target.id === 'curOwn' && e.target.value.trim()) {
-    db.cur = e.target.value.trim(); save(); render(); toast('Валюта: ' + db.cur);
+    setSet('cur', e.target.value.trim()); save(); toast('Валюта: ' + db.cur); /* без перемальовування: інакше кнопка втече з-під пальця */
   }
+  if (e.target.form && FORMS.includes(topV().v)) { updOrder(); keepDraft(); }
 });
-// зберегти форму (і кнопкою «Зберегти», і просто при виході назад)
-function commitForm(f, strict) {
-  const top = stack[stack.length - 1], v = n => (f[n] ? f[n].value.trim() : '');
+function readForm(f) {
+  const v = n => (f[n] ? f[n].value.trim() : '');
   if (f.id === 'fClient') {
-    const dates = [...f.querySelectorAll('.drow')].map(r => { const g = k => r.querySelector(`[data-f=${k}]`).value.trim(); return { who: g('who'), d: +g('d') || 0, m: +g('m') || 0, y: +g('y') || 0 }; }).filter(x => x.d || x.m);
-    const data = { name: v('name'), phone: v('phone'), social: v('social'), dates, source: v('source'), allergy: v('allergy'), notes: v('notes') };
-    if (!data.name) { if (strict) { f.name.focus(); toast("Вкажіть ім'я клієнта"); } return null; }
-    if (top.id) { const c0 = client(top.id); delete c0.bdD; delete c0.bdM; delete c0.bdY; Object.assign(c0, data); save(); return { id: top.id }; }
-    const c = Object.assign({ id: uid(), created: Date.now() }, data); db.clients.push(c); save(); return { id: c.id, isNew: true };
+    const dates = [...f.querySelectorAll('.drow')].map(r => { const g = k => r.querySelector(`[data-f=${k}]`).value.trim(); return { who: g('who'), d: +g('d') || 0, m: +g('m') || 0, y: +g('y') || 0 }; });
+    return { name: v('name'), phone: v('phone'), social: v('social'), dates, source: v('source'), allergy: v('allergy'), notes: v('notes') };
   }
-  if (f.id === 'fOrder') {
-    const data = { date: v('date'), what: v('what'), amount: v('amount'), price: v('price'), prepay: v('prepay'), status: v('status') || 'new' };
-    if (top.id) Object.assign(db.orders.find(o => o.id === top.id), data);
-    else if (data.date || data.what || data.amount || data.price) db.orders.push(Object.assign({ id: uid(), cid: top.cid, created: Date.now() }, data));
-    else return null;
-    save(); return {};
+  const top = topV(), o = top.id && order(top.id), d = { cid: f.cid ? v('cid') : top.cid || (o ? o.cid : (parse(top.was || 'null') || {}).cid || '') };
+  if (f.cid) { d.nName = v('nName'); d.nCont = v('nCont'); }
+  ['date', 'what', 'amount', 'price', 'prepay', 'cost', 'status', 'doneAt'].forEach(k => { d[k] = v(k); });
+  return d;
+}
+// зберегти форму (і кнопкою «Зберегти», і просто при виході назад); у старому записі міняємо лише те, що справді змінили
+function commitForm(f, strict) {
+  const top = topV(), d = readForm(f), was = parse(top.was || 'null') || {}, isC = f.id === 'fClient';
+  const old = top.id && (isC ? client(top.id) : order(top.id));
+  if (old && JSON.stringify(d) === top.was) { dropDraft(); return {}; }
+  const put = data => {
+    if (!old) { const x = stamp(Object.assign({ id: uid(), created: Date.now() }, data)); (isC ? db.clients : db.orders).push(x); return x; }
+    Object.keys(data).forEach(k => { if (JSON.stringify(data[k]) !== JSON.stringify(was[k])) old[k] = data[k]; }); return stamp(old);
+  };
+  if (isC) {
+    if (!d.name) { if (strict) { f.name.focus(); toast("Вкажіть ім'я клієнта"); } else dropDraft(); return null; }
+    if (JSON.stringify(d.dates) !== JSON.stringify(was.dates)) { d.dates = d.dates.filter(x => x.d || x.m); if (old) { delete old.bdD; delete old.bdM; delete old.bdY; } } else if (old) delete d.dates; else d.dates = [];
+    const c = put(d); dropDraft(); save(); return { id: c.id, isNew: !old, saved: true };
   }
-  return null;
+  if (!old && !['date', 'what', 'amount', 'price', 'prepay', 'cost', 'nName'].some(k => d[k])) { if (strict) toast('Впишіть, що замовили'); else dropDraft(); return null; }
+  if (d.cid === '__new' && !d.nName) { if (strict) { f.nName.focus(); toast("Вкажіть ім'я клієнта"); return null; } d.cid = ''; }
+  if (strict && !d.cid) { f.cid.scrollIntoView({ block: 'center' }); f.cid.focus(); toast('Оберіть клієнта'); return null; }
+  if (d.cid === '__new') {
+    const tel = /^[+\d][\d\s()+-]{5,}$/.test(d.nCont), c = stamp({ id: uid(), created: Date.now(), name: d.nName, phone: tel ? d.nCont : '', social: tel ? '' : d.nCont, dates: [], source: '', allergy: '', notes: '' });
+    db.clients.push(c); d.cid = c.id;
+  }
+  delete d.nName; delete d.nCont; if (d.status !== 'done') d.doneAt = '';
+  put(d); dropDraft(); save(); return { saved: true, noClient: !client(d.cid) };
 }
 document.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target, r = commitForm(f, true); if (!r) return;
@@ -598,8 +793,11 @@ document.addEventListener('submit', e => {
   toast('Збережено ✓');
 });
 
-try { const m = location.hash.match(/^#ics=(.+)$/); if (m) { const data = JSON.parse(b64d(decodeURIComponent(m[1]))); stack = [{ v: 'home' }, { v: 'ics', data }]; } } catch (e) {}
+let drafted = false;
+try { const m = location.hash.match(/^#ics=(.+)$/); if (m) { const data = JSON.parse(b64d(decodeURIComponent(m[1]))); stack = [{ v: 'home' }, { v: 'ics', data }]; } else drafted = openDraft(); } catch (e) {}
 render();
+if (drafted) toast('Продовжуйте, де зупинились');
+if (cloud) cloud.run();
 </script>
 </body>
 </html>
