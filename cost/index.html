@@ -129,7 +129,7 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 .help{display:inline-flex;align-items:center;margin:10px 0 0;padding:0 14px;min-height:40px;border:1.5px solid var(--acc);border-radius:20px;color:var(--acc);font:800 14px Manrope,sans-serif;text-decoration:none}
 .tplb{margin:8px 0 0;display:flex;gap:8px;flex-wrap:wrap}
 .openbar{margin:0 0 6px;padding:12px 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--acc);line-height:1.4}.openbar.flash{animation:fl 1.6s ease}@keyframes fl{0%,40%{background:var(--acc);color:var(--on-acc)}100%{background:var(--card)}}
-.bx{padding:10px 0;border-bottom:1px solid var(--line)}.bxi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 40px;gap:8px;align-items:end}.bxi label{margin:0}.bxr{margin:8px 0 0;color:var(--ink);line-height:1.45}.bxr:empty{display:none}
+
 .qs{display:flex;gap:8px;margin:8px 0 2px;align-items:center}.qs input{flex:1;min-width:0;margin:0}.qs .btn{flex:none}
 .it .x{border:0;width:32px;height:32px;font-size:20px;font-weight:600;opacity:.65;justify-self:center}
 .it{grid-template-columns:minmax(0,1fr) 78px 46px 32px}
@@ -140,7 +140,8 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 .it .u{position:relative}.it button.u::after{content:'⇄';position:absolute;right:3px;bottom:1px;font-size:10px;opacity:.6}
 .it .us{border:0;background:none;cursor:default;display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--mute);font-weight:700;font-size:15px}
 .egg{margin:8px 0 0}.eggl{display:block;margin-top:6px}.eggl input{max-width:120px}
-.bxc{grid-column:1/3}#boxOrder:empty,#cakeOrder:empty{display:none}
+#cakeOrder:empty,#cPrice:empty{display:none}#cPrice{margin:0 0 14px}.big.mid{font-size:28px}#oneBox{padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}#oneBox p:empty,#pcsNote:empty{display:none}
+.pren{margin:0;padding:0 12px 10px}.pyn{padding:10px 12px 0}.pyn p{margin:4px 0 0}
 .warn{margin:8px 0 0;color:var(--acc);font-weight:800;font-size:14px}.warn:empty{display:none}
 .qg{display:block;margin:6px 0 4px;font-size:13px}.qg select{margin-top:4px}
 /* екрани: вибір, список, розрахунок */
@@ -152,6 +153,7 @@ section.on{display:block}
 .cutb{padding-bottom:70px;margin-top:14px}.gone{margin-top:14px}.gone summary{cursor:pointer;font-weight:700;padding:8px 0}.gone p{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0;padding:6px 0;border-top:1px solid var(--line)}.gone .btn{flex:none}
 .packsum{margin:14px 0 0;padding-top:12px;border-top:1.5px solid var(--line)}
 .same{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:4px 0}
+.svo span .lp{display:inline;font-size:inherit;color:var(--ink)}
 .go.big3{border-color:var(--acc);background:var(--soft);min-height:92px}.go.big3 b{font:600 20px/1.2 Unbounded,system-ui,sans-serif}
 .backl{border:0;background:none;color:var(--acc);font:800 16px Manrope,sans-serif;min-height:44px;padding:0;margin:10px 0 0;cursor:pointer;text-align:left}
 .sub{font-weight:600;margin:12px 0 8px}
@@ -289,6 +291,12 @@ window.__back = function () { location.href = '../'; };
 <div class="need box hide" id="rzBox" role="status"><p id="rzTxt"></p>
 <p class="tplb"><button class="btn ghost sm" id="rzPack">До упаковки ↓</button><button class="btn ghost sm" id="rzTime">До годин ↓</button><button class="btn sm" id="rzOk">Усе перевірено</button></p></div>
 
+<div class="box" id="pcsBox">
+<label>Скільки готових штук виходить з рецепта<input data-k="pcs" inputmode="decimal" placeholder="наприклад, 12"></label>
+<p class="small" id="macHint">Макарони рахуйте цілими: 34 половинки — це 17 штук.</p>
+<p class="small" id="pcsNote"></p>
+</div>
+
 <h2 class="step">1. Рецепт по частинах</h2>
 <p class="small">Впишіть, скільки чого берете. Чого у вас немає, залиште порожнім (воно не порахується) або приберіть хрестиком × праворуч. Прибрали випадково? Унизу відразу з'явиться «Повернути».</p>
 <details class="tip"><summary>Одиниці: г, мл, шт</summary><p class="small">Усе можна писати в грамах, навіть молоко й олію. Якщо зручніше інакше, натисніть на «г» біля продукту і виберіть «мл» або «шт». Грами й мілілітри калькулятор вважає однаковими. Чайна ложка: соди приблизно 5 г, солі 6 г, розпушувача 4 г. Лимон, цедру з одного лимона або стручок ванілі пишіть як 1 шт.</p></details>
@@ -303,6 +311,9 @@ window.__back = function () { location.href = '../'; };
 <div class="box" id="packBox">
 <h2 class="h3">Упаковка і витратні</h2>
 <p class="small" id="packHint"></p>
+<div id="oneBox"><div class="row"><label>Ціна однієї коробки, <span class="cur"></span><input data-k="bxP" inputmode="decimal" placeholder="можна пропустити"></label>
+<label>Скільки штук у неї входить<input data-k="bxN" inputmode="decimal" placeholder="наприклад, 6"></label></div>
+<p class="small" id="bxNote"></p></div>
 <div id="cPack" class="opts"></div>
 <p style="margin:12px 0 0"><button class="btn ghost" id="cPackAdd">+ Додати</button></p>
 <p class="packsum hide" id="packSum"></p>
@@ -373,36 +384,35 @@ window.__back = function () { location.href = '../'; };
 </div>
 
 <h2 class="step">5. Результат</h2>
-<div class="box">
-<label id="kgL">Вага готового торта без декору, кг<input data-k="cKg" id="cKg" inputmode="decimal"></label>
-<label id="pcsL">Скільки штук виходить з рецепта<input data-k="pcs" inputmode="decimal" placeholder="наприклад, 12"></label>
+<div class="box" id="kgL">
+<label>Вага готового торта без декору, кг<input data-k="cKg" id="cKg" inputmode="decimal"></label>
 <p class="small" id="kgNote"></p>
 </div>
 <div class="need box hide" id="missBox" role="status"></div>
-<div class="res">
-<p id="totH"></p>
-<div class="big" id="cTotal">—</div>
-<p id="cUnit"></p>
-<table id="cTab" style="margin-top:8px"><tbody></tbody></table>
-<p class="small" id="cOnlyFood"></p>
+<div class="res" id="priceRes">
+<p id="pH"></p>
+<div class="big" id="pBig">—</div>
+<p id="pSub"></p>
+<p class="small" id="pGain"></p>
 </div>
+<div class="opts" id="cPrice"></div>
 <div class="box">
-<h2>Ціна для клієнта</h2>
+<h2>Змінити ціну</h2>
 <div class="fl">
 <label id="myKgL">Моя ціна за 1 кг, <span class="cur"></span><input data-k="myKg" id="myKg" inputmode="decimal"><small>Можна пропустити. Впишіть, по скільки за кілограм ви продаєте такі торти. Ця ціна не зміниться, коли перерахуєте торт на інший розмір. Декор додається окремо.</small></label>
 <label>Націнка, %<input data-k="mP" inputmode="decimal" placeholder="наприклад, 30"><small>Ваш прибуток понад усі витрати: 1000 + 30% = 1300.</small></label>
 <label>Податок, % від ціни<input data-k="tax" inputmode="decimal" placeholder="0"><small>ФОП 3 групи в Україні — 5. Немає податку — поставте 0.</small></label>
 </div>
-<div class="opts" id="cPrice" style="margin-top:12px"></div>
 <div id="cakeNBox" style="margin-top:12px"><label>Скільки таких тортів замовили<input data-k="cakeN" inputmode="decimal" placeholder="1"></label>
 <div class="opts" style="margin-top:8px"><div class="opt best" id="cakeOrder"></div></div></div>
 </div>
-<div class="box" id="boxBox">
-<h2>Продаж коробками</h2>
-<p class="small">Не продаєте коробками — пропустіть. Впишіть, скільки штук у коробці і скільки коштує одна коробка разом із вкладишем, стрічкою й наліпкою. Тоді «Коробку на всю партію» в упаковці вище залиште порожньою.</p>
-<div id="boxList"></div>
-<p style="margin:10px 0 0"><button class="btn ghost sm" id="boxAdd">+ Ще коробка</button></p>
-<div class="opts" style="margin-top:10px"><div class="opt best" id="boxOrder"></div></div>
+<div class="box">
+<h2>З чого складається собівартість</h2>
+<p id="totH"></p>
+<div class="big mid" id="cTotal">—</div>
+<p id="cUnit"></p>
+<table id="cTab" style="margin-top:8px"><tbody></tbody></table>
+<p class="small" id="cOnlyFood"></p>
 </div>
 <p class="ok" id="savedNote2"></p>
 <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="calcDone">Готово</button><button class="btn ghost" id="cCopy">Скопіювати розрахунок</button></p>
@@ -476,14 +486,14 @@ const KINDS = {
 const MODE = { cake: 'Торт на вагу', piece: 'Десерти поштучно' };
 const PACK0 = {
   cake: ['Коробка', 'Підкладка', 'Пергамент, м', 'Харчова плівка, м', 'Фольга, м', 'Кондитерські мішки', 'Рукавички'],
-  piece: ['Коробка на всю партію', 'Капсули, підкладки', 'Пергамент, м', 'Харчова плівка, м', 'Кондитерські мішки', 'Рукавички']
+  piece: ['Капсули, підкладки', 'Пергамент, м', 'Харчова плівка, м', 'Кондитерські мішки', 'Рукавички']
 };
 const packPh = n => { const k = pkey(n); return /плівк/.test(k) ? 'напр. 30' : /пергамент|фольг/.test(k) ? 'напр. 10' : /міш|рукав|капсул/.test(k) ? 'напр. 100' : '1'; };
 
 /* ===== Дані ===== */
 const KEY = 'kozina-cost-v2', KEY1 = 'kozina-cost-v1'; /* v1 — старі дані, їх ніколи не стираємо */
 const SET0 = { eKw: '2', eT: '4,32', eOther: '20', tR: '150', oM: '3000', oN: '30', amC: '40000', amY: '5', eduY: '6000', mP: '30', tax: '5', myKg: '' };
-const OWN0 = { eH: '1,5', tH: '4', tMin: '', pcs: '12', cKg: '', cakeN: '', fShape: 'round', fSize: '', yieldN: '' };
+const OWN0 = { eH: '1,5', tH: '4', tMin: '', pcs: '12', cKg: '', cakeN: '', fShape: 'round', fSize: '', yieldN: '', bxP: '', bxN: '' };
 const fresh = () => ({ v: 2, cur: 'UAH', curOwn: '', eggW: '', eggT: 0, prices: {}, packP: {}, set: { ...SET0 }, kinds: { cake: [], piece: [] }, hide: {}, saves: [], dead: [], bad: [], c1: 0 });
 const UNITS = ['г', 'мл', 'шт'];
 const LIQ = /молок(о|а)(?![а-яіїєґ])|вершки|вод[аи](?![а-яіїєґ])|олі[яї](?![а-яіїєґ])|(^|\s)сік|(^|\s)ром(?![а-яіїєґ])|алког|коньяк|лікер|кава|кефір|сироп|рідк|есенц/i;
@@ -491,20 +501,22 @@ const DRY = /сух/i;
 /* «вершкове масло» і «вершковий сир» колись помилково ставали мілілітрами */
 const fixU = (n, u) => !UNITS.includes(u) ? 'г' : u === 'мл' && (!LIQ.test(n) || DRY.test(n)) && /масл|сир(?!оп)|сух|морозив|згущ|шоколад/i.test(n) ? 'г' : u;
 const eggKind = n => { const k = pkey(n); return /порош|сух|шокол|альбум/.test(k) ? '' : /(^|[^а-яіїєґ])(білок|білк[иау]|білків)(?![а-яіїєґ])/.test(k) ? 'white' : /жовт(ок|к)/.test(k) ? 'yolk' : /(^|[^а-яіїєґ])(яйц|яєць|яиц|яєчк)/.test(k) ? 'egg' : ''; };
-const autoU = n => eggKind(n) ? 'шт' : 'г';
+const autoU = n => ['egg', 'yolk'].includes(eggKind(n)) ? 'шт' : 'г'; /* білки частіше зважують */
 
 function normRec(rec) {
-  return arr(rec).filter(isO).map(p => ({ name: str(p.name) === 'Черепашки' ? 'Кришечки' : str(p.name), open: p.open !== false, items: arr(p.items).filter(isO).map(it => ({ n: str(it.n), q: str(it.q), u: fixU(str(it.n), it.u) })) }));
+  return arr(rec).filter(isO).map(p => ({ name: str(p.name) === 'Черепашки' ? 'Кришечки' : str(p.name), open: p.open !== false, ...(num(p.yn) ? { yn: str(p.yn) } : {}), items: arr(p.items).filter(isO).map(it => ({ n: str(it.n), q: str(it.q), u: fixU(str(it.n), it.u) })) }));
 }
 const normDec = d => { d = isO(d) ? d : {}; return { items: arr(d.items).filter(isO).map(o => ({ n: str(o.n), p: str(o.p), q: str(o.q) })), mk: d.mk === undefined ? '20' : str(d.mk), ship: str(d.ship), hMake: str(d.hMake), hLog: str(d.hLog), rate: str(d.rate) }; };
 const normBoxes = b => arr(b).filter(isO).map(o => ({ n: str(o.n), p: str(o.p), c: str(o.c) }));
-const BOX0 = () => [{ n: '12', p: '', c: '' }, { n: '16', p: '', c: '' }, { n: '20', p: '', c: '' }];
+/* рядок упаковки зі старої версії; тепер коробка — два окремі поля bxP і bxN */
+const OLDBOX = 'коробка на всю партію'
 /* v2-запис: усе всередині самого розрахунку */
 function normSave(s) {
   const mode = s.mode === 'piece' ? 'piece' : 'cake', f = isO(s.f) ? s.f : {};
   const r = { v: 2, id: str(s.id) || uid(), u: num(s.u), name: str(s.name), mode, k: str(s.k), date: str(s.date), rec: normRec(s.rec), dec: normDec(s.dec), f: {} };
   r.pack = arr(s.pack).filter(isO).map(o => { const x = { n: str(o.n), q: str(o.q) }; if (isO(o.own)) x.own = { p: str(o.own.p), w: str(o.own.w) }; return x; });
-  if (mode === 'piece') r.boxes = s.boxes ? normBoxes(s.boxes) : BOX0();
+  if (mode === 'piece') r.pack = r.pack.filter(o => pkey(o.n) !== OLDBOX || num(o.q));
+  if (arr(s.boxes).some(o => isO(o) && num(o.p))) r.boxes = normBoxes(s.boxes); /* «Продаж коробками» прибрано; вписані ціни лишаємо, щоб запропонувати */
   if (s.rz) r.rz = str(s.rz); /* після зміни розміру: з якого розміру лишились коробка й години */
   Object.entries({ ...SET0, ...OWN0 }).forEach(([k, d]) => r.f[k] = f[k] === undefined || f[k] === null ? d : String(f[k]));
   return r;
@@ -546,7 +558,7 @@ function pricesFromV1(db, pr, recs, eggW) {
     if (!isO(p) || !/\d/.test(str(p.p)) || hasP(db.prices[k])) return;
     let u = p.u;
     if (!u) recs.forEach(r => arr(r).filter(isO).forEach(x => arr(x.items).filter(isO).forEach(it => { if (!u && pkey(it.n) === k) u = it.u; })));
-    const o = { p: str(p.p), w: str(p.w), u: u ? fixU(k, u) : autoU(k), t: 0 };
+    const o = { p: str(p.p), w: str(p.w), u: u ? fixU(k, u) : eggKind(k) ? 'шт' : 'г', t: 0 };
     if (eggKind(k) === 'egg' && o.u !== 'шт') {
       /* ціна була «за грами». До 60 — це явно кількість штук; порожньо — десяток; більше — справді грами */
       const w = num(o.w), e = num(eggW) || 50;
@@ -661,15 +673,19 @@ function decCost(c) {
   const mk = mat * num(d.mk) / 100, rate = num(d.rate) || num(c.f.tR), make = num(d.hMake) * rate, log = num(d.hLog) * rate, ship = num(d.ship);
   return { mat, mk, make, log, ship, total: mat + mk + make + log + ship };
 }
+const partShare = c => p => c.mode === 'piece' && num(p.yn) && num(c.f.pcs) ? num(c.f.pcs) / num(p.yn) : 1;
+/* коробка ділиться на штуки, які в неї входять; без кількості — одна на всю партію */
+const boxCost = c => c.mode !== 'piece' ? 0 : num(c.f.bxP) * (num(c.f.bxN) && num(c.f.pcs) ? num(c.f.pcs) / num(c.f.bxN) : 1);
 function compute(c) {
   const f = c.f, piece = c.mode === 'piece', N = piece ? 1 : num(f.yieldN) || 1, pcs = num(f.pcs);
-  const miss = [], seen = {}; let food = 0, grams = 0, has = false;
+  /* частина (наприклад, ганаш) може вистачати на іншу кількість штук, ніж виходить готових */
+  const miss = [], seen = {}, share = partShare(c); let food = 0, grams = 0, has = false;
   c.rec.forEach((p, pi) => p.items.forEach((it, j) => {
-    const i = itemInfo(it); if (i.st === 'empty') return; has = true; food += i.c;
-    grams += it.u === 'шт' ? num(it.q) * pieceW(i.k, it.n) : num(it.q);
+    const i = itemInfo(it); if (i.st === 'empty') return; has = true; food += i.c * share(p);
+    grams += (it.u === 'шт' ? num(it.q) * pieceW(i.k, it.n) : num(it.q)) * share(p);
     if (i.st !== 'ok' && (i.st === 'noname' || !seen[i.k])) { seen[i.k] = 1; miss.push({ st: i.st, k: i.k, n: it.n.trim(), pi, j }); }
   }));
-  let pk = 0; c.pack.forEach((o, i) => { pk += packCost(o); if (num(o.q) && !hasP(packPrice(o))) miss.push({ st: 'pack', i, n: o.n.trim() || 'упаковка без назви' }); });
+  let pk = boxCost(c); c.pack.forEach((o, i) => { pk += packCost(o); if (num(o.q) && !hasP(packPrice(o))) miss.push({ st: 'pack', i, n: o.n.trim() || 'упаковка без назви' }); });
   const D = decCost(c), oN = num(f.oN);
   const el = num(f.eKw) * num(f.eH) * num(f.eT) + num(f.eOther);
   const work = num(f.tH) * num(f.tR) + (piece ? num(f.tMin) / 60 * pcs * num(f.tR) : 0);
@@ -766,10 +782,14 @@ $('kindNewNo').addEventListener('click', () => { $('kindNew').value = ''; $('kin
 $('kindNewOk').addEventListener('click', addKind);
 $('kindNew').addEventListener('keydown', e => { if (e.key === 'Enter') addKind(); });
 
+/* у списку головне — ціна для клієнта: торт за кг і весь, десерт за штуку */
+const kgPrice = r => r.my || (r.unit ? r.base * r.k / r.unit : 0);
+const priceLine = r => r.piece ? (r.pcs ? `<b class="lp">${money(r.sell / r.pcs, true)} за 1 шт</b> · усі ${fmt(r.pcs)} шт ${money(r.sell)}` : `ціна всієї партії ${money(r.sell)}`)
+  : (r.unit ? `<b class="lp">${money(kgPrice(r), true)} за 1 кг</b> · ` : '') + `торт ${money(r.sell)}`;
 /* рядок збереженого розрахунку */
 function rowHtml(s) {
   const r = compute(s), known = kindsOf(s.mode).some(x => x.k === s.k), g = known ? '' : guess(s.mode, s.name);
-  const info = !r.has ? 'рецепт ще порожній' : r.miss.length ? `<span class="bad">неповна: бракує цін (${r.miss.length})</span>` : `собівартість ${money(r.total)} · ціна ${money(r.sell)}`;
+  const info = !r.has ? 'рецепт ще порожній' : r.miss.length ? `<span class="bad">неповна: бракує цін (${r.miss.length})</span>` : priceLine(r);
   const opts = m => shown(m, s.mode === m ? s.k : '').map(x => `<option value="${m}|${esc(x.k)}"${s.mode === m && s.k === x.k ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
   const sel = `<select data-mv aria-label="Вид"><option value="">Вибрати вид…</option><optgroup label="${MODE.cake}">${opts('cake')}</optgroup><optgroup label="${MODE.piece}">${opts('piece')}</optgroup></select>`;
   return `<div class="sv" data-id="${esc(s.id)}"><div class="svr"><button class="svo" data-open><b>${esc(s.name.trim() || 'Без назви')}</b><span>${info}</span>${s.date ? `<span>${esc(s.date)}</span>` : ''}</button><button class="svm" data-more aria-label="Ще дії: ${esc(s.name)}" aria-expanded="${menuId === s.id}">⋯</button></div>`
@@ -834,7 +854,7 @@ $('listNew').addEventListener('click', () => go('home'));
 const rerows = () => { if (S.v === 'list') renderList(); else if (S.v === 'kind') renderKind(); };
 function moveTo(s, v) {
   const [m, ...r] = v.split('|'), k = r.join('|'); if (!k) return;
-  if (m !== s.mode) { s.mode = m; if (m === 'piece' && !s.boxes) s.boxes = BOX0(); }
+  if (m !== s.mode) s.mode = m;
   s.k = k; s.u = Date.now(); showKind(m, k); store(); cloudPush();
 }
 ['kindSaves', 'savesList'].forEach(id => {
@@ -876,10 +896,11 @@ function renderCalc() {
   $('cKind').innerHTML = (kindsOf(C.mode).some(x => x.k === C.k) ? '' : '<option value="">Вибрати вид…</option>') + shown(C.mode, C.k).map(x => `<option value="${esc(x.k)}"${x.k === C.k ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
   document.querySelectorAll('#vCalc [data-k]').forEach(el => el.value = C.f[el.dataset.k]);
   ['sizeBox', 'kgL', 'cakeNBox', 'myKgL'].forEach(i => $(i).classList.toggle('hide', piece));
-  ['pcsL', 'boxBox', 'tMinBox'].forEach(i => $(i).classList.toggle('hide', !piece));
+  ['pcsBox', 'oneBox', 'tMinBox'].forEach(i => $(i).classList.toggle('hide', !piece));
   $('resizeRow').classList.add('hide'); $('resizeMsg').textContent = ''; $('nSize').value = ''; $('decExNote').textContent = '';
-  $('packHint').textContent = (piece ? 'На всю партію: калькулятор сам поділить на кількість штук. ' : 'На один торт. ') + 'Заповнюйте лише те, що взяли. Приклад: рулон фольги коштує 120, у ньому 10 м, взяли 1 м — виходить 12. Ціна запам\'ятовується для всіх тортів і десертів. Різні коробки назвіть по-різному, наприклад «Коробка 30 см».';
-  savedUI(); rzUI(); renderParts(); renderPrices(); renderPack(); renderDec(); renderBoxes(); curUI(); calc();
+  $('packHint').textContent = (piece ? 'Коробку впишіть у два поля нижче: її ціна сама розділиться на штуки й увійде в собівартість. Решту пишіть на всю партію. ' : 'На один торт. ') + 'Заповнюйте лише те, що взяли. Приклад: рулон фольги коштує 120, у ньому 10 м, взяли 1 м — виходить 12. Ціна запам\'ятовується для всіх тортів і десертів. ' + (piece ? 'Коробки різні за розміром? Візьміть ту, яка найдорожча на одну штуку: тоді ціна штуки буде однакова для всіх коробок.' : 'Різні коробки назвіть по-різному, наприклад «Коробка 30 см».');
+  $('macHint').classList.toggle('hide', C.k !== 'macaron');
+  savedUI(); rzUI(); renderParts(); renderPrices(); renderPack(); renderDec(); curUI(); calc();
 }
 $('cName').addEventListener('input', e => { C.name = e.target.value; touch(); });
 $('cKind').addEventListener('change', e => { C.k = e.target.value; touch(); render(); });
@@ -895,29 +916,34 @@ let renP = null; /* частина, якій зараз міняють назв�
 function renderParts() {
   $('parts').innerHTML = C.rec.map((p, i) => `<details class="part box" data-p="${i}"${p.open ? ' open' : ''}>
     <summary><span class="pn">${esc(p.name || 'Без назви')}</span><b class="pc"></b></summary>
+    ${p === renP ? `<div class="renb"><label>Назва частини<input class="ren" maxlength="60" value="${esc(p.name)}" placeholder="наприклад, Ганаш кавовий"></label><button class="btn sm" data-renok>Готово</button></div>` : '<p class="pren"><button class="btn ghost sm" data-ren>✎ Змінити назву частини</button></p>'}
     <div class="items">${p.items.map((it, j) => `<div class="it" data-j="${j}">
       <input data-f="n" value="${esc(it.n)}" placeholder="Інгредієнт" aria-label="Інгредієнт">
       <input data-f="q" inputmode="decimal" value="${esc(it.q)}" placeholder="0" aria-label="Скільки">
       ${unitSel(it.u, 'data-f="u"', 'Одиниця')}
       <button class="x" data-del="${j}" aria-label="Прибрати інгредієнт">×</button><div class="ip"></div></div>`).join('')}</div>
-    ${p === renP ? `<div class="renb"><label>Назва частини<input class="ren" maxlength="60" value="${esc(p.name)}" placeholder="наприклад, Ганаш кавовий"></label><button class="btn sm" data-renok>Готово</button></div>` : ''}
-    <p class="pbtn"><button class="btn ghost sm" data-add>+ Інгредієнт</button><button class="btn ghost sm" data-ren>Змінити назву</button><button class="btn ghost sm" data-delp>Видалити всю частину</button>${i ? `<button class="btn ghost sm" data-up aria-label="Перемістити вище: ${esc(p.name)}">↑ Вище</button>` : ''}${i < C.rec.length - 1 ? `<button class="btn ghost sm" data-down aria-label="Перемістити нижче: ${esc(p.name)}">↓ Нижче</button>` : ''}</p>
+    ${C.mode === 'piece' ? `<div class="pyn"><label>На скільки штук вистачає цієї частини<input data-yn inputmode="decimal" value="${esc(p.yn || '')}" placeholder="на всі"></label><p class="small ynn"></p></div>` : ''}
+    <p class="pbtn"><button class="btn ghost sm" data-add>+ Інгредієнт</button><button class="btn ghost sm" data-delp>Видалити всю частину</button>${i ? `<button class="btn ghost sm" data-up aria-label="Перемістити вище: ${esc(p.name)}">↑ Вище</button>` : ''}${i < C.rec.length - 1 ? `<button class="btn ghost sm" data-down aria-label="Перемістити нижче: ${esc(p.name)}">↓ Нижче</button>` : ''}</p>
   </details>`).join('');
 }
 const eggWord = { egg: 'яйця', white: 'білка', yolk: 'жовтка' };
 const needTxt = (st, n) => st === 'noname' ? 'Впишіть назву продукту' : st === 'nopw' ? `Впишіть вагу 1 шт: ${n}` : `Впишіть ціну: ${n}`;
 function updParts() {
+  const share = partShare(C);
   document.querySelectorAll('#parts .part').forEach(el => {
     const p = C.rec[+el.dataset.p]; let c = 0, used = false, miss = 0;
     el.querySelectorAll('.it').forEach(row => {
       const it = p.items[+row.dataset.j], i = itemInfo(it), ip = row.querySelector('.ip'); c += i.c;
       if (i.st === 'empty') { ip.innerHTML = ''; return; } used = true;
-      if (i.st !== 'ok') { miss++; ip.innerHTML = `<button class="lnk strong" data-goprice>${esc(needTxt(i.st, it.n.trim()))}${i.st === 'noname' ? '' : ' ↓'}</button>` + (i.st === 'noprice' ? sameHtml(i.k) + chocHint(i.k) : ''); return; }
+      const many = eggKind(it.n) && it.u === 'шт' && num(it.q) >= 40 ? `<span class="same"><span class="small">Зараз це ${fmt(num(it.q))} штук.</span><button class="btn ghost sm" data-tog>Ні, це ${fmt(num(it.q))} грамів</button></span>` : '';
+      if (i.st !== 'ok') { miss++; ip.innerHTML = `<button class="lnk strong" data-goprice>${esc(needTxt(i.st, it.n.trim()))}${i.st === 'noname' ? '' : ' ↓'}</button>` + (i.st === 'noprice' ? sameHtml(i.k) + chocHint(i.k) : '') + many; return; }
       const pr = db.prices[i.k], u = priceU(i.k, it.n, it.u), ek = eggKind(it.n);
-      ip.innerHTML = `${ek && it.u !== 'шт' && u === 'шт' ? `≈ ${fmt(num(it.q) / pieceW(i.k, it.n), 1)} ${eggWord[ek]} ` : ''}= ${money(i.c, true)} <button class="lnk" data-goprice>ціна ${esc(pr.p)} за ${fmt(packW(pr, it.n, u), 1)} ${u} · змінити</button>`;
+      ip.innerHTML = `${ek && it.u !== 'шт' && u === 'шт' ? `≈ ${fmt(num(it.q) / pieceW(i.k, it.n), 1)} ${eggWord[ek]} ` : ''}= ${money(i.c, true)} <button class="lnk" data-goprice>ціна ${esc(pr.p)} за ${fmt(packW(pr, it.n, u), 1)} ${u} · змінити</button>${many}`;
     });
+    const k = share(p), yn = el.querySelector('.ynn');
+    if (yn) yn.textContent = k === 1 ? (num(p.yn) ? '' : 'Порожньо — рівно на всі штуки.') : k < 1 ? `На ваші ${fmt(num(C.f.pcs))} шт піде ${fmt(k * 100, 0)}% цієї частини${used && !miss ? `: ${money(c * k, true)} з ${money(c, true)}` : ''}.` : `На ${fmt(num(C.f.pcs))} шт цього не вистачить, треба зробити ${fmt(k, 2)} порції${used && !miss ? `: ${money(c * k, true)}` : ''}.`;
     el.classList.toggle('used', used);
-    el.querySelector('.pc').innerHTML = miss ? '<button class="lnk" data-gomiss>бракує цін ↓</button>' : used ? money(c, true) : 'порожньо';
+    el.querySelector('.pc').innerHTML = miss ? '<button class="lnk" data-gomiss>бракує цін ↓</button>' : used ? money(c * k, true) : 'порожньо';
   });
 }
 $('parts').addEventListener('input', e => {
@@ -928,7 +954,7 @@ $('parts').addEventListener('change', e => {
   const t = e.target, row = t.closest('.it'); if (!row) return;
   const it = C.rec[+t.closest('.part').dataset.p].items[+row.dataset.j];
   if (t.dataset.f === 'u') it.u = t.value;
-  else if (t.dataset.f === 'n') { if (!eggKind(it.n) || num(it.q) || it.u === 'шт') return; it.u = 'шт'; row.querySelector('select').value = it.u; }
+  else if (t.dataset.f === 'n') { if (autoU(it.n) !== 'шт' || num(it.q) || it.u === 'шт') return; it.u = 'шт'; row.querySelector('select').value = it.u; }
   else return;
   touch(); renderPrices(); calc();
 });
@@ -942,11 +968,12 @@ function goMiss(o) {
   if (o.st === 'noname') { C.rec[o.pi].open = true; renderParts(); updParts(); const r = document.querySelector(`#parts [data-p="${o.pi}"] [data-j="${o.j}"]`); flashTo(r, r && r.querySelector('[data-f=n]')); return; }
   const r = $('prices').querySelector(`[data-k="${CSS.escape(o.k)}"]`); flashTo(r, r && r.querySelector(o.st === 'nopw' ? '[data-f=pw]' : '[data-f=p]'));
 }
-const redo = c => { if (C === c && S.v === 'calc') { renderParts(); renderPrices(); renderPack(); renderDec(); renderBoxes(); calc(); touch(); } else { c.u = Date.now(); store(); cloudPush(); rerows(); } };
+const redo = c => { if (C === c && S.v === 'calc') { renderParts(); renderPrices(); renderPack(); renderDec(); calc(); touch(); } else { c.u = Date.now(); store(); cloudPush(); rerows(); } };
 $('parts').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const el = b.closest('.part'), pi = +el.dataset.p, p = C.rec[pi], c = C;
   if (b.hasAttribute('data-gomiss')) { e.preventDefault(); const m = compute(C).miss.find(m => p.items.some(it => num(it.q) && pkey(it.n) === m.k)); if (m) goMiss(m); return; }
+  if (b.hasAttribute('data-tog')) { p.items[+b.closest('.it').dataset.j].u = 'г'; redo(c); return; }
   if (b.dataset.same) { takeSame(pkey(p.items[+b.closest('.it').dataset.j].n), b.dataset.same); return; }
   if (b.hasAttribute('data-goprice')) { const j = +b.closest('.it').dataset.j, i = itemInfo(p.items[j]); goMiss({ st: i.st, k: i.k, pi, j }); return; }
   if (b.dataset.del !== undefined) {
@@ -959,7 +986,7 @@ $('parts').addEventListener('click', e => {
     const ins = document.querySelectorAll(`#parts [data-p="${pi}"] [data-f=n]`); ins[ins.length - 1].focus();
   } else if (b.hasAttribute('data-up') || b.hasAttribute('data-down')) {
     const to = pi + (b.hasAttribute('data-up') ? -1 : 1); c.rec.splice(to, 0, c.rec.splice(pi, 1)[0]); redo(c); flashTo(document.querySelector(`#parts [data-p="${to}"]`));
-  } else if (b.hasAttribute('data-ren')) renP === p ? renameEnd() : renamePart(p);
+  } else if (b.hasAttribute('data-ren')) renamePart(p);
   else if (b.hasAttribute('data-renok')) renameEnd();
 });
 function renamePart(p) {
@@ -967,6 +994,7 @@ function renamePart(p) {
 }
 function renameEnd() { renP = null; renderParts(); updParts(); }
 $('parts').addEventListener('input', e => {
+  if (e.target.hasAttribute('data-yn')) { const p = C.rec[+e.target.closest('.part').dataset.p]; if (num(e.target.value)) p.yn = e.target.value; else delete p.yn; edit(); return; }
   if (!e.target.classList.contains('ren')) return; const el = e.target.closest('.part'), p = C.rec[+el.dataset.p];
   p.name = e.target.value; el.querySelector('.pn').textContent = p.name || 'Без назви'; touch();
 });
@@ -993,8 +1021,8 @@ function takeSame(k, name) {
 
 /* 2. Ціни */
 function used() {
-  const m = new Map();
-  C.rec.forEach(p => p.items.forEach(it => { const n = it.n.trim(), k = pkey(n); if (!n || !num(it.q)) return; if (!m.has(k)) m.set(k, { k, n, its: [] }); m.get(k).its.push(it); }));
+  const m = new Map(), share = partShare(C);
+  C.rec.forEach(p => p.items.forEach(it => { const n = it.n.trim(), k = pkey(n); if (!n || !num(it.q)) return; if (!m.has(k)) m.set(k, { k, n, its: [], sh: [] }); m.get(k).its.push(it); m.get(k).sh.push(share(p)); }));
   return [...m.values()];
 }
 function renderPrices() {
@@ -1016,11 +1044,11 @@ function updPrices() {
   document.querySelectorAll('#prices .pr').forEach(el => {
     const x = l.get(el.dataset.k); if (!x) return;
     const inf = x.its.map(itemInfo), bad = inf.find(i => i.st !== 'ok'), ek = eggKind(x.n), u = priceU(x.k, x.n, x.its[0].u), pw = pieceW(x.k, x.n);
-    const by = {}; x.its.forEach(it => by[it.u] = (by[it.u] || 0) + num(it.q));
-    const pcs = x.its.reduce((s, it) => s + conv(num(it.q), it.u, 'шт', pw), 0);
-    el.querySelector('.q').textContent = 'у рецепті ' + Object.entries(by).map(([u, q]) => fmt(q, 1) + ' ' + u).join(' + ') + (ek && u === 'шт' && (by['г'] || by['мл']) ? ` ≈ ${fmt(pcs, 1)} ${eggWord[ek]}` : '');
+    const by = {}; x.its.forEach((it, i) => by[it.u] = (by[it.u] || 0) + num(it.q) * x.sh[i]);
+    const pcs = x.its.reduce((s, it, i) => s + conv(num(it.q) * x.sh[i], it.u, 'шт', pw), 0);
+    el.querySelector('.q').textContent = (x.sh.some(k => k !== 1) ? `на ${fmt(num(C.f.pcs))} шт ` : 'у рецепті ') + Object.entries(by).map(([u, q]) => fmt(q, 1) + ' ' + u).join(' + ') + (ek && u === 'шт' && (by['г'] || by['мл']) ? ` ≈ ${fmt(pcs, 1)} ${eggWord[ek]}` : '');
     el.classList.toggle('need', !!bad);
-    el.querySelector('.c').innerHTML = bad ? `${esc(needTxt(bad.st, x.n))}${bad.st === 'noprice' ? '<br><span class="small">Дістався безкоштовно? Поставте 0.</span>' + sameHtml(x.k) + chocHint(x.k) : ''}` : '= ' + money(inf.reduce((s, i) => s + i.c, 0), true);
+    el.querySelector('.c').innerHTML = bad ? `${esc(needTxt(bad.st, x.n))}${bad.st === 'noprice' ? '<br><span class="small">Дістався безкоштовно? Поставте 0.</span>' + sameHtml(x.k) + chocHint(x.k) : ''}` : '= ' + money(inf.reduce((s, i, j) => s + i.c * x.sh[j], 0), true);
   });
 }
 const setP = (k, o) => { const n = (used().find(x => x.k === k) || { n: k, its: [{ u: 'г' }] }); const u = priceU(k, n.n, n.its[0].u); db.prices[k] = { p: '', w: '', ...(db.prices[k] || {}), u, ...o, t: Date.now() }; };
@@ -1121,7 +1149,9 @@ function calc() {
   $('decTotal').textContent = D.total ? money(D.total) : '—';
   $('decBreak').textContent = [D.mat && `матеріали ${money(D.mat)}`, D.mk && `націнка ${money(D.mk)}`, D.ship && `доставка ${money(D.ship)}`, D.make && `робота ${money(D.make)}`, D.log && `замовити й забрати ${money(D.log)}`].filter(Boolean).join(' · ');
   $('cKg').placeholder = r.grams ? fmt(r.grams / 1000 / r.N, 2) : 'зважте готовий торт';
-  $('kgNote').textContent = piece ? (r.pcs ? (r.grams ? `Одна штука ≈ ${fmt(r.grams / r.pcs)} г.` : '') : 'Впишіть кількість, щоб побачити ціну за штуку.') : num(f.cKg) ? '' : r.grams ? `Поки рахую за сумою продуктів: ${fmt(r.grams / 1000 / r.N, 2)} кг. Готовий торт трохи легший, тому краще зважте його і впишіть точну вагу.` : 'Зважте готовий торт. Якщо залишити порожнім, калькулятор порахує вагу за продуктами.';
+  $('pcsNote').textContent = r.pcs ? (r.grams ? `Одна штука ≈ ${fmt(r.grams / r.pcs)} г за вагою продуктів.` : '') : 'Впишіть кількість, щоб побачити ціну за штуку.';
+  boxUI(r);
+  $('kgNote').textContent = num(f.cKg) ? '' : r.grams ? `Поки рахую за сумою продуктів: ${fmt(r.grams / 1000 / r.N, 2)} кг. Готовий торт трохи легший, тому краще зважте його і впишіть точну вагу.` : 'Зважте готовий торт. Якщо залишити порожнім, калькулятор порахує вагу за продуктами.';
 
   /* чого бракує */
   const chk = used().filter(x => (db.prices[x.k] || {}).chk);
@@ -1131,54 +1161,49 @@ function calc() {
   const uName = piece ? '1 шт' : '1 кг', one = r.N > 1 ? ' одного торта' : '';
   $('totH').textContent = bad ? 'Поки що, без цін, яких бракує' : 'Повна собівартість' + one;
   $('cTotal').textContent = r.has ? money(r.total) : '—';
-  $('cUnit').innerHTML = !r.has ? 'Впишіть рецепт у кроці 1, і тут з\'явиться результат.' : bad ? '<b class="bad">Це ще не остаточна сума.</b>' : [r.unit ? `${uName}${D.total ? ' без декору' : ''}: <b>${money(r.base / r.unit, true)}</b>` : '', D.total ? `${piece ? 'Десерти' : 'Торт'}: ${money(r.base)} + декор ${money(D.total)}` : ''].filter(Boolean).join('<br>');
+  $('cUnit').innerHTML = !r.has ? '' : bad ? '<b class="bad">Це ще не остаточна сума.</b>' : [r.unit ? `${uName}${D.total ? ' без декору' : ''}: <b>${money(r.base / r.unit, true)}</b>` : '', D.total ? `${piece ? 'Десерти' : 'Торт'}: ${money(r.base)} + декор ${money(D.total)}` : ''].filter(Boolean).join('<br>');
   const rows = [['Продукти', r.food], [piece ? 'Упаковка на партію' : 'Упаковка', r.pk], ['Світло, газ, вода', r.elN], ['Мій час', r.work], ['Щомісячні витрати', r.over], ['Техніка', r.am], ['Навчання', r.edu], ['Декор', D.total]].filter(([, v]) => v);
   $('cTab').tBodies[0].innerHTML = r.has ? rows.map(([n, v]) => `<tr><td>${n}<div class="bar" style="width:${Math.round(v / r.total * 100)}%"></div></td><td class="n">${money(v)}</td><td class="n small">${fmt(v / r.total * 100, 0)}%</td></tr>`).join('') : '';
   $('cOnlyFood').textContent = r.has && !bad && r.food ? `Самі продукти — це ${money(r.food)}, лише ${fmt(r.food / r.total * 100, 0)}% справжньої собівартості.` : '';
 
-  const okP = r.has && !bad, tax = r.sell * r.tx, gain = r.sell - r.total - tax, taxT = r.tx ? `Податок ${fmt(r.tx * 100, 1)}%: ${money(tax)}. ` : '';
-  const cakeP = D.total ? `<br>${piece ? 'Десерти' : 'Торт'}: ${money(r.base * r.k)}${r.unit ? ` (${money(r.base * r.k / r.unit, true)} за ${uName})` : ''}<br>Декор: ${money(D.total * r.k)}` : r.unit ? `<br>За ${uName}: <b>${money(r.price / r.unit, true)}</b>` : '';
+  const okP = r.has && !bad, tax = r.sell * r.tx, gain = r.sell - r.total - tax, taxT = r.tx ? `Податок ${fmt(r.tx * 100, 1)}%: ${money(tax)}. ` : '', dec = D.total * r.k;
   const botKg = r.unit ? r.base * r.k / r.unit : 0, low = r.my && r.my < botKg * .98; /* різниця в кілька гривень — не привід лякати */
-  $('cPrice').innerHTML = !r.has ? '' : bad ? `<div class="opt need"><b>Ціну покажу, коли будуть усі ціни продуктів.</b><br>Бракує: ${esc(r.miss.map(m => m.n || 'продукт без назви').join(', '))}.</div>`
-    : !r.my ? `<div class="opt best"><b>Ціна${one}: ${money(r.price)}</b>${cakeP}<br><span class="small">Націнка ${fmt(r.mp, 1)}%. ${taxT}Ваш прибуток понад усі витрати: ${money(gain)}</span></div>`
-    : `<div class="opt best"><b>Ціна${one}: ${money(r.sell)}</b><br>${money(r.my, true)} за 1 кг × ${fmt(r.kg, 2)} кг${D.total ? ` = ${money(r.my * r.kg)}<br>Декор: ${money(D.total * r.k)}` : ''}<br><span class="small">${taxT}${gain >= 0 ? `Ваш прибуток понад усі витрати: ${money(gain)}.` : ''}${num(f.cKg) ? '' : ' Вага тут за сумою продуктів. Зважте готовий торт і впишіть її вище, щоб ціна була точною.'}</span></div>`
-      + (gain < 0 ? `<div class="opt need" id="myLow"><b>За такою ціною ви працюєте в мінус: ${money(-gain)}.</b><br>Щоб покрити витрати й отримати націнку ${fmt(r.mp, 1)}%, потрібно ${money(botKg, true)} за 1 кг.</div>`
-        : low ? `<div class="opt need" id="myLow"><b>Ваша ціна нижча, ніж порахував бот.</b><br>Витрати вона покриває, але для націнки ${fmt(r.mp, 1)}% потрібно ${money(botKg, true)} за 1 кг.</div>`
-        : `<div class="opt" id="myOk"><span class="small">Ваша ціна покриває всі витрати. Для порівняння: з націнкою ${fmt(r.mp, 1)}% цей торт коштував би ${money(botKg, true)} за 1 кг.</span></div>`);
+  const perPc = piece && r.pcs > 0, all = `Усі ${fmt(r.pcs)} шт разом: <b>${money(r.sell)}</b>`;
+  $('pH').textContent = perPc ? 'Ціна за 1 штуку' : piece ? 'Ціна всієї партії' : 'Ціна' + (one || ' торта');
+  $('pBig').textContent = okP ? money(perPc ? r.sell / r.pcs : r.sell, perPc) : '—';
+  $('pSub').innerHTML = !r.has ? 'Впишіть рецепт у кроці 1, і тут з\'явиться ціна.' : bad ? 'Ціну покажу, коли впишете ціни, яких бракує.'
+    : piece ? (perPc ? all + (dec ? `, з них декор ${money(dec)}` : '') : '<b class="bad">Угорі впишіть, скільки штук виходить, і тут буде ціна за штуку.</b>')
+    : (r.unit ? `<b>${money(kgPrice(r), true)} за 1 кг</b> × ${fmt(r.kg, 2)} кг` : '') + (dec ? ` = ${money(r.sell - dec)}<br>Декор окремо: ${money(dec)}` : '');
+  $('pGain').textContent = !okP ? '' : (gain >= 0 ? `Ваш прибуток понад усі витрати${piece ? ' з усієї партії' : ''}: ${money(gain)}. ` : '') + taxT + (r.my && !num(f.cKg) ? 'Вага тут за сумою продуктів. Зважте готовий торт і впишіть її вище, щоб ціна була точною.' : r.my ? '' : `Націнка ${fmt(r.mp, 1)}%.`);
+  $('cPrice').innerHTML = !okP || !r.my ? '' : gain < 0 ? `<div class="opt need" id="myLow"><b>За такою ціною ви працюєте в мінус: ${money(-gain)}.</b><br>Щоб покрити витрати й отримати націнку ${fmt(r.mp, 1)}%, потрібно ${money(botKg, true)} за 1 кг.</div>`
+    : low ? `<div class="opt need" id="myLow"><b>Ваша ціна нижча, ніж порахував бот.</b><br>Витрати вона покриває, але для націнки ${fmt(r.mp, 1)}% потрібно ${money(botKg, true)} за 1 кг.</div>`
+    : `<div class="opt" id="myOk"><span class="small">Ваша ціна покриває всі витрати. Для порівняння: з націнкою ${fmt(r.mp, 1)}% цей торт коштував би ${money(botKg, true)} за 1 кг.</span></div>`;
   const lines = [];
-  if (piece) {
-    const per = r.pcs ? r.total / r.pcs : 0; let oP = 0, oC = 0, oR = 0, oB = 0;
-    $('boxList').querySelectorAll('.bx').forEach(row => {
-      const o = C.boxes[+row.dataset.i], n = num(o.n), cnt = num(o.c), t = row.querySelector('.bxr');
-      if (!n || !per || !okP) { t.textContent = n && r.has ? (bad ? 'Спершу впишіть ціни, яких бракує.' : 'Впишіть, скільки штук виходить з рецепта.') : ''; return; }
-      const cost = n * per + num(o.p), pr = cost * r.k, full = Math.floor(r.pcs / n), rest = Math.round((r.pcs - full * n) * 10) / 10;
-      t.innerHTML = `Собівартість коробки: ${money(cost, true)}<br><b>Ціна коробки: ${money(pr, true)}</b> (${money(pr / n, true)} за штуку)<br><span class="small">${full ? `З партії ${fmt(r.pcs)} шт: ${pl(full, 'коробка', 'коробки', 'коробок')}${rest ? `, залишиться ${fmt(rest)} шт` : ''}` : `У партії лише ${fmt(r.pcs)} шт, на одну коробку не вистачає`}</span>`;
-      if (num(o.p) || cnt) lines.push(`Коробка ${fmt(n)} шт: собівартість ${money(cost, true)}, ціна ${money(pr, true)}${cnt ? ` × ${fmt(cnt)} = ${money(pr * cnt)}` : ''}`);
-      if (cnt) { oP += n * cnt; oC += cost * cnt; oR += pr * cnt; oB += cnt; }
-    });
-    const bt = oP && r.pcs ? Math.ceil(oP / r.pcs - 1e-9) : 0;
-    $('boxOrder').innerHTML = oB ? `<b>Замовлення: ${pl(oB, 'коробка', 'коробки', 'коробок')}, ${fmt(oP)} шт</b><br>Собівартість: ${money(oC)}<br><b>Ціна для клієнта: ${money(oR)}</b><br><span class="small">Треба спекти ${pl(bt, 'партію', 'партії', 'партій')} по ${fmt(r.pcs)} шт${bt * r.pcs > oP ? `, залишиться ${fmt(bt * r.pcs - oP)} шт` : ''}.</span>` : '';
-    if (oB) lines.push(`Замовлення: ${oB} кор., ${fmt(oP)} шт, ціна ${money(oR)}`);
-  }
   const cN = piece ? 0 : num(f.cakeN);
   $('cakeOrder').innerHTML = cN > 1 && okP ? `<b>Замовлення: ${pl(cN, 'торт', 'торти', 'тортів')} × ${money(r.sell)} = ${money(r.sell * cN)}</b><br><span class="small">Собівартість усіх: ${money(r.total * cN)}.</span>` : '';
   if (cN > 1 && okP) lines.push(`Замовлення: ${pl(cN, 'торт', 'торти', 'тортів')} × ${money(r.sell)} = ${money(r.sell * cN)}`);
-  out = [`${C.name.trim() || kindName(C.mode, C.k)}: собівартість, ${piece ? fmt(r.pcs) + ' шт' : fmt(r.kg, 2) + ' кг'}`,
+  out = [`${C.name.trim() || kindName(C.mode, C.k)}: ${piece ? fmt(r.pcs) + ' шт' : fmt(r.kg, 2) + ' кг'}`,
+    okP ? (perPc ? `Ціна за 1 шт: ${money(r.sell / r.pcs, true)}, усі разом: ${money(r.sell)}` : `Ціна: ${money(r.sell)}${r.unit ? ` (${money(kgPrice(r), true)} за 1 кг${dec ? ` + декор ${money(dec)}` : ''})` : ''}`) : '',
+    okP ? 'Собівартість:' : '',
     bad ? `НЕПОВНИЙ РОЗРАХУНОК, бракує цін: ${r.miss.map(m => m.n || 'продукт без назви').join(', ')}` : '',
     ...rows.map(([n, v]) => `${n}: ${money(v)}`), bad ? `Поки що: ${money(r.total)}` : `Разом${one}: ${money(r.total)}`,
-    okP && r.unit ? `${uName}${D.total ? ' без декору' : ''}: ${money(r.base / r.unit, true)}` : '',
-    okP ? `Ціна: ${money(r.sell)}${r.unit && !D.total ? ` (${money(r.sell / r.unit, true)} за ${uName})` : ''}` : '', ...lines].filter(Boolean).join('\n');
+    okP && r.unit ? `Собівартість ${uName}${D.total ? ' без декору' : ''}: ${money(r.base / r.unit, true)}` : '', ...lines].filter(Boolean).join('\n');
 }
 $('missBox').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; b.dataset.c !== undefined ? goMiss({ st: 'noprice', k: b.dataset.c }) : goMiss(compute(C).miss[+b.dataset.m]); });
-function renderBoxes() {
-  if (C.mode !== 'piece') return;
-  $('boxList').innerHTML = C.boxes.map((o, i) => `<div class="bx" data-i="${i}"><div class="bxi">
-    <label>У коробці, шт<input data-f="n" inputmode="decimal" value="${esc(o.n)}" placeholder="12"></label><label>Ціна коробки, ${esc(cur().sym || 'сума')}<input data-f="p" inputmode="decimal" value="${esc(o.p)}" placeholder="0"></label>
-    <button class="x" data-del aria-label="Прибрати коробку">×</button><label class="bxc">Скільки таких коробок замовили<input data-f="c" inputmode="decimal" value="${esc(o.c)}" placeholder="0"></label></div><p class="bxr"></p></div>`).join('');
+/* коробка для десертів: у собівартості, без доплати зверху */
+function boxUI(r) {
+  if (!r.piece) return; const f = C.f, p = num(f.bxP), n = num(f.bxN), old = C.pack.find(o => pkey(o.n) === OLDBOX && num(o.q));
+  const was = p || old ? [] : arr(C.boxes).filter(o => num(o.p));
+  $('bxNote').innerHTML = p && old ? '<b class="bad">Коробку пораховано двічі: тут і нижче в рядку «Коробка на всю партію».</b> <button class="lnk" data-oldbox>Прибрати рядок нижче</button>'
+    : p ? (n && r.pcs ? `На 1 штуку ${money(p / n, true)}, на всі ${fmt(r.pcs)} шт ${money(boxCost(C), true)}. Уже в собівартості.` : `Рахую одну коробку на всю партію: ${money(p, true)}.`)
+    : old ? 'Коробку вже пораховано нижче, у рядку «Коробка на всю партію».'
+    : was.map((o, i) => `<button class="lnk" data-wasbox="${C.boxes.indexOf(o)}">Узяти вашу коробку: ${esc(o.p)} за ${esc(o.n || '?')} шт</button>`).join('<br>');
 }
-$('boxList').addEventListener('input', e => { const r = e.target.closest('.bx'); if (!r) return; C.boxes[+r.dataset.i][e.target.dataset.f] = e.target.value; edit(); });
-$('boxList').addEventListener('click', e => { if (!e.target.closest('[data-del]')) return; C.boxes.splice(+e.target.closest('.bx').dataset.i, 1); renderBoxes(); edit(); });
-$('boxAdd').addEventListener('click', () => { C.boxes.push({ n: '', p: '', c: '' }); renderBoxes(); edit(); });
+$('bxNote').addEventListener('click', e => {
+  const b = e.target.closest('button'), c = C; if (!b) return;
+  if (b.dataset.wasbox !== undefined) { const o = c.boxes[+b.dataset.wasbox]; c.f.bxP = o.p; c.f.bxN = o.n; touch(); render(); return; }
+  const i = c.pack.findIndex(o => pkey(o.n) === OLDBOX), o = c.pack.splice(i, 1)[0]; redo(c); toast('Рядок прибрано.', () => { c.pack.splice(i, 0, o); redo(c); });
+});
 $('cCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(out); toast('Скопійовано.'); } catch (e) { toast('Не вдалося скопіювати.'); } });
 
 /* інший розмір = новий окремий розрахунок */
