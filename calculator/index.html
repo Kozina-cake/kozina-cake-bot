@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Перерахунок форм</title>
-<meta name="claude:search" content="Калькулятор для кондитерів: перерахунок рецепта торта з однієї форми на іншу, підбір форми під потрібну вагу торта, перехід з круглої форми на квадратну чи прямокутну, скільки тіста класти в паперові форми для паски, вагу торта за кількістю гостей, кількість коржів і крему на торт. Розрахунки можна зберегти під назвою. Мобільна сторінка з вкладками, малинові акценти і схеми форм у масштабі.">
+<meta name="claude:search" content="Калькулятор для кондитерів: перерахунок рецепта торта з однієї форми на іншу, підбір форми під потрібну вагу торта, перехід з круглої форми на квадратну чи прямокутну, скільки тіста класти в паперові форми для паски, вагу торта за кількістю гостей, кількість коржів і крему на торт. Інша кількість коржів або висота торта: скільки тіста й кожного інгредієнта. Рецепти зберігаються під назвою, з видами й пошуком. Мобільна сторінка, малинові акценти і схеми форм у масштабі.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -22,9 +22,6 @@ header{padding:20px 0 8px}
 h1{font:700 clamp(28px,7vw,40px)/1.05 Unbounded,system-ui,sans-serif;margin:0 0 6px}
 h2{font:600 19px/1.2 Unbounded,system-ui,sans-serif;margin:0 0 12px}
 header p{margin:0;color:var(--mute)}
-nav{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0}
-nav button{flex:1 1 auto;border:2px solid var(--acc);background:transparent;color:var(--acc);border-radius:999px;padding:0 16px;min-height:44px;font:800 15px Manrope,sans-serif;cursor:pointer}
-nav button[aria-selected=true]{background:var(--acc);color:var(--on-acc)}
 section{display:none}section.on{display:block}
 .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
@@ -59,94 +56,160 @@ tr.sec td{font-weight:800;padding-top:14px}
 .qty span{min-width:24px;text-align:center;font-weight:800}
 .hide{display:none}
 summary{cursor:pointer;min-height:28px;font-size:17px}
-#svMsg:empty{display:none}
-@media(prefers-reduced-motion:no-preference){nav button,.seg button{transition:background .15s}}
+@media(prefers-reduced-motion:no-preference){.h3{font-size:16px}h2.step{font-size:21px;margin:22px 0 8px}
+.go{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px 16px;min-height:60px;cursor:pointer;font:16px Manrope,sans-serif}
+.go b{display:block;font-size:17px;font-weight:800}.go small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.go i{font:800 26px/1 Manrope,sans-serif;color:var(--acc);flex:none}
+.go.big3{border-color:var(--acc);background:var(--soft);min-height:92px}.go.big3 b{font:600 20px/1.2 Unbounded,system-ui,sans-serif}
+.backl{border:0;background:none;color:var(--acc);font:800 16px Manrope,sans-serif;min-height:44px;padding:0;margin:10px 0 0;cursor:pointer;text-align:left}
+.btn.sm{min-height:40px;padding:0 12px;font-size:14px;border-width:1.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;min-height:40px;padding:0 12px;font:600 14px Manrope,sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:800}
+.gh{font:800 14px Manrope,sans-serif;color:var(--mute);margin:10px 0 0}
+.sv{border:1.5px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.svr{display:flex;align-items:stretch}
+.svo{flex:1;border:0;background:none;color:var(--ink);text-align:left;padding:12px 4px 12px 14px;cursor:pointer;font:16px/1.4 Manrope,sans-serif;overflow-wrap:anywhere}
+.svo b{display:block}.svo span{display:block;font-size:14px;color:var(--mute)}.svo span.to{color:var(--acc);font-weight:800}
+.svm{flex:none;width:52px;border:0;background:none;color:var(--acc);font:800 22px Manrope,sans-serif;cursor:pointer}
+.mn{display:grid;gap:8px;padding:4px 12px 12px}
+.ngr{margin:8px 0 0;display:flex;gap:8px;align-items:center}.ngr input{margin:0;flex:1}.ngr .btn{flex:none}
+.ok{margin:10px 0 0;font-size:14px;font-weight:700;color:var(--mute)}.ok:empty{display:none}
+.need{border:2px solid var(--acc);background:var(--soft)}.need p{margin:0 0 6px}.need p:last-child{margin:0}
+.lnk{border:0;background:none;padding:6px 0;color:var(--acc);font:700 15px Manrope,sans-serif;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.tx{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.tx summary{color:var(--acc);font-weight:800;font-size:16px;min-height:36px}
+.fromto{font-weight:800}
+tr.sec select{display:inline-block;width:auto;max-width:100%;min-height:40px;margin:6px 0 0;padding:6px 8px;font-size:14px;font-weight:600}
+.eggT{margin-top:4px;border:1.5px solid var(--acc);background:transparent;color:var(--acc);border-radius:10px;min-height:34px;padding:0 10px;font:700 13px Manrope,sans-serif;cursor:pointer}
+#toast{position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:9;max-width:608px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-weight:600;font-size:15px}
+#toast button{flex:none;border:1.5px solid currentColor;background:none;color:inherit;border-radius:10px;min-height:40px;padding:0 12px;font:800 14px Manrope,sans-serif;cursor:pointer}
+#toast{pointer-events:none}#toast button{pointer-events:auto}#vRec,#vTool,#vList{padding-bottom:70px}
+#toast.hide,section .hide,.box.hide,.res.hide{display:none}
+@media(prefers-reduced-motion:no-preference){.seg button{transition:background .15s}}
+#vRec .row{align-items:end}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>.tg-back{display:inline-block;margin:14px 0 0;color:var(--acc);font:800 15px Manrope,sans-serif;text-decoration:none;min-height:44px;line-height:44px}html.in-tg .tg-back{display:none}</style>
 </head>
 <body>
 <main>
-<script>(function(){var t=window.Telegram&&Telegram.WebApp;if(!t||!t.initData)return;document.documentElement.classList.add('in-tg');t.ready();t.expand();t.BackButton.show();t.BackButton.onClick(function(){location.href='../'})})()</script>
+<script>
+window.__back = function () { location.href = '../'; };
+(function(){var t=window.Telegram&&Telegram.WebApp;if(!t||!t.initData)return;document.documentElement.classList.add('in-tg');t.ready();t.expand();t.BackButton.show();t.BackButton.onClick(function(){window.__back()})})()
+</script>
+<div id="fatal" class="need box hide" role="alert">
+<p><b>Сторінка не змогла відкритися.</b> Ваші розрахунки не стерті, вони лишились на цьому пристрої. Закрийте бот і відкрийте знову. Якщо не допомогло, натисніть кнопку нижче і надішліть скопійований текст Людмилі.</p>
+<p><button class="btn" id="fatalCopy">Скопіювати мої дані</button></p>
+</div>
+
+<section id="vHome">
 <a class="tg-back" href="../">← Меню</a>
 <header>
 <h1>Перерахунок форм</h1>
-<p>Помічник кондитера: рецепт, вага, коржі і крем, форма, паска</p>
+<p>Інша форма, інша кількість коржів чи висота торта. Рецепт вписуєте один раз, далі він зберігається.</p>
 </header>
-<details class="box" id="sv">
-<summary><b>Мої розрахунки</b> <span class="small" id="svCount"></span></summary>
-<p class="small">Збережіть те, що зараз введено у всіх вкладках, щоб потім відкрити одним натисканням. Зберігається на цьому телефоні.</p>
-<div class="row" style="align-items:end">
-<label>Назва<input id="svName" placeholder="Шоколадний 18 см" maxlength="60"></label>
-<div><button class="btn" id="svSave" style="width:100%">Зберегти</button></div>
+<div class="opts">
+<button class="go big3" id="hNew"><span><b>Перерахувати рецепт</b><small>з 16 на 18 см, з 3 коржів на 2, нижчий або вищий торт</small></span><i>›</i></button>
+<button class="go big3" id="hList"><span><b>🔍 Мої розрахунки</b><small id="hAll"></small></span><i>›</i></button>
 </div>
-<p class="small" id="svMsg" aria-live="polite"></p>
-<div id="svList"></div>
-</details>
-
-<nav role="tablist">
-<button role="tab" data-t="recipe" aria-selected="true">Рецепт на іншу форму</button>
-<button role="tab" data-t="weight" aria-selected="false">Торт на вагу</button>
-<button role="tab" data-t="layers" aria-selected="false">Коржі і крем</button>
-<button role="tab" data-t="square" aria-selected="false">Кругла ↔ квадратна</button>
-<button role="tab" data-t="paska" aria-selected="false">Паска</button>
-</nav>
-
-<!-- 1. Рецепт -->
-<section id="recipe" class="on">
-<div class="box">
-<h2>Мій рецепт на форму</h2>
-<div class="row">
-<label>Форма<select id="r1s"><option value="r">Кругла</option><option value="q">Квадратна</option><option value="p">Прямокутна</option></select></label>
-<label class="d1">Діаметр, см<input id="r1a" inputmode="decimal" value="16"></label>
-<label class="d2 hide">Друга сторона, см<input id="r1b" inputmode="decimal" value=""></label>
-<label>Висота, см<input id="r1h" inputmode="decimal" value="" placeholder="та сама"></label>
+<h2 class="h3" style="margin:24px 0 10px">Інші калькулятори</h2>
+<div class="opts">
+<button class="go" data-tool="weight"><span><b>Торт на вагу</b><small>яка форма потрібна на 3 кг або на 20 гостей</small></span><i>›</i></button>
+<button class="go" data-tool="layers"><span><b>Коржі і крем</b><small>висота торта, скільки крему, точно під вагу</small></span><i>›</i></button>
+<button class="go" data-tool="square"><span><b>Кругла ↔ квадратна</b><small>яка форма такої самої площі</small></span><i>›</i></button>
+<button class="go" data-tool="paska"><span><b>Паска</b><small>скільки тіста класти у форму</small></span><i>›</i></button>
 </div>
-</div>
-<div class="box">
-<h2>Потрібно на форму</h2>
-<div class="row">
-<label>Форма<select id="r2s"><option value="r">Кругла</option><option value="q">Квадратна</option><option value="p">Прямокутна</option></select></label>
-<label class="d1">Діаметр, см<input id="r2a" inputmode="decimal" value="20"></label>
-<label class="d2 hide">Друга сторона, см<input id="r2b" inputmode="decimal" value=""></label>
-<label>Висота, см<input id="r2h" inputmode="decimal" value="" placeholder="та сама"></label>
-</div>
-<p class="small">Висоту можна не заповнювати, якщо вона не змінюється.</p>
-</div>
-<div class="res">
-<svg class="pic" id="rPic" aria-label="Схема форм у масштабі"></svg>
-<p>Рецепт помножити на</p>
-<div class="big" id="rK">×1,56</div>
-<p class="small" id="rNote"></p>
-</div>
-<div class="box">
-<h2>Вставте рецепт</h2>
-<label>Кожен інгредієнт з нового рядка. Частини рецепта (бісквіт, крем, вставка) пишіть окремим рядком; якщо частина на інший діаметр, допишіть, наприклад, «(діаметр 14 см)»
-<textarea id="rText">Бісквіт (діаметр 16 см)
-4 яйця
-150 г цукру
-120 г борошна
-30 г какао
-Вставка (діаметр 14 см)
-190 г пюре малини
-80 г цукру
-3,5 г пектину
-Крем
-400 г вершкового сиру
-150 г вершків 33%
-60 г цукрової пудри</textarea></label>
-<p class="small">Це приклад. Зітріть його і вставте свій рецепт. Вставка, меншa за торт, автоматично збільшується так, щоб лишалась на стільки ж сантиметрів меншою. Діаметр кожної частини можна змінити в таблиці нижче.</p>
-<table id="rTab"><thead><tr><th>Інгредієнт</th><th class="n">Було</th><th class="n">Стало</th></tr></thead><tbody></tbody></table>
-<div class="res" id="rW" style="margin-top:14px"></div>
-<div style="margin-top:14px">
-<p style="margin-top:14px"><button class="btn ghost" id="rCopy">Скопіювати новий рецепт текстом</button></p>
-<p class="small" style="margin:6px 0 0">Копіює готовий рецепт з новими грамами. Потім натисніть «Вставити» в Нотатках, у Telegram (наприклад, у «Збережене») чи в переписці, і рецепт буде у вас під рукою.</p>
-<p class="small" id="rCopied" aria-live="polite"></p>
-</div>
-<p style="margin-top:14px"><button class="btn ghost" id="rToW">Підібрати форму під іншу вагу</button></p>
-</div>
+<p class="small" id="cloudNote"></p>
+<p style="margin:24px 0 0;text-align:center;color:var(--mute);font-size:14px">Хочете навчитися більшого? <a href="../courses/" style="color:var(--acc)">Мої курси</a></p>
 </section>
 
+<section id="vList">
+<button class="backl" data-back></button>
+<header><h1>Мої розрахунки</h1></header>
+<p><button class="btn" id="listNew">+ Новий рецепт</button></p>
+<div id="find"><label>Пошук за назвою або розміром<input id="savesQ" type="search" placeholder="🔍 наприклад, медовик 18" autocomplete="off"></label>
+<div class="chips" id="chips" style="margin:10px 0"></div></div>
+<div id="savesList" class="opts svl"></div>
+</section>
+
+<section id="vRec">
+<button class="backl" data-back></button>
+<div class="box">
+<label>Назва торта<input id="cName" maxlength="60" placeholder="наприклад, Медовик класичний"></label>
+<label style="margin-top:10px">Вид<select id="cKind"></select></label>
+<p id="kindNewRow" class="ngr hide"><input id="kindNew" placeholder="наприклад, Чизкейки" maxlength="40" aria-label="Назва нового виду"><button class="btn sm" id="kindNewOk">Додати</button></p>
+<p class="ok" id="savedNote" aria-live="polite"></p>
+</div>
+
+<h2 class="step">1. Мій рецепт зараз</h2>
+<div class="box">
+<div class="row">
+<label>Форма<select data-r="r1s"><option value="r">Кругла</option><option value="q">Квадратна</option><option value="p">Прямокутна</option></select></label>
+<label><span data-l="r1a">Діаметр, см</span><input data-r="r1a" inputmode="decimal" placeholder="наприклад, 16"></label>
+<label data-b="r1b">Друга сторона, см<input data-r="r1b" inputmode="decimal"></label>
+</div>
+<div class="row" style="margin-top:10px">
+<label>Скільки коржів виходить<input data-r="n1" inputmode="decimal" placeholder="наприклад, 3"></label>
+<label>На скільки тортів<input data-r="c1" inputmode="decimal" placeholder="1"></label>
+</div>
+<p class="small">Коржі рахуйте всі разом, з усього рецепта. Приклад: із замісу виходить 14 медових коржів, це 2 торти.</p>
+<details id="txtBox" class="tx"><summary id="txtSum">Інгредієнти</summary>
+<textarea id="rText" aria-label="Інгредієнти рецепта" placeholder="Бісквіт
+Яйця 4 шт
+Цукор 150 г
+Борошно 120 г
+
+Крем
+Крем-сир 400 г
+Вершки 150 г"></textarea>
+<p class="small">Кожен продукт з нового рядка. Назву частини (Бісквіт, Начинка, Крем, Покриття) пишіть окремим рядком перед її продуктами. Можна вставити готовий рецепт з Нотаток.</p>
+<p id="exRow" style="margin:8px 0 0"><button class="btn ghost sm" id="exBtn">Показати на прикладі</button></p>
+</details>
+</div>
+
+<h2 class="step">2. Що хочу отримати</h2>
+<div class="box">
+<div class="row">
+<label>Форма<select data-r="r2s"><option value="r">Кругла</option><option value="q">Квадратна</option><option value="p">Прямокутна</option></select></label>
+<label><span data-l="r2a">Діаметр, см</span><input data-r="r2a" inputmode="decimal"></label>
+<label data-b="r2b">Друга сторона, см<input data-r="r2b" inputmode="decimal"></label>
+</div>
+<div class="row" style="margin-top:10px">
+<label>Коржів в одному торті<input data-r="n2" inputmode="decimal"></label>
+<label>Скільки тортів<input data-r="c2" inputmode="decimal"></label>
+</div>
+<p class="small">Заповнюйте лише те, що змінюється. Порожнє поле означає «так само, як у рецепті».</p>
+<details id="hBox" class="tx"><summary>Змінити висоту торта</summary>
+<div class="row">
+<label>Висота зараз, см<input data-r="r1h" inputmode="decimal" placeholder="наприклад, 12"></label>
+<label>Потрібна висота, см<input data-r="r2h" inputmode="decimal" placeholder="наприклад, 8"></label>
+</div>
+<p class="small">Якщо хочете тонші чи товщі коржі або знаєте точну висоту. Коли змінюєте лише кількість коржів, це можна пропустити.</p>
+</details>
+</div>
+
+<h2 class="step">3. Результат</h2>
+<div class="need box hide" id="rNeed" role="status"></div>
+<div class="res" id="rHero" aria-live="polite"></div>
+<div class="box" id="rBatch"></div>
+<div class="box" id="rTabBox">
+<h2>Новий рецепт</h2>
+<p class="small" id="typeHint"><b>Перевірте вибір під назвою кожної частини:</b> де вона в торті. Коли коржів менше, прошарків теж менше. Якщо начинка чи хрусткий шар у торті лише один і лишається, виберіть «Один шар на торт».</p>
+<table id="rTab"><thead><tr><th>Інгредієнт</th><th class="n">Було</th><th class="n">Стало</th></tr></thead><tbody></tbody></table>
+<div class="res" id="rW" style="margin-top:14px"></div>
+<div class="opts">
+<button class="btn" id="rCopy">Скопіювати новий рецепт</button>
+<button class="btn ghost" id="rFork"></button>
+<button class="btn ghost" id="rToW">Підібрати форму під іншу вагу</button>
+</div>
+</div>
+<p class="ok" id="savedNote2"></p>
+<p><button class="btn" id="calcDone">Готово</button></p>
+</section>
+
+<section id="vTool">
+<button class="backl" data-back></button>
+<header><h1 id="toolH"></h1></header>
 <!-- 2. Вага -->
 <section id="weight">
 <div class="box">
@@ -362,23 +425,20 @@ summary{cursor:pointer;min-height:28px;font-size:17px}
 <p class="small">Розрахунок орієнтовний: тісто буває різне. Після першої випічки підправте пропорцію в «Налаштувати під себе».</p>
 </section>
 <div class="box" id="saveBox">
-<h2>Зберегти цей розрахунок</h2>
-<p class="small" style="margin-top:0">Щоб не рахувати наступного разу заново, збережіть розрахунок (усі вкладки разом). Він з'явиться в «Мої розрахунки» на початку сторінки, звідти відкривається одним натисканням.</p>
-<div class="row" style="align-items:end;grid-template-columns:1fr">
-<label>Назва<input id="rSvName" maxlength="60" placeholder=""></label>
-<div><button class="btn" id="rSave" style="width:100%">Зберегти</button></div>
+<h2 id="saveH">Зберегти цей розрахунок</h2>
+<label>Назва<input id="rSvName" maxlength="60"></label>
+<p class="ok" id="rSaved" aria-live="polite"></p>
+<p style="margin:12px 0 0"><button class="btn" id="rSave">Зберегти</button></p>
 </div>
-<p class="small" id="rSaved" aria-live="polite"></p>
-</div>
-<p style="margin:24px 0 0;text-align:center;color:var(--mute);font-size:14px">Хочете навчитися більшого? <a href="../courses/" style="color:var(--acc)">Мої курси</a></p>
+</section>
+<div id="toast" class="hide" role="status"></div>
 </main>
 
 <script>
 {
 const $ = id => document.getElementById(id);
 const tg = window.Telegram && window.Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
-const num = v => { const x = parseFloat(String(v).replace(',', '.').replace(/\s/g, '')); return isFinite(x) && x > 0 ? x : 0; };
+const num = v => { const x = parseFloat(String(v).replace(/\s/g, '').replace(',', '.')); return isFinite(x) && x > 0 ? x : 0; };
 const fmt = (x, d) => {
   if (!isFinite(x)) return '—';
   if (d === undefined) d = x >= 10 ? 0 : x >= 1 ? 1 : 2;
@@ -389,14 +449,531 @@ const area = (s, a, b) => s === 'r' ? Math.PI * a * a / 4 : s === 'q' ? a * a : 
 const STD = [10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32];
 const shapeName = (s, a, b) => s === 'r' ? `кругла ${fmt(a, 1)} см` : s === 'q' ? `квадрат ${fmt(a, 1)}×${fmt(a, 1)} см` : `рамка ${fmt(a, 1)}×${fmt(b, 1)} см`;
 
-/* збереження введеного */
-const KEY = 'kozina-forms-v3';
-let saved = {};
-try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
-document.querySelectorAll('input,select,textarea').forEach(el => {
-  if (el.id && saved[el.id] !== undefined) el.value = saved[el.id];
+const pkey = n => String(n).toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+const clone = o => JSON.parse(JSON.stringify(o));
+const str = v => v === undefined || v === null ? '' : String(v);
+const isO = o => !!o && typeof o === 'object' && !Array.isArray(o);
+const arr = a => Array.isArray(a) ? a : [];
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pl = (n, a, b, c) => { const m = n % 100, k = n % 10; return n + ' ' + (m > 10 && m < 15 ? c : k === 1 ? a : k > 1 && k < 5 ? b : c); };
+
+/* ===== Читання рецепта з тексту ===== */
+const NUM_S = '(?:\\d+ \\d\\/\\d+|[1-9] \\d{3}(?!\\d)|\\d+(?:[.,]\\d+)?(?:\\s?\\/\\s?\\d+)?|[½¼¾⅓⅔])';
+const UNIT_S = '(?:кг|грам(?:и|ів|а)?|гр|г|мл|літр(?:и|ів|а)?|л|штук[аи]?|шт|ч(?:айн\\S*)?\\.?\\s?л(?:ож\\S*)?|ст(?:ол\\S*)?\\.?\\s?л(?:ож\\S*)?|kg|ml|g|уп|щіпк[аи]?|пач\\S*|банк[аи]?)(?!\\p{L})';
+const QTY = () => new RegExp(`(${NUM_S})(?:(\\s*[-–—]\\s*)(${NUM_S}))?\\s*(${UNIT_S})`, 'giu');
+const GLYPH = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3 };
+const nval = s => {
+  s = String(s).trim(); if (GLYPH[s]) return GLYPH[s];
+  const m = s.match(/^(?:(\d+) )?(\d+)\s?\/\s?(\d+)$/); if (m) return (+m[1] || 0) + m[2] / (+m[3] || 1);
+  return num(s);
+};
+const kindU = u => { u = u.toLowerCase(); return /^(кг|kg)/.test(u) ? 'kg' : /^(г|g)/.test(u) ? 'g' : /^(мл|ml)/.test(u) ? 'ml' : /^л/.test(u) ? 'l' : /^шт/.test(u) ? 'pc' : 'x'; };
+const EGG = /яйц|яєць|яиц|яєчк|білк(?!ов)|білок|жовт(?:ок|к)/i, NOEGG = /порош|сух|шокол|альбум/i;
+const isEgg = l => EGG.test(l) && !NOEGG.test(l);
+const eggW = l => /білк|білок/i.test(l) ? 30 : /жовт/i.test(l) ? 20 : 50;
+const FATS = [82.5, 82, 73, 72.5, 72, 35, 33, 30, 20, 15];
+/* усі кількості в рядку: де стоять, скільки, у чому */
+function toks(l) {
+  const out = [], re = QTY(); let m;
+  while ((m = re.exec(l))) {
+    const pre = l.slice(0, m.index); if (/(^|\s)(по|х|x|×|\*)\s*$/i.test(pre)) continue;
+    const u = kindU(m[4]), a = { i: m.index, len: m[1].length, v: nval(m[1]), u, unit: m[4] };
+    if (m[3]) {
+      const b = { i: m.index + m[1].length + m[2].length, len: m[3].length, v: nval(m[3]), u, unit: m[4] }, sp = /\s/.test(m[2]), r = b.v / a.v;
+      if (r > 1 && (sp ? r <= 1.3 && !FATS.includes(a.v) : r <= 2)) { a.range = 1; out.push(a); }
+      out.push(b);
+    } else out.push(a);
+  }
+  if (out.length || /\d\s*:\s*\d/.test(l)) return out;
+  /* без одиниці: «4 яйця», «Яйця — 4» */
+  if (l.split(/\s+/).length > 8) return out;
+  const word = `(?:[-–—](${NUM_S}))?\\s+(?!(?:см|мм|хв|год|град|день|дні|корж|торт|порц)[\\p{L}]*)[\\p{L}«"(]`;
+  let q = l.match(new RegExp(`^(${NUM_S})${word}`, 'iu')), at = 0;
+  if (!q) { q = l.match(new RegExp(`(?:^|[\\s:—–-])(${NUM_S})\\s*$`, 'u')); if (q) at = q.index + q[0].indexOf(q[1]); }
+  if (!q && isEgg(l)) { q = l.match(new RegExp(`(?:^|\\s)(${NUM_S})(?=[\\s(])`, 'u')); if (q) at = q.index + q[0].indexOf(q[1]); }
+  if (!q) return out;
+  const u = isEgg(l) ? 'pc' : 'x', a = { i: at, len: q[1].length, v: nval(q[1]), u, unit: '' };
+  if (q[2]) { a.range = 1; out.push(a, { i: at + q[1].length + 1, len: q[2].length, v: nval(q[2]), u, unit: '' }); } else out.push(a);
+  return out;
+}
+const HEAD = /бісквіт|корж|тіст[оа]|начинк|крем(?!\s*-?\s*сир)|(^|\s)мус|курд|конфі|компоте|ганаш|карамел|вставк|просоч|пропит|покрит|глазур|велюр|хруст|хрумк|(^|\s)шар(\s|$)|прошар|меренг|безе|желе|праліне|декор|обсип|основа|шифон|брауні|дакуаз|джоконд|штрейзел|сабле|соус|обмаз|вирівн|фініш/i;
+const VAGUE = /дрібк|за смак|щіпк|трохи|за бажан|одног|одна\s|один\s/i;
+const PREP = /^(приготування|спосіб|як готувати|процес|збірка|збирання)/i;
+const SKIP = /^(інгредієнти|склад|пропорції)/i;
+function parseRecipe(text) {
+  const raw = String(text).split('\n').map(r => ({ bullet: /^\s*[•·\-–*]/.test(r), l: r.replace(/^\s*[•·\-–*]\s*/, '').replace(/\s+/g, ' ').trim() }));
+  const words = l => l.split(' ').length, letterUp = l => l === l.toUpperCase() && /\p{L}{2}/u.test(l);
+  const next = i => { for (let j = i + 1; j < raw.length; j++) if (raw[j].l && !/^(форма|діаметр|\()/i.test(raw[j].l)) return raw[j].l; return ''; };
+  const withQ = raw.filter(r => toks(r.l).length), qFirst = withQ.filter(r => /^[\d½¼¾]/.test(r.l)).length > withQ.length / 2;
+  const parts = [{ name: '', lines: [] }]; let cur = parts[0], prep = false;
+  const open = n => { cur = { name: n.replace(/[:.]\s*$/, '').trim(), lines: [] }; parts.push(cur); };
+  raw.forEach(({ l, bullet }, i) => {
+    if (!l) return;
+    const nm = l.match(/^\d{1,2}[.)]\s*(?=\p{L})/u); if (nm) l = l.slice(nm[0].length);
+    const q = toks(l), hasNum = /\d/.test(l), nextQ = toks(next(i)).length > 0;
+    if (prep) {
+      if (q.length || words(l) > 6 || /[.,;]$/.test(l) || PREP.test(l) || !nextQ || !(HEAD.test(l) || nm || /:$/.test(l) || letterUp(l))) return;
+      prep = false;
+    } else {
+      if (!q.length && PREP.test(l) && words(l) <= 5) { prep = true; return; }
+      if (nm && (words(l) > 6 || (!q.length && /\.$/.test(l)))) { if (parts.some(p => p.lines.length)) prep = true; return; }
+    }
+    const dm = !q.some(t => t.unit) && (l.match(/(?:діаметр|Ø)\D{0,14}(\d+(?:[.,]\d+)?)/i) || l.match(/(\d+(?:[.,]\d+)?)\s*см(?!\p{L})/iu));
+    if (dm) {
+      const rest = l.replace(/\(.*\)/, '').replace(/[,·:]?\s*(на\s+)?(форм[аиу]\s*)?(діаметр\S*|Ø)?\s*\d+(?:[.,]\d+)?\s*см.*$/i, '').replace(/:$/, '').trim();
+      if (rest && /\p{L}/u.test(rest) && words(rest) <= 6 && !/^(форма|діаметр)/i.test(rest)) { if (!cur.lines.length && !cur.name) cur.name = rest; else open(rest); }
+      cur.from = num(dm[1]); return;
+    }
+    if (!q.length && SKIP.test(l)) return;
+    if (!q.length && !hasNum && VAGUE.test(l)) { cur.lines.push({ l, q }); return; }
+    const blankB = i > 0 && !raw[i - 1].l, tight = !!(raw[i + 1] && raw[i + 1].l);
+    if (!q.length && !bullet && !l.startsWith('(') && words(l) <= 7 && !/[.;,]$/.test(l) &&
+      (/:$/.test(l) || letterUp(l) || nm || (HEAD.test(l) && words(l) <= 5) || (!hasNum && words(l) <= 4 && nextQ && ((blankB && tight) || i === 0 || (qFirst && /^\p{Lu}/u.test(l)))))) { open(l); return; }
+    if (q.length && /:$/.test(l) && !q.some(t => t.unit)) { open(l); return; }
+    cur.lines.push({ l, q });
+  });
+  return parts;
+}
+/* вага рядка в грамах */
+function gramsOf({ l, q }) {
+  const W = { g: 1, ml: 1, kg: 1000, l: 1000 }, stop = l.search(/(з|із) них/i);
+  const w = q.filter((t, i) => W[t.u] && !(i && q[i - 1].range)), depth = t => (l.slice(0, t.i).match(/\(/g) || []).length - (l.slice(0, t.i).match(/\)/g) || []).length;
+  const top = w.filter(t => depth(t) <= 0 && (stop < 0 || t.i < stop));
+  if (top.length) return top.reduce((s, t) => s + t.v * W[t.u], 0);
+  if (w.length) return w[0].v * W[w[0].u];
+  const e = q.find(t => t.u === 'pc'); return e && isEgg(l) ? e.v * eggW(l) : 0;
+}
+
+/* ===== Перерахунок ===== */
+const TYPES = { base: 'Коржі (тісто, бісквіт)', soak: 'Просочення коржів', gap: 'Прошарок між коржами', one: 'Один шар на торт', mix: 'Крем: прошарки і покриття', coat: 'Покриття зверху і з боків' };
+const COAT = /покрит|обмаз|вирівн|фініш|глазур|велюр/i;
+function typeOf(name, hasCoat) {
+  if (COAT.test(name)) return 'coat';
+  if (/просоч|пропит|сироп/i.test(name)) return 'soak';
+  if (/крем(?!\s*-?\s*сир)/i.test(name)) return hasCoat ? 'gap' : 'mix';
+  if (/начинк|(^|\s)мус|курд|конфі|компоте|ганаш|карамел|прошар|вставк|хруст|хрумк|(^|\s)шар(\s|$)|желе|праліне|соус/i.test(name)) return 'gap';
+  return 'base';
+}
+const per = f => f.s === 'r' ? Math.PI * f.a : f.s === 'q' ? 4 * f.a : 2 * (f.a + f.b);
+/* d — поля рецепта. Повертає множники для кожного призначення частини */
+function factors(d) {
+  const F = p => ({ s: d[p + 's'] || 'r', a: num(d[p + 'a']), b: num(d[p + 'b']) }), ok = f => f.a > 0 && (f.s !== 'p' || f.b > 0);
+  const f1 = F('r1'); let f2 = F('r2'); const same = !str(d.r2a).trim(); if (same) f2 = { ...f1 };
+  const nB = num(d.n1), cB = num(d.c1) || 1, cT = num(d.c2) || cB, perB = nB / cB, nT = num(d.n2) || perB, hasN = nB > 0;
+  const h1 = num(d.r1h), h2 = num(d.r2h), hh = h1 && h2 ? h2 / h1 : 0;
+  const need = [];
+  if (!ok(f1)) need.push(['r1a', 'Впишіть розмір форми, на яку розрахований ваш рецепт.']);
+  if (!same && !ok(f2)) need.push([f2.a ? 'r2b' : 'r2a', 'Впишіть обидві сторони нової форми.']);
+  if (num(d.n2) && !hasN) need.push(['n1', 'Впишіть, скільки коржів виходить з рецепта зараз. Без цього кількість коржів не врахована.']);
+  if (h2 && !h1) need.push(['r1h', 'Впишіть, якої висоти торт виходить зараз. Без цього нова висота не врахована.']);
+  if (!ok(f1) || !ok(f2)) return { need, f1, f2 };
+  const A1 = area(f1.s, f1.a, f1.b), A2 = area(f2.s, f2.a, f2.b), Ak = A2 / A1, ck = cT / cB, nr = hasN ? nT / perB : 1;
+  const gB = hasN ? Math.max(perB - 1, 0) : 2, gT = hasN ? Math.max(nT - 1, 0) : 2;
+  const lay = hh || nr, gap = nT === perB || !hasN ? hh || 1 : gT === 0 ? 0 : hh || gT / Math.max(gB, 1);
+  const H1 = h1 || 12, H2 = hh ? h2 : H1 * nr;
+  const corner = f2.s !== 'r' && f1.s === 'r' ? 1.05 : f1.s !== 'r' && f2.s === 'r' ? 1 / 1.05 : 1;
+  const coat = (A2 + per(f2) * H2) / (A1 + per(f1) * H1) * corner;
+  /* крем на все: прошарок ≈ 1 см, покриття ≈ 0,6 см; розмір форми рахуємо за площею */
+  const side = H => 0.6 * (A2 + per(f2) * H), e = (A2 * (hh ? gB * hh : gT) + side(H2)) / (A2 * gB + side(H1));
+  return { need, f1, f2, A1, A2, Ak, ck, hasN, nB, cB, cT, perB, nT, hh, h1, h2, H2, gB, gT, tk: hh && hasN ? hh * perB / nT : 1,
+    k: { base: Ak * ck * lay, soak: Ak * ck * lay, gap: Ak * ck * gap, one: Ak * ck * (hh || 1), mix: Ak * ck * e, coat: coat * ck } };
+}
+const ovOf = (d, p, i) => { const o = isO(d.ov) ? d.ov : {}; return o['n:' + p.name] || o[i + ':' + p.name] || {}; };
+function calcRecipe(d) {
+  const R = factors(d); R.parts = [];
+  const ps = parseRecipe(d.text), hasCoat = ps.some(p => p.lines.length && COAT.test(p.name));
+  const round = R.k && R.f1.s === 'r' && R.f2.s === 'r';
+  ps.forEach((p, i) => {
+    if (!p.lines.length) return;
+    const ov = ovOf(d, p, i), t = TYPES[ov.t] ? ov.t : typeOf(p.name, hasCoat), o = { name: p.name, t, lines: p.lines, k: R.k ? R.k[t] : 1 };
+    if (round && t !== 'coat') {
+      o.from = num(ov.from) || p.from || R.f1.a;
+      o.to = ov.d !== undefined ? Math.max(1, R.f2.a + ov.d) : Math.max(1, o.from + R.f2.a - R.f1.a);
+      o.k = R.k[t] / R.Ak * (o.to / o.from) ** 2; o.own = o.from !== R.f1.a || o.to !== R.f2.a;
+    }
+    o.g1 = p.lines.reduce((s, x) => s + gramsOf(x), 0); o.g2 = o.g1 * o.k; R.parts.push(o);
+  });
+  return R;
+}
+const fmtQ = (x, u, exact) => u === 'pc' ? (exact ? fmt(x, 1) : x ? String(Math.max(1, Math.round(x))) : '0') : u === 'kg' || u === 'l' ? fmt(x, 3) : fmt(x);
+/* той самий рядок з новими числами */
+function scaleLine({ l, q }, k, exact, from) {
+  /* поруч є грами: штуки пишемо точно, щоб числа сходились */
+  if (q.some(t => t.u === 'g')) exact = true;
+  let s = '', at = from || 0; q.forEach(t => { if (t.i < at) return; s += l.slice(at, t.i) + fmtQ(t.v * k, t.u, exact); at = t.i + t.len; }); return s + l.slice(at);
+}
+
+/* ===== Дані ===== */
+const KEY = 'kozina-forms-v4', OLD = 'kozina-forms-v3', OLDS = 'kozina-forms-saves-v1'; /* старі ключі ніколи не стираємо */
+const EXAMPLE = `Бісквіт (діаметр 16 см)
+4 яйця
+150 г цукру
+120 г борошна
+30 г какао
+Вставка (діаметр 14 см)
+190 г пюре малини
+80 г цукру
+3,5 г пектину
+Крем
+400 г вершкового сиру
+150 г вершків 33%
+60 г цукрової пудри`;
+const KINDS = [['biscuit', 'Бісквітні'], ['honey', 'Медовики'], ['napoleon', 'Наполеони'], ['author', 'Авторські'], ['classic', 'Класика'], ['gf', 'Безглютенові'], ['mousse', 'Мусові'], ['bento', 'Бенто'], ['plyatsok', 'Пляцки']];
+const WORDS = [[/медов/, 'honey'], [/наполеон/, 'napoleon'], [/київськ|естерхазі|(^|\s)прага/, 'classic'], [/бенто/, 'bento'], [/мусов/, 'mousse'], [/глютен/, 'gf'], [/пляц/, 'plyatsok'], [/бісквіт|оксамит|снікерс/, 'biscuit']];
+const guess = n => { const w = WORDS.find(([r]) => r.test(pkey(n))); return w ? w[1] : ''; };
+const TOOLS = { weight: 'Торт на вагу', layers: 'Коржі і крем', square: 'Кругла ↔ квадратна', paska: 'Паска' };
+const RF = ['r1s', 'r1a', 'r1b', 'r1h', 'n1', 'c1', 'r2s', 'r2a', 'r2b', 'r2h', 'n2', 'c2'];
+const REC0 = { r1s: 'r', r2s: 'r' };
+const parse = t => { try { const o = JSON.parse(t); return isO(o) ? o : null; } catch (e) { return null; } };
+const ls = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const fresh = () => ({ v: 4, saves: [], kinds: [], dead: [], bad: [], ui: {}, eggG: false, slot: '' });
+function normSave(s) {
+  const t = TOOLS[s.t] ? s.t : 'recipe', r = { id: str(s.id) || uid(), u: num(s.u), t, name: str(s.name), k: str(s.k), date: str(s.date) }, d = isO(s.d) ? s.d : {};
+  if (t !== 'recipe') { r.d = clone(d); return r; }
+  r.d = { ...REC0, text: str(d.text), ov: isO(d.ov) ? clone(d.ov) : {} };
+  RF.forEach(f => { r.d[f] = str(d[f]) || REC0[f] || ''; });
+  return r;
+}
+/* старий запис тримав усі вкладки разом; незмінені поля в ньому не записані */
+function recFromOld(o) {
+  const v = (k, d) => o[k] === undefined || o[k] === null ? d : str(o[k]);
+  const d = { r1s: v('r1s', 'r'), r1a: v('r1a', '16'), r1b: v('r1b', ''), r1h: v('r1h', ''), r2s: v('r2s', 'r'), r2a: v('r2a', '20'), r2b: v('r2b', ''), r2h: v('r2h', ''), text: v('rText', EXAMPLE), ov: {} };
+  Object.entries(isO(o.partOv) ? o.partOv : {}).forEach(([k, x]) => { if (!isO(x)) return; const n = d.ov[k] = {}; if (num(x.from)) n.from = str(x.from); if (num(x.to)) n.d = +(num(x.to) - num(d.r2a)).toFixed(2); });
+  return d;
+}
+const toolUi = o => { const c = clone(o); ['rText', 'partOv', 'svName', 'rSvName', 'tab', 'eggG', 'r1s', 'r1a', 'r1b', 'r1h', 'r2s', 'r2a', 'r2b', 'r2h'].forEach(k => delete c[k]); return c; };
+const isOwnText = o => o.rText !== undefined && str(o.rText).trim() && str(o.rText).trim() !== EXAMPLE;
+const sig = d => pkey(d.text) + '|' + [d.r1s, d.r1a, d.r1b, d.r2s, d.r2a, d.r2b].join('|');
+function fromOld(cur, list) {
+  const db = fresh(), day = t => new Date(num(t) || Date.now()).toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const add = (id, at, name, t, d) => db.saves.push(normSave({ id, u: num(at) || 1, name, k: t === 'recipe' ? guess(name) : '', date: day(at), t, d }));
+  list.forEach((s, i) => {
+    try {
+      const o = isO(s.data) ? s.data : {}, id = 'f1' + (num(s.at) || i);
+      if (TOOLS[o.tab]) add(id, s.at, str(s.name), o.tab, toolUi(o)); else add(id, s.at, str(s.name), 'recipe', recFromOld(o));
+    } catch (e) { db.bad.push(s); }
+  });
+  /* рецепт, що лежав у збереженні іншої вкладки або був вписаний, але не збережений */
+  const extra = (id, at, name, o) => { if (!isOwnText(o)) return; const d = recFromOld(o); if (!db.saves.some(s => s.t === 'recipe' && sig(s.d) === sig(d))) add(id, at, name, 'recipe', d); };
+  if (isO(cur)) extra('f1draft', 0, 'Мій рецепт (чернетка)', cur);
+  list.forEach((s, i) => { try { if (isO(s.data) && TOOLS[s.data.tab]) extra('f1r' + (num(s.at) || i), s.at, str(s.name) + ' (рецепт)', s.data); } catch (e) {} });
+  if (isO(cur)) { db.ui = toolUi(cur); db.eggG = !!cur.eggG; }
+  db.saves.sort((a, b) => b.u - a.u);
+  return db;
+}
+function fromV4(o) {
+  const db = Object.assign(fresh(), o); db.saves = []; db.bad = arr(o.bad); db.dead = arr(o.dead); db.ui = isO(o.ui) ? o.ui : {};
+  db.kinds = arr(o.kinds).filter(k => isO(k) && k.k).map(k => ({ k: str(k.k), name: str(k.name) || 'Свій вид' }));
+  arr(o.saves).forEach(s => { try { if (isO(s)) db.saves.push(normSave(s)); } catch (e) { db.bad.push(s); } });
+  return db;
+}
+function load() {
+  const raw = ls(KEY), o = raw && parse(raw); if (o) return fromV4(o);
+  if (raw) { try { localStorage.setItem(KEY + '-broken', raw); } catch (e) {} }
+  let list = []; try { list = arr(JSON.parse(ls(OLDS) || '[]')).filter(isO); } catch (e) {}
+  return fromOld(parse(ls(OLD) || ''), list);
+}
+let db = load(), saved = db.ui, warned = false;
+function store() {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); }
+  catch (e) { if (!warned) { warned = true; toast('На цьому пристрої не вдалося зберегти дані. Скопіюйте рецепт текстом.'); } }
+}
+/* ті самі види, що в «Собівартості», разом зі своїми */
+function kindsOf() {
+  const l = KINDS.map(([k, name]) => ({ k, name })), c = parse(ls('kozina-cost-v2') || ''), add = o => { if (isO(o) && o.k && !l.some(x => x.k === o.k || pkey(x.name) === pkey(o.name))) l.push({ k: str(o.k), name: str(o.name) }); };
+  db.kinds.filter(o => db.saves.some(s => s.k === o.k)).forEach(add);
+  if (c && isO(c.kinds)) arr(c.kinds.cake).forEach(add);
+  return l;
+}
+const kindName = k => (kindsOf().find(x => x.k === k) || { name: 'Без виду' }).name;
+const byId = id => db.saves.find(s => s.id === id);
+const uniq = n => { const has = x => db.saves.some(s => pkey(s.name) === pkey(x)); if (!n || !has(n)) return n; let i = 2; while (has(n + ' ' + i)) i++; return n + ' ' + i; };
+const today = () => new Date().toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+/* ===== Екрани ===== */
+let S = { v: 'home', from: 'home', tool: '' }, C = null, T = null, menuId = '', chip = '';
+const VIEWS = { home: 'vHome', list: 'vList', rec: 'vRec', tool: 'vTool' };
+function go(v, o) {
+  Object.assign(S, o, { v }); menuId = '';
+  Object.entries(VIEWS).forEach(([k, id]) => $(id).classList.toggle('on', k === v));
+  render(); window.scrollTo(0, 0);
+}
+function back() {
+  if (S.v === 'home') { location.href = '../'; return; }
+  if (S.v === 'tool' && S.from === 'rec' && C) { go('rec', { from: S.recFrom || 'home' }); return; }
+  if (S.v === 'rec') C = null; if (S.v === 'tool') T = null;
+  go(S.v !== 'list' && S.from === 'list' ? 'list' : 'home');
+}
+window.__back = back;
+function render() {
+  ({ home: renderHome, list: renderList, rec: renderRec, tool: renderTool })[S.v]();
+  const t = S.v === 'tool' && S.from === 'rec' ? 'До рецепта' : S.v !== 'list' && S.from === 'list' ? 'Мої розрахунки' : 'Перерахунок форм';
+  document.querySelectorAll('[data-back]').forEach(b => b.textContent = '‹ ' + t);
+}
+document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', back));
+let toastT = 0;
+function toast(msg, undo) {
+  clearTimeout(toastT); const t = $('toast'); t.innerHTML = `<span>${esc(msg)}</span>`; t.classList.remove('hide');
+  if (undo) { const b = document.createElement('button'); b.textContent = 'Повернути'; b.onclick = () => { t.classList.add('hide'); undo(); }; t.append(b); }
+  toastT = setTimeout(() => t.classList.add('hide'), undo ? 9000 : 4500);
+}
+function renderHome() {
+  const n = db.saves.length;
+  $('hAll').textContent = n ? `${n} збережено · пошук за назвою` : 'тут зберігатимуться ваші рецепти з назвами';
+}
+$('hNew').addEventListener('click', () => newRec('home'));
+$('listNew').addEventListener('click', () => newRec('list'));
+$('hList').addEventListener('click', () => { $('savesQ').value = ''; chip = ''; go('list'); });
+document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => { T = null; go('tool', { tool: b.dataset.tool, from: 'home' }); }));
+function newRec(from) { C = normSave({ name: '', date: today(), t: 'recipe', d: {} }); go('rec', { from }); }
+
+/* ===== Мої розрахунки: список ===== */
+const tag = (s, a, b) => s === 'r' ? 'Ø' + fmt(num(a), 1) : `${fmt(num(a), 1)}×${fmt(num(s === 'q' ? a : b), 1)}`;
+const korzh = k => (Number.isInteger(k) ? pl(k, 'корж', 'коржі', 'коржів') : fmt(k, 1) + ' коржа');
+const torts = k => (Number.isInteger(k) ? pl(k, 'торт', 'торти', 'тортів') : fmt(k, 1) + ' торта');
+function fromTo(s) {
+  const R = factors(s.d); if (!R.f1.a) return ['', ''];
+  const f = (F, n, c, h) => [tag(F.s, F.a, F.b), n ? korzh(+n.toFixed(2)) : '', c ? torts(c) : '', h ? `висота ${fmt(h, 1)} см` : ''].filter(Boolean).join(', ');
+  if (!R.k) return [f(R.f1), ''];
+  const m = R.cB > 1 || R.cT > 1, a = f(R.f1, R.nB, m ? R.cB : 0, R.hh && R.h1), b = f(R.f2, R.nT * R.cT, m ? R.cT : 0, R.hh && R.h2);
+  return [a, a === b ? '' : b];
+}
+function rowHtml(s) {
+  let info;
+  if (s.t !== 'recipe') info = `<span>${esc(TOOLS[s.t])}</span>`;
+  else { const [a, b] = fromTo(s); info = a ? `<span class="${b ? 'to' : ''}">${esc(a)}${b ? ' → ' + esc(b) : ''}</span>` : '<span>розмір ще не вписаний</span>'; }
+  const sel = s.t === 'recipe' ? `<label>Вид<select data-mv><option value="">Без виду</option>${kindsOf().map(x => `<option value="${esc(x.k)}"${x.k === s.k ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : '';
+  return `<div class="sv" data-id="${esc(s.id)}"><div class="svr"><button class="svo" data-open><b>${esc(s.name.trim() || 'Без назви')}</b>${info}${s.date ? `<span>${esc(s.date)}</span>` : ''}</button><button class="svm" data-more aria-label="Ще дії: ${esc(s.name)}" aria-expanded="${menuId === s.id}">⋯</button></div>` +
+    (menuId === s.id ? `<div class="mn"><label>Назва<input data-rn maxlength="60" value="${esc(s.name)}"></label>${sel}<button class="btn ghost sm" data-copy>Зробити копію</button><button class="btn ghost sm" data-del>Видалити</button></div>` : '') + '</div>';
+}
+const groupOf = s => s.t !== 'recipe' ? 't:' + s.t : kindsOf().some(x => x.k === s.k) ? s.k : '-';
+function renderList() {
+  const all = db.saves, groups = kindsOf().map(x => [x.k, x.name]).concat([['-', 'Без виду']], Object.entries(TOOLS).map(([k, n]) => ['t:' + k, n])).map(([k, n]) => [k, n, all.filter(s => groupOf(s) === k)]).filter(g => g[2].length);
+  if (chip && !groups.some(g => g[0] === chip)) chip = '';
+  $('find').classList.toggle('hide', !all.length);
+  $('chips').innerHTML = groups.length < 2 ? '' : [['', 'Усі', all]].concat(groups).map(([k, n, l]) => `<button data-c="${esc(k)}" aria-pressed="${chip === k}">${esc(n)} · ${l.length}</button>`).join('');
+  /* «медовик 16 на 18» — шукаємо кожне слово окремо */
+  const q = pkey($('savesQ').value).replace(/ø|→|->/g, ' ').split(' ').filter(w => w && !['на', 'з', 'із', 'см', 'форма', 'форму', 'форми'].includes(w));
+  const hit = (s, g) => { const h = pkey(s.name + ' ' + g + ' ' + (s.t === 'recipe' ? fromTo(s).join(' ') : '')).replace(/ø/g, ' '); return q.every(w => /^\d/.test(w) ? h.replace(/,(?!\d)/g, ' ').split(/[^\d,]+/).includes(w.replace('.', ',')) : h.includes(w)); };
+  const html = groups.filter(g => !chip || g[0] === chip).map(([, n, l]) => { const f = l.filter(s => hit(s, n)); return f.length ? `<h3 class="gh">${esc(n)} · ${f.length}</h3>` + f.map(rowHtml).join('') : ''; }).join('');
+  $('savesList').innerHTML = html || `<p class="small">${all.length ? 'Нічого не знайдено. Спробуйте іншу назву.' : 'Поки що порожньо. Натисніть «+ Новий рецепт», впишіть назву й інгредієнти, і рецепт збережеться тут сам.'}</p>`;
+}
+$('savesQ').addEventListener('input', renderList);
+$('chips').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { chip = b.dataset.c; renderList(); } });
+$('savesList').addEventListener('click', e => {
+  const row = e.target.closest('.sv'), s = row && byId(row.dataset.id); if (!s) return;
+  if (e.target.closest('[data-open]')) { if (s.t === 'recipe') { C = s; go('rec', { from: 'list' }); } else openTool(s); return; }
+  if (e.target.closest('[data-more]')) { menuId = menuId === s.id ? '' : s.id; renderList(); return; }
+  if (e.target.closest('[data-copy]')) { const c = clone(s); c.id = uid(); c.u = Date.now(); c.date = today(); c.name = uniq((s.name.trim() || 'Без назви') + ' копія'); db.saves.unshift(c); menuId = c.id; store(); cloudPush(); renderList(); toast('Копію створено.'); return; }
+  if (e.target.closest('[data-del]')) {
+    const i = db.saves.indexOf(s); db.saves.splice(i, 1); db.dead.push(s.id); menuId = ''; store(); cloudPush(); renderList();
+    toast(`Видалено «${s.name || 'Без назви'}».`, () => { s.u = Date.now(); db.dead = db.dead.filter(x => x !== s.id); db.saves.splice(i, 0, s); store(); cloudPush(); if (S.v === 'list' || S.v === 'home') render(); });
+  }
 });
+$('savesList').addEventListener('change', e => {
+  const row = e.target.closest('.sv'), s = row && byId(row.dataset.id); if (!s) return;
+  if (e.target.hasAttribute('data-mv')) { s.k = e.target.value; s.u = Date.now(); menuId = ''; store(); cloudPush(); renderList(); toast(`«${s.name || 'Без назви'}» тепер у виді «${kindName(s.k)}».`); }
+  if (e.target.hasAttribute('data-rn')) { s.name = e.target.value.trim(); s.u = Date.now(); store(); cloudPush(); row.querySelector('.svo b').textContent = s.name || 'Без назви'; toast('Назву змінено.'); }
+});
+
+/* ===== Рецепт. C — рівно один відкритий запис ===== */
+function touch(x) { x.u = Date.now(); if (!byId(x.id)) db.saves.unshift(x); store(); cloudPush(); if (x === C) savedUI(); }
+function savedUI() {
+  const on = !!byId(C.id);
+  $('savedNote').textContent = on ? '✓ Зберігається само' : 'Почніть заповнювати, і рецепт збережеться сам.';
+  $('savedNote2').textContent = on ? `✓ Збережено${C.name.trim() ? ` як «${C.name.trim()}»` : ', але без назви. Впишіть назву вгорі, щоб потім легко знайти'}. Наступного разу відкрийте «Мої розрахунки» і змініть лише розмір.` : '';
+}
+function kindSel() {
+  $('cKind').innerHTML = `<option value="">Без виду</option>` + kindsOf().map(x => `<option value="${esc(x.k)}"${x.k === C.k ? ' selected' : ''}>${esc(x.name)}</option>`).join('') + '<option value="+">+ Свій вид…</option>';
+}
+function renderRec() {
+  $('cName').value = C.name; kindSel(); $('kindNewRow').classList.add('hide');
+  document.querySelectorAll('[data-r]').forEach(el => el.value = C.d[el.dataset.r]);
+  $('rText').value = C.d.text; $('txtBox').open = !C.d.text.trim(); $('hBox').open = !!(C.d.r1h || C.d.r2h);
+  wantD.clear(); savedUI(); calcR(); fit();
+}
+const fit = () => { const t = $('rText'); t.style.height = 'auto'; if (t.scrollHeight) t.style.height = Math.max(190, t.scrollHeight + 4) + 'px'; };
+$('txtBox').addEventListener('toggle', fit);
+$('cName').addEventListener('input', e => { C.name = e.target.value; touch(C); });
+$('cName').addEventListener('change', () => { const g = !C.k && guess(C.name); if (g) { C.k = g; touch(C); kindSel(); } });
+$('cKind').addEventListener('change', e => {
+  if (e.target.value === '+') { $('kindNewRow').classList.remove('hide'); e.target.value = C.k; $('kindNew').focus(); return; }
+  $('kindNewRow').classList.add('hide'); C.k = e.target.value; touch(C);
+});
+function addKind() {
+  const v = $('kindNew').value.trim(); if (!v) return;
+  let x = kindsOf().find(o => pkey(o.name) === pkey(v)) || db.kinds.find(o => pkey(o.name) === pkey(v));
+  if (!x) db.kinds.push(x = { k: 'g:' + pkey(v).slice(0, 60), name: v });
+  C.k = x.k; $('kindNew').value = ''; $('kindNewRow').classList.add('hide'); touch(C); kindSel();
+}
+$('kindNewOk').addEventListener('click', addKind);
+$('kindNew').addEventListener('keydown', e => { if (e.key === 'Enter') addKind(); });
+document.querySelectorAll('[data-r]').forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
+  const f = el.dataset.r; C.d[f] = el.value;
+  if (f === 'r1s' && !C.d.r2a.trim()) { C.d.r2s = el.value; document.querySelector('[data-r=r2s]').value = el.value; }
+  touch(C); calcR();
+}));
+$('rText').addEventListener('input', e => { C.d.text = e.target.value; fit(); touch(C); calcR(); });
+$('exBtn').addEventListener('click', () => {
+  C.d.text = EXAMPLE; Object.assign(C.d, { r1s: 'r', r1a: '16', n1: '3', c1: '', r2s: 'r', r2a: '18', n2: '2', c2: '' }); if (!C.name) C.name = 'Приклад';
+  touch(C); renderRec(); $('txtBox').open = true; toast('Це приклад. Подивіться на результат нижче, а потім впишіть свій рецепт.');
+});
+const g5 = g => fmt(Math.round(g)) + ' г';
+const X = k => '×' + fmt(k, 2);
+let outText = '';
+function calcR() {
+  const d = C.d, R = calcRecipe(d), W = (p, f, v) => { const l = document.querySelector(`[data-l=${p}a]`); l.textContent = v === 'r' ? 'Діаметр, см' : v === 'q' ? 'Сторона, см' : 'Перша сторона, см'; document.querySelector(`[data-b=${p}b]`).classList.toggle('hide', v !== 'p'); };
+  W('r1', 0, d.r1s); W('r2', 0, d.r2s);
+  const ph = (f, v) => { document.querySelector(`[data-r=${f}]`).placeholder = v; }, same = v => v ? `так само, ${v}` : 'так само';
+  ph('r2a', same(d.r1a)); ph('n2', same(R.hasN ? fmt(R.perB, 1) : d.n1)); ph('c2', same(d.c1 || '1'));
+  const nIng = R.parts.reduce((s, p) => s + p.lines.length, 0);
+  $('txtSum').textContent = nIng ? `Інгредієнти: ${nIng}. Подивитись або змінити` : 'Інгредієнти';
+  $('exRow').classList.toggle('hide', !!d.text.trim());
+  $('rNeed').innerHTML = R.need.map(([f, t]) => `<p><button class="lnk" data-go="${f}">${esc(t)}</button></p>`).join('');
+  $('rNeed').classList.toggle('hide', !R.need.length);
+  $('rTabBox').classList.toggle('hide', !nIng || !R.k); $('rHero').classList.toggle('hide', !R.k); $('rBatch').classList.add('hide');
+  if (!R.k) return;
+
+  /* головне: скільки тіста */
+  const [a, b] = fromTo(C), base = R.parts.filter(p => p.t === 'base' && p.g1), g1 = base.reduce((s, p) => s + p.g1, 0), g2 = base.reduce((s, p) => s + p.g2, 0);
+  const all = R.nT * R.cT, H = [`<p class="fromto">${esc(a)}${b ? ' → ' + esc(b) : ''}</p>`];
+  if (!b && !R.need.length) H.push('<p>Поки що все так само. Змініть у кроці 2 розмір, кількість коржів або висоту.</p>');
+  if (g2) {
+    H.push(`<p style="margin-top:10px">Тіста потрібно</p><div class="big">${g5(g2)}</div><p>Було ${g5(g1)}, тобто ${X(g2 / g1)}.</p>`);
+    if (R.cT > 1) H.push(`<p>На один торт: <b>${g5(g2 / R.cT)}</b>.</p>`);
+    if (R.hasN && all > 1) H.push(`<p>На один корж: <b>≈ ${g5(g2 / all)}</b>.</p>`);
+    if (R.hasN && R.nT > 1 && R.nT <= 5) H.push(`<p class="small">Печете одним бісквітом і потім розрізаєте? Вилийте у форму ${R.cT > 1 ? 'тісто на один торт' : 'все тісто'} і розріжте на ${korzh(R.nT)}.</p>`);
+  } else H.push(`<p style="margin-top:10px">Рецепт коржів помножити на</p><div class="big">${X(R.k.base)}</div>` + (nIng ? '' : '<p>Впишіть інгредієнти в кроці 1, і тут буде кожен продукт у грамах.</p>'));
+  if (R.hh) H.push(R.hasN && R.nT !== R.perB ? '<p class="small">Ви вказали висоту торта, тому кількість продуктів рахується за нею, а кількість коржів лише ділить тісто.</p>' : '');
+  else if (R.h1 && R.nT !== R.perB) H.push(`<p>Висота торта буде приблизно <b>${fmt(R.H2, 1)} см</b> замість ${fmt(R.h1, 1)} см.</p>`);
+  $('rHero').innerHTML = H.join('');
+
+  /* один заміс без змін */
+  if (R.hasN && Math.abs(R.k.base - 1) > 0.02) {
+    const L = Math.floor(R.nB * R.A1 / R.A2 / R.tk + 0.03), cakes = Math.floor(L / R.nT + 1e-6), left = Math.round((L - cakes * R.nT) * 10) / 10;
+    $('rBatch').innerHTML = `<h2 class="h3">Якщо замісити рецепт без змін</h2><p style="margin:0">${L ? `Тіста вистачить приблизно на <b>${korzh(L)}</b> ${esc(tag(R.f2.s, R.f2.a, R.f2.b))}: ${cakes ? `це <b>${torts(cakes)}</b> по ${korzh(R.nT)}${left ? ` і ще ${korzh(left)}` : ''}` : `на торт із ${pl(R.nT, 'коржа', 'коржів', 'коржів')} не вистачить`}.` : 'Тіста не вистачить навіть на один корж.'}</p>`;
+    $('rBatch').classList.remove('hide');
+  }
+  if (!nIng) return;
+
+  /* таблиця */
+  const rows = [], out = []; let t1 = 0, t2 = 0, w1 = 0, w2 = 0, spoon = false;
+  const showT = R.nT !== R.perB || R.hh;
+  R.parts.forEach(p => {
+    const loss = p.t === 'base' ? 0.88 : 1, key = esc('n:' + p.name);
+    t1 += p.g1; t2 += p.g2; w1 += p.g1 * loss; w2 += p.g2 * loss;
+    const sel = `<select data-pt="${key}" aria-label="Що це за частина">${Object.entries(TYPES).map(([k, n]) => `<option value="${k}"${k === p.t ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
+    const why = p.k === 0 ? 'не потрібно: один корж, прошарків немає' : (showT && p.t === 'gap' && !R.hh && R.hasN && R.perB > 1 ? `прошарків у торті: ${fmt(R.gB, 1)} → ${fmt(R.gT, 1)} · ` : '') + X(p.k);
+    rows.push(`<tr class="sec"><td colspan="3">${esc(p.name || 'Рецепт')}<br>${sel}<div class="pd">${why}</div>` +
+      (p.from && !p.own && !wantD.has(key) ? R.f1.a === R.f2.a ? '' : `<button class="lnk" data-od="${key}" style="font-size:14px">Ця частина іншого діаметра?</button>` : p.from ? `<div class="pd">діаметр: було <input class="pt" data-k="${key}" data-f="from" aria-label="Діаметр був" inputmode="decimal" value="${fmt(p.from, 1)}"> стало <input class="pt" data-k="${key}" data-f="to" aria-label="Діаметр став" inputmode="decimal" value="${fmt(p.to, 1)}"> см</div>` : '') + '</td></tr>');
+    if (out.length) out.push('');
+    out.push((p.name || 'Рецепт') + (p.own ? ` (діаметр ${fmt(p.to, 1)} см)` : '') + (p.k === 0 ? ': не потрібно' : ''));
+    p.lines.forEach(ln => {
+      const { l, q } = ln;
+      if (!q.length) { rows.push(`<tr><td colspan="3">${esc(l)}</td></tr>`); if (p.k) out.push(l); return; }
+      if (q.some(t => t.unit && t.u === 'x')) spoon = true;
+      const f = q[0], r = f.range && q[1], unit = (r || f).unit, end = (r || f).i + (r || f).len, um = l.slice(end).match(/^\s*/)[0].length + unit.length;
+      const before = l.slice(0, f.i).replace(/[\s:–—\-(≈~]+$/, '').trim(), more = q.length > (r ? 2 : 1), tail = l.slice(end + um).replace(/^\./, '');
+      let name = before, sub = '';
+      if (!before) name = (more ? tail.split('(')[0] : tail).trim(); else if (!more) name = (before + ' ' + tail).trim();
+      if (more) sub = scaleLine(ln, p.k, false, end + um).replace(/^\s*\./, '').trim(); if (!before && more) sub = sub.slice(sub.indexOf('(') >= 0 ? sub.indexOf('(') : 0);
+      const hasG = q.some(t => 'g ml kg l'.split(' ').includes(t.u)), egg = f.u === 'pc' && isEgg(l) && !hasG, inG = egg && db.eggG, e = eggW(l), v2 = f.v * p.k;
+      const val = (k, U = f.u === 'pc' && (k === 1 || hasG) ? 'x' : f.u) => fmtQ(f.v * k, U) + (r ? '–' + fmtQ(r.v * k, U) : '') + (unit ? ' ' + (f.u === 'x' ? unit.replace(/л$/, 'л.') : unit) : '');
+      const was = val(1) + (inG ? `<br><span class="small">${fmt(f.v * e)} г</span>` : ''), now = inG ? fmt(Math.round(v2 * e)) + ' г' : val(p.k);
+      const ex = !inG && f.u === 'pc' && p.k && !hasG && Math.abs(Math.round(v2) - v2) > 0.05 ? `<br><span class="small">точно ${fmt(v2, 1)}</span>` : '';
+      rows.push(`<tr><td>${esc(name || l)}${sub ? `<br><span class="small">${esc(sub)}</span>` : ''}${egg && p.k ? `<br><button class="eggT">${inG ? 'показати в штуках ⇄' : 'показати в грамах ⇄'}</button>` : ''}</td><td class="n">${was}</td><td class="n now">${now}${ex}</td></tr>`);
+      if (p.k) out.push(inG ? `${name} ${fmt(Math.round(v2 * e))} г` : scaleLine(ln, p.k));
+    });
+  });
+  if (t1) rows.push(`<tr class="sec"><td>Разом</td><td class="n">${fmt(t1)} г</td><td class="n now">${fmt(t2)} г</td></tr>`);
+  $('typeHint').classList.toggle('hide', !showT);
+  $('rTab').tBodies[0].innerHTML = rows.join('');
+  const hasCoat = R.parts.some(p => p.t === 'coat' || p.t === 'mix'), kg = x => fmt(x / 1000, 2);
+  $('rW').classList.toggle('hide', !w1);
+  $('rW').innerHTML = `<p>Орієнтовна вага ${R.cT > 1 || R.cB > 1 ? 'одного торта' : 'готового торта'}</p><div class="big" style="font-size:28px">${kg(w1 / R.cB)} → ${kg(w2 / R.cT)} кг</div>` +
+    (hasCoat ? '' : '<p><b>Крему на покриття в рецепті немає.</b> Якщо він є в торті, допишіть частину «Покриття» з продуктами, інакше вага буде меншою за справжню.</p>') +
+    `<p class="small">Це сума продуктів. Коржі втрачають близько 12% при випіканні, яйце без шкаралупи ≈ 50 г, білок ≈ 30 г, жовток ≈ 20 г.${spoon ? ' Те, що в ложках, у вагу не входить.' : ''} Без декору.</p>`;
+  lastW1 = w1 / R.cB / 1000;
+  outText = `${C.name.trim() || 'Рецепт'}: ${b || a}\n\n` + out.join('\n');
+  $('rFork').textContent = `Зберегти як окремий рецепт: ${b}`;
+  $('rFork').classList.toggle('hide', !b);
+}
+let lastW1 = 0;
+const wantD = new Set();
+$('rNeed').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; const i = document.querySelector(`[data-r=${b.dataset.go}]`); if (i.closest('details')) i.closest('details').open = true; i.scrollIntoView({ block: 'center' }); i.focus(); });
+$('rTab').addEventListener('click', e => { const od = e.target.closest('[data-od]'); if (od) { const k = od.dataset.od; wantD.add(esc(k)); calcR(); const i = [...document.querySelectorAll('#rTab .pt')].find(x => x.dataset.k === k); if (i) i.focus(); return; } if (!e.target.closest('.eggT')) return; db.eggG = !db.eggG; store(); calcR(); });
+$('rTab').addEventListener('change', e => {
+  const t = e.target, key = t.dataset.pt || t.dataset.k; if (!key) return;
+  const R = calcRecipe(C.d), p = R.parts.find(x => 'n:' + x.name === key), i = parseRecipe(C.d.text).findIndex(x => x.name === p.name && x.lines.length), ov = { ...ovOf(C.d, p, i) };
+  if (t.dataset.pt) ov.t = t.value;
+  else if (t.dataset.f === 'from') { if (num(t.value)) ov.from = t.value; else delete ov.from; }
+  /* запам'ятовуємо, на скільки частина менша за торт: при іншому розмірі різниця збережеться */
+  else if (num(t.value)) ov.d = +(num(t.value) - R.f2.a).toFixed(2); else delete ov.d;
+  C.d.ov[key] = ov; touch(C); calcR();
+});
+$('rCopy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(outText); toast('Скопійовано. Відкрийте Нотатки чи Telegram і натисніть «Вставити».'); }
+  catch (e) { toast('Не вдалося скопіювати. Виділіть таблицю вручну.'); }
+});
+/* готовий перерахунок стає новим рецептом: з нього можна рахувати далі або назад */
+$('rFork').addEventListener('click', () => {
+  const R = calcRecipe(C.d), z = v => String(+v.toFixed(2)).replace('.', ','), text = [], ov = {};
+  R.parts.forEach(p => {
+    if (!p.k) return; if (text.length) text.push('');
+    text.push((p.name || 'Рецепт') + (p.own ? ` (діаметр ${z(p.to)} см)` : '') + ':'); ov['n:' + (p.name || 'Рецепт')] = { t: p.t };
+    p.lines.forEach(ln => text.push(scaleLine(ln, p.k, true)));
+  });
+  const src = C, a = tag(R.f1.s, R.f1.a, R.f1.b), b = tag(R.f2.s, R.f2.a, R.f2.b), nm = src.name.trim() || 'Рецепт', n2 = a === b ? `${nm}, ${R.hh ? `висота ${fmt(R.h2, 1)} см` : korzh(+R.nT.toFixed(2))}` : nm.includes(a) ? nm.replace(a, b) : nm + ' ' + b;
+  const d = { r1s: R.f2.s, r1a: z(R.f2.a), r1b: R.f2.s === 'p' ? z(R.f2.b) : '', r1h: R.h1 ? z(R.H2) : '', n1: R.hasN ? z(R.nT * R.cT) : '', c1: R.cT !== 1 ? z(R.cT) : '', r2s: R.f2.s, text: text.join('\n'), ov };
+  C = normSave({ name: uniq(n2), k: src.k, date: today(), t: 'recipe', d });
+  touch(C); go('rec', {}); toast(`Новий рецепт «${C.name}» збережено. Попередній не змінився.`);
+});
+$('rToW').addEventListener('click', () => {
+  const R = factors(C.d);
+  Object.assign(saved, { w1d: fmt(Math.sqrt(4 * R.A1 / Math.PI), 1), w1w: fmt(lastW1, 2) }); if (R.h1) saved.w1h = fmt(R.h1, 1);
+  T = null; store(); go('tool', { tool: 'weight', recFrom: S.from, from: 'rec' });
+});
+$('calcDone').addEventListener('click', () => { C = null; $('savesQ').value = ''; chip = ''; go(db.saves.length ? 'list' : 'home'); });
+
+/* ===== Інші калькулятори ===== */
+const toolEls = () => [...document.querySelectorAll('#vTool section input,#vTool section select')].filter(el => el.id);
+let qty = {}, lN = 4;
+function fillTool() {
+  saved = db.ui; qty = saved.qty || {}; lN = saved.lN || 4;
+  toolEls().forEach(el => {
+    if (saved[el.id] !== undefined) el.value = saved[el.id];
+    else if (el.tagName === 'SELECT') { const o = [...el.options].find(o => o.defaultSelected) || el.options[0]; el.value = o.value; }
+    else el.value = el.defaultValue;
+  });
+  renderFills();
+  [['sMode', 'rq'], ['pMode', 'one'], ['cMode', 'yes'], ['skMode', 'yes']].forEach(([id, def]) => $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === (saved[id] || def))));
+}
+function renderTool() {
+  $('toolH').textContent = TOOLS[S.tool];
+  Object.keys(TOOLS).forEach(t => $(t).classList.toggle('on', t === S.tool));
+  fillTool(); $('rSvName').value = T ? T.name : ''; toolSaveUi(); calc();
+}
+function toolSaveUi() {
+  $('saveH').textContent = T ? 'Збережений розрахунок' : 'Зберегти цей розрахунок';
+  $('rSaved').textContent = T ? '✓ Зміни зберігаються самі. Знайдете його в «Мої розрахунки».' : '';
+  $('rSave').textContent = T ? 'Зробити окрему копію' : 'Зберегти';
+}
+/* у відкритий збережений розрахунок зміни йдуть самі */
+function toolStore() { store(); if (T && S.v === 'tool') { T.d = clone(saved); touch(T); } }
+function openTool(s) { T = s; db.ui = clone(s.d); store(); go('tool', { tool: s.t, from: 'list' }); }
+$('rSave').addEventListener('click', () => {
+  const had = !!T, name = $('rSvName').value.trim() || $('rSvName').placeholder;
+  T = normSave({ name: uniq(name), date: today(), t: S.tool, d: saved }); touch(T); $('rSvName').value = T.name; toolSaveUi();
+  toast(`${had ? 'Копію' : 'Збережено'} «${T.name}»${had ? ' збережено' : ''}.`);
+});
+$('rSvName').addEventListener('input', e => { if (T) { T.name = e.target.value; touch(T); } });
+function seg(id, key) {
+  const box = $(id);
+  box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); saved[key] = b.dataset.m; toolStore(); calc(); }));
+}
+const mode = id => $(id).querySelector('[aria-pressed=true]').dataset.m;
+['sMode', 'cMode', 'pMode', 'skMode'].forEach(k => seg(k, k));
+['input', 'change'].forEach(ev => $('vTool').addEventListener(ev, e => { if (!e.target.closest('section section') || !e.target.id) return; saved[e.target.id] = e.target.value; toolStore(); calc(); }));
 
 /* схема форм у масштабі */
 function draw(svg, forms) {
@@ -420,170 +997,13 @@ function draw(svg, forms) {
   svg.innerHTML = shapes.join('') + labels.join('');
 }
 
-/* вкладки */
-const tabs = document.querySelectorAll('nav button');
-function show(t) {
-  tabs.forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
-  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === t));
-  saved.tab = t; store(); calc();
-}
-tabs.forEach(b => b.addEventListener('click', () => show(b.dataset.t)));
-
-/* перемикачі режимів */
-function seg(id, key, def) {
-  const box = $(id);
-  const set = m => { box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); saved[key] = m; store(); calc(); };
-  box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => set(b.dataset.m)));
-  box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === (saved[key] || def)));
-}
-const mode = (id) => $(id).querySelector('[aria-pressed=true]').dataset.m;
-
-/* 1. Рецепт на іншу форму */
-function shapeFields(p) {
-  const s = $(p + 's').value, box = $(p + 's').closest('.row');
-  box.querySelector('.d1').firstChild.textContent = s === 'r' ? 'Діаметр, см' : s === 'q' ? 'Сторона, см' : 'Перша сторона, см';
-  box.querySelector('.d2').classList.toggle('hide', s !== 'p');
-  return { s, a: num($(p + 'a').value), b: num($(p + 'b').value) };
-}
-let recipeOut = '', recipeW = 0, recipeName = '';
-const partOv = saved.partOv || {};
-const UNIT = /^(кг|гр|г|мл|л|шт|ч\.?\s?л|ст\.?\s?л|g|ml)(?![а-яіїєґa-z])\.?/i;
-const PIECE = /шт|яй|яє|білк|жовт/i;
-const EGG = /яй|яє|білк|жовт/i;
-const SKIP = /^(інгредієнти|склад|пропорції|приготування)/i;
-const COAT = /покрит|обмаз|вирівн|фініш/i;
-function calcRecipe() {
-  const f1 = shapeFields('r1'), f2 = shapeFields('r2');
-  const h1 = num($('r1h').value), h2 = num($('r2h').value);
-  const A1 = area(f1.s, f1.a, f1.b), A2 = area(f2.s, f2.a, f2.b);
-  const hk = h1 && h2 ? h2 / h1 : 1;
-  const k = A1 && A2 ? A2 / A1 * hk : 0;
-  const round = f1.s === 'r' && f2.s === 'r';
-  $('rK').textContent = k ? '×' + fmt(k, 2) : '—';
-  $('rNote').textContent = k ? `З форми «${shapeName(f1.s, f1.a, f1.b)}» на «${shapeName(f2.s, f2.a, f2.b)}»` + (hk !== 1 ? `, висота з ${fmt(h1, 1)} на ${fmt(h2, 1)} см.` : '.') : 'Заповніть розміри обох форм.';
-  draw($('rPic'), [{ ...f1, label: f1.a ? 'було ' + fmt(f1.a, 1) + (f1.s === 'p' ? '×' + fmt(f1.b, 1) : '') + ' см' : '' }, { ...f2, label: f2.a ? 'стало ' + fmt(f2.a, 1) + (f2.s === 'p' ? '×' + fmt(f2.b, 1) : '') + ' см' : '' }]);
-
-  // розбір тексту на частини
-  const parts = [{ name: '', lines: [] }];
-  let cur = parts[0];
-  $('rText').value.split('\n').forEach(raw => {
-    const bullet = /^\s*[•·\-–*]/.test(raw);
-    const l = raw.replace(/^\s*[•·\-–*]\s*/, '').trim();
-    if (!l) return;
-    const dm = l.match(/діаметр\D{0,3}(\d+(?:[.,]\d+)?)/i) || (!UNIT.test(l.replace(/^[\d.,\s]+/, '')) && l.match(/(\d+(?:[.,]\d+)?)\s*см/i));
-    const hasNum = /\d/.test(l);
-    if (!hasNum && !bullet && !l.startsWith('(') && !SKIP.test(l) && (l.endsWith(':') || l === l.toUpperCase() || l.split(/\s+/).length <= 4)) {
-      cur = { name: l.replace(/:$/, ''), lines: [] }; parts.push(cur); return;
-    }
-    if (dm && !/\d\s*(г|мл|шт)/i.test(l.replace(dm[0], ''))) {
-      const rest = l.replace(/\(.*\)/, '').replace(/:$/, '').trim();
-      if (rest && rest !== l) {
-        if (!cur.lines.length && !cur.name) cur.name = rest;
-        else { cur = { name: rest, lines: [] }; parts.push(cur); }
-      }
-      cur.from = num(dm[1]); cur.info = l; return;
-    }
-    if (SKIP.test(l) && !hasNum) return;
-    cur.lines.push(l);
-  });
-
-  const rows = [], out = [`Рецепт на форму: ${shapeName(f2.s, f2.a, f2.b)}${h2 && h1 ? ', висота ' + fmt(h2, 1) + ' см' : ''}`];
-  let t1 = 0, t2 = 0, f1w = 0, f2w = 0, hasCoat = false;
-  const H1 = h1 || 12, H2 = h2 || h1 || 12;
-  const per = f => f.s === 'r' ? Math.PI * f.a : f.s === 'q' ? 4 * f.a : 2 * (f.a + f.b);
-  const coatK = A1 && A2 ? (A2 + per(f2) * H2) / (A1 + per(f1) * H1) * (f2.s !== 'r' && f1.s === 'r' ? 1.05 : f1.s !== 'r' && f2.s === 'r' ? 1 / 1.05 : 1) : 0;
-  parts.forEach((p, i) => {
-    const baked = /бісквіт|корж|тісто|шифон|брауні|пісочн|медов|сабле|дакуаз|джоконд/i.test(p.name);
-    const isCoat = COAT.test(p.name);
-    if (isCoat && p.lines.length) hasCoat = true;
-    const loss = baked ? 0.88 : 1;
-    if (!p.lines.length) return;
-    const key = i + ':' + p.name;
-    const ov = partOv[key] || {};
-    let pk = k, from = 0, to = 0;
-    if (isCoat && k) pk = coatK;
-    else if (p.from && round && k) {
-      from = num(ov.from) || p.from;
-      to = num(ov.to) || Math.max(1, from + (f2.a - f1.a));
-      pk = (to / from) ** 2 * hk;
-    } else if (round && k && (ov.from || ov.to)) {
-      from = num(ov.from) || f1.a; to = num(ov.to) || f2.a; pk = (to / from) ** 2 * hk;
-    }
-    const showD = !isCoat && round && k && p.lines.some(l => /\d/.test(l) && !/\d\s*:\s*\d/.test(l));
-    const dFrom = from || f1.a, dTo = to || f2.a;
-    rows.push(`<tr class="sec"><td colspan="3">${esc(p.name || 'Рецепт')}${isCoat && k ? `<div class="pd">покриття · ×${fmt(pk, 2)}</div>` : ''}${showD ? `<div class="pd">з <input class="pt" data-k="${esc(key)}" data-f="from" inputmode="decimal" value="${fmt(dFrom, 1)}"> на <input class="pt" data-k="${esc(key)}" data-f="to" inputmode="decimal" value="${fmt(dTo, 1)}"> см · ×${fmt(pk, 2)}</div>` : ''}</td></tr>`);
-    out.push('', (p.name || 'Рецепт') + (showD ? ` (діаметр ${fmt(dTo, 1)} см)` : ''));
-    p.lines.forEach(l => {
-      const re = /\d+(?:[.,]\d+)?(?!\s*%)(?![.,]?\d)/g;
-      let m, last = null;
-      while ((m = re.exec(l))) last = m;
-      if (!last || !pk || /\d\s*:\s*\d/.test(l) || /^\s*(°|хв|год|см)/i.test(l.slice(last.index + last[0].length))) {
-        rows.push(`<tr><td colspan="3" class="small">${esc(l)}</td></tr>`); out.push(l); return;
-      }
-      const v = num(last[0]), nv = v * pk;
-      const before = l.slice(0, last.index), after = l.slice(last.index + last[0].length);
-      const um = after.trim().match(UNIT);
-      const unit = um ? um[0] : '';
-      const name = (before + ' ' + (um ? after.trim().slice(um[0].length) : after)).replace(/\s+/g, ' ').replace(/[\s:–—-]+$/, '').trim();
-      const piece = !/^(г|гр|кг|мл|л)/i.test(unit) && PIECE.test(unit + ' ' + name);
-      const egg = piece && EGG.test(unit + ' ' + name);
-      const eg = /білк/i.test(name) ? 30 : /жовт/i.test(name) ? 20 : 50;
-      const inG = egg && saved.eggG;
-      const nvs = inG ? fmt(Math.round(nv * eg)) : piece ? String(Math.max(1, Math.round(nv))) : fmt(nv);
-      if (!piece && /^(г|гр|g|мл|ml)/i.test(unit)) { t1 += v; t2 += nv; f1w += v * loss; f2w += nv * loss; }
-      else if (piece) { f1w += v * eg * loss; f2w += nv * eg * loss; if (inG) { t1 += v * eg; t2 += nv * eg; } }
-      const exact = !inG && piece && Math.abs(Math.round(nv) - nv) > 0.05 ? `<br><span class="small">точно ${fmt(nv, 1)}</span>` : '';
-      const eggBtn = egg ? `<br><button class="eggT" style="margin-top:4px;border:1.5px solid var(--acc);background:transparent;color:var(--acc);border-radius:10px;min-height:34px;padding:0 10px;font:700 13px Manrope,sans-serif;cursor:pointer">${inG ? 'показати в штуках ⇄' : 'показати в грамах ⇄'}</button>` : '';
-      const wasS = inG ? `${fmt(v, 2)} шт<br><span class="small">${fmt(v * eg)} г</span>` : esc(fmt(v, 2) + (unit ? ' ' + unit : ''));
-      const nowS = inG ? `${nvs} г` : esc(nvs + (unit ? ' ' + unit : ''));
-      rows.push(`<tr><td>${esc(name)}${eggBtn}</td><td class="n">${wasS}</td><td class="n now">${nowS}${exact}</td></tr>`);
-      out.push(inG ? `${name} ${nvs} г` : before + nvs + after);
-    });
-  });
-  if (t1) rows.push(`<tr class="sec"><td>Разом (г і мл)</td><td class="n">${fmt(t1)}</td><td class="n now">${fmt(t2)}</td></tr>`);
-  $('rTab').tBodies[0].innerHTML = rows.join('');
-  const firstName = (parts.find(p => p.lines.length && p.name) || {}).name || 'Рецепт';
-  const sh = f => f.s === 'r' ? `${fmt(f.a, 1)} см` : f.s === 'q' ? `кв. ${fmt(f.a, 1)}` : `${fmt(f.a, 1)}×${fmt(f.b, 1)}`;
-  recipeName = k ? `${firstName}: ${sh(f1)} → ${sh(f2)}` : 'Мій перерахунок';
-  recipeW = f1w / 1000;
-  $('rW').innerHTML = f1w ? `<p>Орієнтовна вага готового торта</p><div class="big" style="font-size:28px">${fmt(f1w / 1000, 2)} → ${fmt(f2w / 1000, 2)} кг</div><p class="small">Сума інгредієнтів; бісквіти й коржі втрачають близько 12% ваги при випіканні, яйце без шкаралупи ≈ 50 г, білок ≈ 30 г, жовток ≈ 20 г. Декор не враховано.</p>` +
-    (hasCoat ? `<p class="small" style="margin-top:6px">Покриття враховано: калькулятор перерахував його окремо, бо крем на покриття залежить від площі боків торта${f2.s !== 'r' && f1.s === 'r' ? ', а на квадратний чи прямокутний торт його йде більше' : ''}${h2 || h1 ? '' : ' (висота торта взята 12 см, впишіть свою вгорі)'}.</p>`
-      : `<p style="margin-top:8px"><b>Важливо:</b> у вагу ввійшли тільки ті частини, що вписані в рецепт. Якщо крем або ганаш на покриття не вписаний, допишіть його окремою частиною: рядок «Покриття», а під ним інгредієнти. Тоді і вага, і перерахунок будуть точними.</p>`) : '';
-  $('rW').classList.toggle('hide', !f1w);
-  recipeOut = out.join('\n');
-}
-$('rTab').addEventListener('click', e => {
-  if (!e.target.closest('.eggT')) return;
-  saved.eggG = !saved.eggG; store(); calcRecipe();
-});
-$('rTab').addEventListener('change', e => {
-  const t = e.target; if (!t.classList.contains('pt')) return;
-  partOv[t.dataset.k] = { ...(partOv[t.dataset.k] || {}), [t.dataset.f]: t.value };
-  saved.partOv = partOv; store(); calcRecipe();
-});
-$('rSave').addEventListener('click', () => {
-  const name = $('rSvName').value.trim() || $('rSvName').placeholder;
-  $('svName').value = name; $('svSave').click();
-  $('rSvName').value = ''; saved.rSvName = ''; store();
-  $('rSaved').textContent = `Збережено «${name}». Знайдете в «Мої розрахунки» на початку сторінки.`;
-});
-$('rToW').addEventListener('click', () => {
-  if (recipeW && $('r1s').value === 'r') { $('w1d').value = $('r1a').value; $('w1w').value = fmt(recipeW, 2); saved.w1d = $('w1d').value; saved.w1w = $('w1w').value; if (num($('r1h').value)) { $('w1h').value = $('r1h').value; saved.w1h = $('w1h').value; } }
-  show('weight'); scrollTo(0, 0);
-});
-$('rCopy').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(recipeOut); $('rCopied').textContent = 'Скопійовано. Тепер відкрийте Нотатки чи Telegram і натисніть «Вставити».'; }
-  catch (e) { $('rCopied').textContent = 'Не вдалося скопіювати, виділіть таблицю вручну'; }
-  setTimeout(() => $('rCopied').textContent = '', 6000);
-});
-
 /* 2. Торт на вагу */
 function guests() {
   const a = num($('gA').value), c = num($('gC').value);
   if (!a && !c) { $('gNote').textContent = ''; return; }
   const [ga, gc] = $('gF').value.split(',').map(Number);
   const kg = Math.round((a * ga + c * gc) * 10) / 10;
-  $('w2w').value = String(kg).replace('.', ','); saved.w2w = $('w2w').value; store();
+  $('w2w').value = String(kg).replace('.', ','); saved.w2w = $('w2w').value; toolStore();
   $('gNote').innerHTML = `${fmt(a)} дорослих і ${fmt(c)} дітей — торт приблизно <b>${fmt(kg, 1)} кг</b>, вписано в «Потрібна вага».`;
 }
 ['gA', 'gC'].forEach(id => $(id).addEventListener('input', guests));
@@ -642,7 +1062,6 @@ function calcSquare() {
 
 /* 4. Паска */
 const PASKA = [[60, 50], [70, 55], [85, 60], [90, 90], [100, 85], [110, 85], [110, 110], [120, 100], [130, 100], [140, 110]];
-let qty = saved.qty || {};
 const vol = (d, h) => Math.PI * d * d / 4 * h; // см³
 function coef() {
   const d = num($('cD').value), h = num($('cH').value), g = num($('cG').value);
@@ -678,14 +1097,12 @@ function calcPaska() {
 $('pTab').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   qty[b.dataset.k] = Math.max(0, (qty[b.dataset.k] || 0) + +b.dataset.d);
-  saved.qty = qty; store(); calcPaska();
+  saved.qty = qty; toolStore(); calcPaska();
 });
 
 /* 5. Коржі і крем */
-let lN = saved.lN || 4;
-$('lMinus').addEventListener('click', () => { lN = Math.max(1, lN - 1); saved.lN = lN; $('lWant').value = ''; saved.lWant = ''; store(); calcLayers(); });
-$('lPlus').addEventListener('click', () => { lN = Math.min(12, lN + 1); saved.lN = lN; $('lWant').value = ''; saved.lWant = ''; store(); calcLayers(); });
-const korzh = k => k + ' ' + (k % 10 === 1 && k % 100 !== 11 ? 'корж' : [2, 3, 4].includes(k % 10) && ![12, 13, 14].includes(k % 100) ? 'коржі' : 'коржів');
+$('lMinus').addEventListener('click', () => { lN = Math.max(1, lN - 1); saved.lN = lN; $('lWant').value = ''; saved.lWant = ''; toolStore(); calcLayers(); });
+$('lPlus').addEventListener('click', () => { lN = Math.min(30, lN + 1); saved.lN = lN; $('lWant').value = ''; saved.lWant = ''; toolStore(); calcLayers(); });
 const circ = d => Math.PI * d * d / 4;
 const gr = g => fmt(Math.round(g / 5) * 5) + ' г';
 function drawCake(svg, D, n, h, p, fD, fH, coat, label) {
@@ -780,7 +1197,7 @@ function calcLayers() {
     cy ? ['Рецепт крему помножити на', '×' + fmt(cTot / cy, 2)] : null
   ].filter(Boolean).map(([a, b]) => `<tr><td>${esc(a)}</td><td class="n now">${esc(b)}</td></tr>`).join('');
   $('cWarn').innerHTML = !withF && p > 1.3 && gaps ? `<b>Увага:</b> прошарок ${fmt(p, 1)} см суцільного крему — це ≈ ${gr(A * p)} на кожен прошарок. Зазвичай крему кладуть шар близько 1 см (≈ ${gr(A)} на цей торт). <button class="btn ghost" id="cOne" style="min-height:36px;padding:0 10px">Поставити 1 см</button>` : '';
-  if ($('cOne')) $('cOne').onclick = () => { $('lP').value = '1'; saved.lP = '1'; store(); calcLayers(); };
+  if ($('cOne')) $('cOne').onclick = () => { $('lP').value = '1'; saved.lP = '1'; toolStore(); calcLayers(); };
   $('crNote').innerHTML = [
     cy ? `<b>Що означає ×${fmt(cTot / cy, 2)}:</b> ваш рецепт крему дає ${gr(cy)}, а на цей торт потрібно ${gr(cTot)} (прошарки + покриття + запас). ${gr(cTot)} ÷ ${gr(cy)} = ×${fmt(cTot / cy, 2)}, тобто кожен інгредієнт крему множимо на це число.` : '',
     gaps ? `Для звірки з досвідом: 1 см крему в одному прошарку цього торта ≈ ${gr(A)}. Покриття ${fmt(coat, 1)} см ≈ ${gr(creamCoat)}.` : '',
@@ -805,70 +1222,7 @@ function calcLayers() {
     : `<p>Складові вже важать ${fmt(parts / 1000, 2)} кг, більше за ${fmt(W / 1000, 2)} кг. Зменште кількість коржів або візьміть менший діаметр.</p>`;
 }
 
-/* збережені розрахунки */
-const SV = 'kozina-forms-saves-v1';
-let saves = [];
-try { saves = JSON.parse(localStorage.getItem(SV) || '[]'); } catch (e) {}
-const svStore = () => { try { localStorage.setItem(SV, JSON.stringify(saves)); } catch (e) {} };
-const TABN = { recipe: 'Рецепт на іншу форму', weight: 'Торт на вагу', layers: 'Коржі і крем', square: 'Кругла ↔ квадратна', paska: 'Паска' };
-let undo = null;
-function svRender() {
-  $('svCount').textContent = saves.length ? `(${saves.length})` : '';
-  $('svList').innerHTML = saves.map((s, i) => `<div class="opt" style="margin-top:10px"><b>${esc(s.name)}</b><br><span class="small">${esc(TABN[s.data.tab] || '')} · ${esc(new Date(s.at).toLocaleDateString('uk-UA'))}</span>
-    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn" data-open="${i}">Відкрити</button><button class="btn ghost" data-del="${i}">Видалити</button></div></div>`).join('');
-}
-function svMsg(html) { $('svMsg').innerHTML = html; }
-$('svSave').addEventListener('click', () => {
-  const data = JSON.parse(JSON.stringify(saved)); delete data.svName;
-  const name = $('svName').value.trim() || `${TABN[data.tab] || 'Розрахунок'} ${new Date().toLocaleDateString('uk-UA')}`;
-  const old = saves.findIndex(s => s.name === name);
-  const item = { name, at: Date.now(), data };
-  if (old >= 0) saves.splice(old, 1);
-  saves.unshift(item); svStore(); svRender();
-  $('svName').value = ''; saved.svName = ''; store();
-  svMsg(old >= 0 ? `Оновлено «${esc(name)}».` : `Збережено «${esc(name)}».`);
-});
-$('svList').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.open !== undefined) {
-    const s = saves[+b.dataset.open]; if (!s) return;
-    saved = JSON.parse(JSON.stringify(s.data));
-    document.querySelectorAll('input,select,textarea').forEach(el => {
-      if (!el.id || el.id === 'svName' || el.classList.contains('pt')) return;
-      if (saved[el.id] !== undefined) el.value = saved[el.id];
-      else if (el.tagName === 'SELECT') { const o = [...el.options].find(o => o.defaultSelected) || el.options[0]; el.value = o.value; }
-      else el.value = el.defaultValue;
-    });
-    Object.keys(partOv).forEach(k => delete partOv[k]); Object.assign(partOv, saved.partOv || {});
-    qty = saved.qty || {}; lN = saved.lN || 4; renderFills();
-    [['sMode', 'rq'], ['pMode', 'one'], ['cMode', 'yes'], ['skMode', 'yes']].forEach(([id, def]) => $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === (saved[id] || def))));
-    store(); $('sv').open = false; svMsg('');
-    show(saved.tab || 'recipe'); scrollTo(0, 0);
-  } else if (b.dataset.del !== undefined) {
-    const i = +b.dataset.del; undo = { i, s: saves[i] };
-    saves.splice(i, 1); svStore(); svRender();
-    svMsg(`Видалено «${esc(undo.s.name)}». <button class="btn ghost" id="svUndo" style="min-height:36px;margin-left:6px">Повернути</button>`);
-  }
-});
-$('svMsg').addEventListener('click', e => {
-  if (e.target.id !== 'svUndo' || !undo) return;
-  saves.splice(Math.min(undo.i, saves.length), 0, undo.s); undo = null; svStore(); svRender(); svMsg('Повернуто.');
-});
-svRender();
 
-function calc() { calcRecipe(); calcWeight(); calcLayers(); calcSquare(); calcPaska(); svSuggest(); }
-function svSuggest() {
-  const t = saved.tab || 'recipe', v = id => $(id).value.trim();
-  const sn = { r: 'Ø', q: 'кв.', p: 'рамка' }[$('lS').value];
-  $('rSvName').placeholder = t === 'recipe' ? recipeName
-    : t === 'weight' ? `Торт ${v('w2w') || '?'} кг (з ${v('w1d')} см)`
-    : t === 'layers' ? `Коржі і крем: ${sn} ${v('lD')}${$('lS').value === 'p' ? '×' + v('lB') : ''} см, ${lN} коржі`
-    : t === 'square' ? `Кругла ↔ квадратна ${v('sA')} см`
-    : `Паска ${v('pD')}×${v('pH')} см`;
-}
-document.addEventListener('input', e => { if (e.target.classList.contains('pt')) return; if (e.target.id) { saved[e.target.id] = e.target.value; store(); } calc(); });
-document.addEventListener('change', e => { if (e.target.classList.contains('pt')) return; if (e.target.id) { saved[e.target.id] = e.target.value; store(); } calc(); });
-seg('skMode', 'skMode', 'yes');
 function renderFills() {
   if (!saved.fills) saved.fills = [{ n: '', g: '' }];
   $('fills').innerHTML = saved.fills.map((f, i) => `<div class="row" style="align-items:end;margin-top:8px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto">
@@ -881,21 +1235,81 @@ $('fills').addEventListener('input', e => {
   const t = e.target, i = +t.dataset.i; if (!saved.fills[i]) return;
   if (t.classList.contains('fn')) saved.fills[i].n = t.value;
   if (t.classList.contains('fg')) saved.fills[i].g = t.value;
-  store();
+  toolStore();
 });
 $('fills').addEventListener('click', e => {
   const b = e.target.closest('.fx'); if (!b) return;
   const i = +b.dataset.i, gone = saved.fills.splice(i, 1)[0];
-  store(); renderFills(); calcLayers();
+  toolStore(); renderFills(); calcLayers();
   $('fillMsg').innerHTML = `Прибрано «${esc(gone.n || 'начинка')}». <button class="btn ghost" id="fillUndo" style="min-height:34px;padding:0 10px">Повернути</button>`;
-  $('fillUndo').onclick = () => { saved.fills.splice(i, 0, gone); store(); renderFills(); calcLayers(); $('fillMsg').textContent = ''; };
+  $('fillUndo').onclick = () => { saved.fills.splice(i, 0, gone); toolStore(); renderFills(); calcLayers(); $('fillMsg').textContent = ''; };
 });
-$('fillAdd').addEventListener('click', () => { saved.fills.push({ n: '', g: '' }); store(); renderFills(); calcLayers(); $('fills').querySelectorAll('.fn')[saved.fills.length - 1].focus(); });
-renderFills();
-seg('sMode', 'sMode', 'rq'); seg('cMode', 'cMode', 'yes'); seg('pMode', 'pMode', 'one');
+$('fillAdd').addEventListener('click', () => { saved.fills.push({ n: '', g: '' }); toolStore(); renderFills(); calcLayers(); $('fills').querySelectorAll('.fn')[saved.fills.length - 1].focus(); });
+function svSuggest() {
+  const t = S.tool, v = id => $(id).value.trim();
+  const sn = { r: 'Ø', q: 'кв.', p: 'рамка' }[$('lS').value];
+  $('rSvName').placeholder = t === 'weight' ? `Торт ${v('w2w') || '?'} кг (з ${v('w1d')} см)`
+    : t === 'layers' ? `Коржі і крем: ${sn} ${v('lD')}${$('lS').value === 'p' ? '×' + v('lB') : ''} см, ${korzh(lN)}`
+    : t === 'square' ? `Кругла ↔ квадратна ${v('sA')} см`
+    : `Паска ${v('pD')}×${v('pH')} см`;
+}
+function calc() { if (S.v !== 'tool') return; ({ weight: calcWeight, layers: calcLayers, square: calcSquare, paska: calcPaska })[S.tool](); svSuggest(); }
+
+/* ===== Хмара Telegram: копія розрахунків в акаунті людини ===== */
+const PFX = 'f4', CHUNK = 3800;
+var CS = tg && tg.CloudStorage && tg.initData && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9') ? tg.CloudStorage : null;
+var pushT, ready, busy, again, tries;
+const cNote = t => $('cloudNote').textContent = t;
+/* два набори ключів по черзі: поки новий не записався повністю, старий лишається цілим */
+function cloudPush() { if (!CS || !ready) return; clearTimeout(pushT); pushT = setTimeout(pushNow, 1500); }
+function pushNow() {
+  if (busy) { again = true; return; } busy = true;
+  const blob = JSON.stringify({ v: 4, saves: db.saves, kinds: db.kinds, dead: db.dead.slice(-300) }), ps = [];
+  for (let i = 0; i < blob.length; i += CHUNK) ps.push(blob.slice(i, i + CHUNK));
+  const fin = ok => { busy = false; cNote(ok ? 'Розрахунки збережені у вашому Telegram: вони будуть і на іншому телефоні з вашим акаунтом.' : 'Розрахунки є на цьому пристрої. У Telegram запишуться пізніше.'); if (again) { again = false; cloudPush(); } };
+  if (ps.length > 100) { fin(false); return; }
+  const slot = db.slot === PFX + 'a' ? PFX + 'b' : PFX + 'a'; let left = ps.length, bad = false;
+  ps.forEach((p, i) => CS.setItem(slot + i, p, err => {
+    if (err) bad = true; if (--left) return; if (bad) { fin(false); return; }
+    CS.setItem(PFX + 'meta', JSON.stringify({ n: ps.length, s: slot, t: Date.now() }), e2 => { if (!e2) { db.slot = slot; store(); } fin(!e2); });
+  }));
+}
+const typing = () => { const a = document.activeElement; return !!a && /INPUT|SELECT|TEXTAREA/.test(a.tagName); };
+function merge(d) {
+  const src = fromV4(d), dead = new Set([...db.dead, ...src.dead]);
+  src.saves.forEach(s => {
+    if (dead.has(s.id)) return; const m = byId(s.id);
+    if (!m) db.saves.push(s); else if (s.u > m.u && !((m === C || m === T) && typing())) { Object.keys(m).forEach(k => delete m[k]); Object.assign(m, s); if (m === T) db.ui = clone(m.d); }
+  });
+  db.saves = db.saves.filter(s => s === C || s === T || !dead.has(s.id)).sort((a, b) => b.u - a.u); db.dead = [...dead];
+  src.kinds.forEach(k => { if (!db.kinds.some(x => x.k === k.k)) db.kinds.push(k); });
+}
+function cloudPull() {
+  if (!CS) { cNote('Розрахунки зберігаються на цьому пристрої.'); return; }
+  const fail = () => { cNote('Розрахунки є на цьому пристрої. Telegram зараз не відповідає.'); tries = (tries || 0) + 1; if (tries < 6) setTimeout(cloudPull, 4000 * tries); };
+  const done = d => { try { if (d) merge(d); } catch (e) { console.error(e); fail(); return; } ready = true; store(); if (!typing()) render(); cloudPush(); };
+  CS.getItem(PFX + 'meta', (err, v) => {
+    if (err) { fail(); return; } const m = v && parse(v); if (!m || !(m.n > 0)) { done(); return; }
+    CS.getItems(Array.from({ length: Math.min(m.n, 100) }, (_, i) => m.s + i), (e2, r) => {
+      if (e2 || !r) { fail(); return; } db.slot = m.s; let t = ''; for (let i = 0; i < m.n; i++) t += r[m.s + i] || ''; const o = parse(t); if (o) done(o); else fail();
+    });
+  });
+}
+
 let lastW = 0;
-const ro = new ResizeObserver(() => { const w = document.body.clientWidth; if (w !== lastW) { lastW = w; calc(); } }); ro.observe(document.body);
-show(saved.tab || 'recipe');
+new ResizeObserver(() => { const w = document.body.clientWidth; if (w !== lastW) { lastW = w; calc(); } }).observe(document.body);
+store(); go('home'); cloudPull();
+window.__ok = true;
+}
+</script>
+<script>
+/* якщо щось зламалось при запуску: сказати про це і дати забрати дані */
+if (!window.__ok) {
+  document.getElementById('fatal').classList.remove('hide');
+  document.getElementById('fatalCopy').onclick = function () {
+    var t = ''; try { t = [localStorage.getItem('kozina-forms-v4'), localStorage.getItem('kozina-forms-saves-v1'), localStorage.getItem('kozina-forms-v3')].filter(Boolean).join('\n'); } catch (e) {}
+    var b = this; navigator.clipboard.writeText(t).then(function () { b.textContent = 'Скопійовано'; }, function () { b.textContent = 'Не вдалося скопіювати'; });
+  };
 }
 </script>
 </body>
