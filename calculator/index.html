@@ -198,7 +198,8 @@ window.__back = function () { location.href = '../'; };
 <table id="rTab"><thead><tr><th>Інгредієнт</th><th class="n">Було</th><th class="n">Стало</th></tr></thead><tbody></tbody></table>
 <div class="res" id="rW" style="margin-top:14px"></div>
 <div class="opts">
-<button class="btn" id="rCopy">Скопіювати новий рецепт</button>
+<button class="btn ghost" id="rCopy">Скопіювати новий рецепт</button>
+<button class="btn" id="rCost">Порахувати собівартість</button>
 <button class="btn ghost" id="rFork"></button>
 <button class="btn ghost" id="rToW">Підібрати форму під іншу вагу</button>
 </div>
@@ -927,6 +928,36 @@ $('rFork').addEventListener('click', () => {
   const d = { r1s: R.f2.s, r1a: z(R.f2.a), r1b: R.f2.s === 'p' ? z(R.f2.b) : '', r1h: R.h1 ? z(R.H2) : '', n1: R.hasN ? z(R.nT * R.cT) : '', c1: R.cT !== 1 ? z(R.cT) : '', r2s: R.f2.s, text: text.join('\n'), ov };
   C = normSave({ name: uniq(n2), k: src.k, date: today(), t: 'recipe', d });
   touch(C); go('rec', {}); toast(`Новий рецепт «${C.name}» збережено. Попередній не змінився.`);
+});
+/* передаємо новий рецепт у «Собівартість»: там він стає окремим розрахунком */
+const HAND = 'kozina-forms-to-cost';
+const NAMES = { 'цукру': 'Цукор', 'борошна': 'Борошно', 'пектину': 'Пектин', 'сиру': 'Сир', 'вершків': 'Вершки', 'молока': 'Молоко', 'олії': 'Олія', 'масла': 'Масло', 'меду': 'Мед', 'солі': 'Сіль', 'соди': 'Сода', 'розпушувача': 'Розпушувач', 'яйця': 'Яйця', 'яйце': 'Яйця', 'яєць': 'Яйця', 'білка': 'Білки', 'білків': 'Білки', 'жовтка': 'Жовтки', 'жовтків': 'Жовтки', 'води': 'Вода', 'крохмалю': 'Крохмаль', 'желатину': 'Желатин', 'шоколаду': 'Шоколад', 'сметани': 'Сметана', 'цукрової пудри': 'Цукрова пудра', 'вершкового сиру': 'Вершковий сир', 'крем-сиру': 'Крем-сир', 'вершкового масла': 'Вершкове масло', 'ванілі': 'Ваніль' };
+function costItem(ln, k) {
+  const { l, q } = ln, z = (v, d) => String(+v.toFixed(d)).replace('.', ',');
+  let n = l;
+  if (q.length) {
+    const r = q[0].range ? q[1] : q[0], end = r.i + r.len, before = l.slice(0, q[0].i).replace(/[\s:–—\-(≈~]+$/, '').trim();
+    n = before || l.slice(end).replace(/^\s*/, '').slice(r.unit.length).replace(/^\./, '');
+  }
+  n = n.replace(/\(.*$/, '').replace(/[\s:–—\-]+$/, '').trim();
+  if (!q.length) n = n.replace(/\s*[–—-]\s*(дрібка|щіпка|за смаком|трохи).*$/i, '');
+  /* «цукру 33%» → «Цукор 33%», щоб ціна підійшла до того самого продукту в інших рецептах */
+  const m = n.match(/^(.*?)(\s+\d+(?:[.,]\d+)?\s*%.*)?$/), key = pkey(m[1]); if (NAMES[key]) n = NAMES[key] + (m[2] || '');
+  n = n.charAt(0).toUpperCase() + n.slice(1);
+  if (!q.length) return { n, q: '', u: 'г' };
+  const f = q[0], has = u => q.some(t => u.includes(t.u));
+  if (f.u === 'pc' || (f.u === 'x' && !f.unit)) return { n, q: z(f.v * k, 2), u: 'шт' };
+  let g = gramsOf(ln), sp = false;
+  if (!has(['g', 'kg', 'ml', 'l'])) { if (!/л/i.test(f.unit)) return { n, q: z(f.v * k, 2), u: 'шт' }; sp = true; g = f.v * (/^ст/i.test(f.unit) ? 15 : /сол|сіль/i.test(l) ? 6 : /розпуш/i.test(l) ? 4 : 5); }
+  g *= k; return { n, q: z(g, g >= 10 ? 0 : g >= 1 ? 1 : 2), u: has(['ml', 'l']) && !has(['g', 'kg']) ? 'мл' : 'г', sp };
+}
+$('rCost').addEventListener('click', () => {
+  const R = calcRecipe(C.d), z = v => String(+v.toFixed(2)).replace('.', ','), a = tag(R.f1.s, R.f1.a, R.f1.b), b = tag(R.f2.s, R.f2.a, R.f2.b), nm = C.name.trim() || 'Торт';
+  let spoons = false;
+  const rec = R.parts.filter(p => p.k).map(p => ({ name: p.name || 'Рецепт', items: p.lines.map(ln => { const it = costItem(ln, p.k); if (it.sp) spoons = true; delete it.sp; return it; }) }));
+  const o = { t: Date.now(), name: nm.includes(b) ? nm : nm.includes(a) ? nm.replace(a, b) : nm + ' ' + b, k: C.k, kind: C.k ? kindName(C.k) : '', shape: R.f2.s, size: R.f2.s === 'p' ? '' : z(R.f2.a), n: R.cT === 1 ? '' : z(R.cT), rec, spoons };
+  try { localStorage.setItem(HAND, JSON.stringify(o)); } catch (e) { toast('Не вдалося передати рецепт. Скопіюйте його текстом.'); return; }
+  location.href = '../cost/';
 });
 $('rToW').addEventListener('click', () => {
   const R = factors(C.d);

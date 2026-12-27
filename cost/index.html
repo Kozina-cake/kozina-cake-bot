@@ -671,13 +671,14 @@ function go(v, o, keep) {
 }
 function back() {
   if (S.v === 'home') { location.href = '../'; return; }
+  if (S.v === 'calc' && S.from === 'forms') { location.href = '../calculator/'; return; }
   if (S.v === 'calc') { S.from === 'list' ? go('list') : go('kind', { m: C.mode, k: kindsOf(C.mode).some(x => x.k === C.k) ? C.k : '' }); return; }
   if (S.v === 'kind') go('kinds'); else go('home');
 }
 window.__back = back;
 function render() {
   ({ home: renderHome, kinds: renderKinds, kind: renderKind, list: renderList, calc: renderCalc })[S.v]();
-  const t = S.v === 'kinds' || S.v === 'list' ? 'Собівартість' : S.v === 'kind' ? MODE[S.m] : S.v === 'calc' ? (S.from === 'list' ? 'Мої розрахунки' : kindName(C.mode, C.k)) : '';
+  const t = S.v === 'kinds' || S.v === 'list' ? 'Собівартість' : S.v === 'kind' ? MODE[S.m] : S.v === 'calc' ? (S.from === 'forms' ? 'Перерахунок форм' : S.from === 'list' ? 'Мої розрахунки' : kindName(C.mode, C.k)) : '';
   document.querySelectorAll('[data-back]').forEach(b => b.textContent = '‹ ' + t);
 }
 document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', back));
@@ -1174,7 +1175,19 @@ function cloudPull() {
   });
 }
 
-store(); go('home'); cloudPull();
+/* рецепт із «Перерахунку форм»: завжди новий окремий розрахунок */
+function fromForms() {
+  const raw = ls('kozina-forms-to-cost'); if (!raw) return false;
+  try { localStorage.removeItem('kozina-forms-to-cost'); } catch (e) { return false; }
+  const o = parse(raw); if (!o || !arr(o.rec).length || Date.now() - num(o.t) > 600000) return false;
+  const k = KINDS.cake.some(x => x[0] === o.k) ? o.k : str(o.kind).trim() ? ownKind(db, 'cake', str(o.kind).trim()) : '';
+  db.dead = db.dead.filter(d => d !== k);
+  C = normSave({ id: uid(), name: uniq(str(o.name)), mode: 'cake', k, date: today(), rec: arr(o.rec).map(p => ({ ...p, open: true })), pack: PACK0.cake.map(n => ({ n, q: '' })), f: { ...OWN0, ...db.set, fShape: o.shape === 'q' ? 'sq' : 'round', fSize: str(o.size), yieldN: str(o.n) } });
+  touch(); go('calc', { from: 'forms', m: 'cake', k });
+  toast('Рецепт перенесено. Лишилось вписати ціни.' + (o.spoons ? ' Ложки перераховано в грами приблизно, перевірте їх.' : ''));
+  return true;
+}
+store(); if (!fromForms()) go('home'); cloudPull();
 window.__ok = true;
 }
 </script>
