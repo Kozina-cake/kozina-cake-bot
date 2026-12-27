@@ -110,6 +110,8 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 .dueb{display:flex;gap:8px;background:var(--card);border:1px solid var(--acc);border-top:0;border-radius:0 0 16px 16px;padding:0 14px 12px}.dueb .btn{flex:1;min-height:42px}
 .item.past{opacity:.55}
 .hide{display:none!important}
+.priv{margin:18px 0 0;padding:0 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;font-size:15px;line-height:1.5}
+.priv summary{cursor:pointer;min-height:48px;padding:12px 0;font-weight:800}.priv p{margin:0 0 12px}
 </style>
 </head>
 <body>
@@ -335,6 +337,11 @@ function vHome() {
   <div class="search ${tab === 'all' ? '' : 'hide'}"><input id="q" type="search" placeholder="Пошук: ім'я, телефон, Instagram" value="${esc(query)}" aria-label="Пошук клієнта"></div>
   <div id="list" class="list" style="margin-top:12px"></div>
   <p class="note">${CS ? '☁️ Усе зберігається автоматично у вашому Telegram. Нічого робити не треба.' : 'Відкрийте цю сторінку через бота в Telegram, тоді дані зберігатимуться автоматично.'}<br><button class="link" data-a="backup">⚙️ Налаштування і збереження</button></p>
+  <details class="priv"><summary>🔒 Ваших клієнтів бачите тільки ви</summary>
+<p>Рецепти, розрахунки, ціни й дані клієнтів, які ви вписуєте, зберігаються лише на вашому пристрої та у вашому акаунті Telegram.</p>
+<p>Людмила та інші користувачі бота їх не бачать і не отримують.</p>
+<p>Їх зможе відкрити той, хто користується вашим телефоном чи вашим акаунтом Telegram, або кому ви самі надішлете скопійований розрахунок.</p>
+</details>
   <div style="height:70px"></div>
   <button class="btn fab" data-a="newClient">+ Клієнт</button>`;
 }

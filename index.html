@@ -28,6 +28,8 @@ a.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .ar{margin-left:auto;color:var(--acc);font:800 22px Manrope,sans-serif}
 footer{margin-top:20px;color:var(--mute);font-size:14px;text-align:center}
 footer a{color:var(--acc)}
+.priv{margin:18px 0 0;padding:0 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;font-size:15px;line-height:1.5}
+.priv summary{cursor:pointer;min-height:48px;padding:12px 0;font-weight:800}.priv p{margin:0 0 12px}
 </style>
 </head>
 <body>
@@ -41,6 +43,11 @@ footer a{color:var(--acc)}
 <a class="card" href="colors/"><span class="ic" aria-hidden="true">🎨</span><span><p class="t">Підбір кольору</p><p class="d">Як змішати барвники для крему і ганашу</p></span><span class="ar" aria-hidden="true">›</span></a>
 <a class="card" href="clients/"><span class="ic" aria-hidden="true">👥</span><span><p class="t">Клієнти</p><p class="d">Проста база клієнтів: замовлення, оплати, дні народження</p></span><span class="ar" aria-hidden="true">›</span></a>
 <a class="card" href="courses/"><span class="ic" aria-hidden="true">🎓</span><span><p class="t">Мої курси</p><p class="d">Навчання для кондитерів від Людмили Козіної</p></span><span class="ar" aria-hidden="true">›</span></a>
+<details class="priv"><summary>🔒 Ваші рецепти бачите тільки ви</summary>
+<p>Рецепти, розрахунки, ціни й дані клієнтів, які ви вписуєте, зберігаються лише на вашому пристрої та у вашому акаунті Telegram.</p>
+<p>Людмила та інші користувачі бота їх не бачать і не отримують.</p>
+<p>Їх зможе відкрити той, хто користується вашим телефоном чи вашим акаунтом Telegram, або кому ви самі надішлете скопійований розрахунок.</p>
+</details>
 <footer>Людмила Козіна · <a href="https://instagram.com/liudmyla.kozina">@liudmyla.kozina</a></footer>
 </main>
 <script>(function(){var t=window.Telegram&&Telegram.WebApp;if(!t||!t.initData)return;t.ready();t.expand();t.BackButton.hide()})()</script>
