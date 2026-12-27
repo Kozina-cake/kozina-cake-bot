@@ -80,7 +80,8 @@ h2.h3{font-size:16px}
 .u{height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--soft);color:var(--acc);font:800 15px Manrope,sans-serif;cursor:pointer}
 .pbtn{display:flex;gap:6px;flex-wrap:wrap;padding:12px;margin:0}
 .btn.sm{min-height:40px;padding:0 10px;font-size:13px;border-width:1.5px}
-input.ren{margin:10px 12px 0;width:calc(100% - 24px);font-weight:800}
+input.ren{font-weight:800}
+.renb{display:flex;gap:8px;align-items:flex-end;padding:12px 12px 0}.renb label{flex:1;min-width:0}.renb .btn{flex:none;min-height:46px}#kindTools input.ren{flex:1;min-width:0;margin:0}
 .pr .prh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
 .pr .prr{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-top:6px}
 .pr .prr label{font-size:12px}
@@ -793,10 +794,11 @@ $('kindTools').addEventListener('click', e => {
   if (e.target.closest('[data-ku]')) { setHid(S.m + '|' + S.k, 0); renderKind(); toast('Вид повернуто у список.'); return; }
   const o = db.kinds[S.m].find(k => k.k === S.k); if (!o) return;
   if (e.target.closest('[data-kr]')) {
-    const inp = document.createElement('input'); inp.className = 'ren'; inp.value = o.name; inp.maxLength = 40; inp.setAttribute('aria-label', 'Нова назва виду');
-    $('kindTools').replaceChildren(inp); inp.focus(); inp.select();
-    const done = () => { if (inp.value.trim() && inp.value.trim() !== o.name) { o.name = inp.value.trim(); o.u = Date.now(); } store(); cloudPush(); if (S.v === 'kind') renderKind(); };
-    inp.addEventListener('blur', done); inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') inp.blur(); });
+    $('kindTools').innerHTML = `<input class="ren" maxlength="40" aria-label="Нова назва виду" value="${esc(o.name)}"><button class="btn sm" data-krok>Готово</button>`;
+    const inp = $('kindTools').querySelector('input'); inp.focus(); inp.select();
+    inp.addEventListener('input', () => { const v = inp.value.trim(); if (v && v !== o.name) { o.name = v; o.u = Date.now(); $('kindH').textContent = v; store(); cloudPush(); } });
+    inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') renderKind(); });
+  } else if (e.target.closest('[data-krok]')) { renderKind();
   } else if (e.target.closest('[data-kd]')) {
     const key = S.m + '|' + o.k; setHid(key, 1); go('kinds');
     toast(`«${o.name}» прибрано. Розрахунки лишились у «Мої розрахунки».`, () => { setHid(key, 0); render(); });
@@ -868,6 +870,7 @@ function savedUI() {
   $('savedNote2').textContent = on ? '✓ Розрахунок збережено. Знайдете його в «Мої розрахунки».' : '';
 }
 function renderCalc() {
+  if (renP && !C.rec.includes(renP)) renP = null;
   const piece = C.mode === 'piece';
   $('crumb').textContent = MODE[C.mode]; $('cName').value = C.name;
   $('cKind').innerHTML = (kindsOf(C.mode).some(x => x.k === C.k) ? '' : '<option value="">Вибрати вид…</option>') + shown(C.mode, C.k).map(x => `<option value="${esc(x.k)}"${x.k === C.k ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
@@ -887,6 +890,8 @@ $('calcDone').addEventListener('click', () => { modeF = ''; $('savesQ').value = 
 
 /* 1. Рецепт */
 const unitSel = (u, at, label) => `<select class="u" ${at} aria-label="${label}">${UNITS.map(x => `<option${x === u ? ' selected' : ''}>${x}</option>`).join('')}</select>`;
+/* Нічого не ховаємо й не зсуваємо, коли поле втрачає фокус: інакше кнопка тікає з-під пальця і натискання пропадає */
+let renP = null; /* частина, якій зараз міняють назву */
 function renderParts() {
   $('parts').innerHTML = C.rec.map((p, i) => `<details class="part box" data-p="${i}"${p.open ? ' open' : ''}>
     <summary><span class="pn">${esc(p.name || 'Без назви')}</span><b class="pc"></b></summary>
@@ -895,6 +900,7 @@ function renderParts() {
       <input data-f="q" inputmode="decimal" value="${esc(it.q)}" placeholder="0" aria-label="Скільки">
       ${unitSel(it.u, 'data-f="u"', 'Одиниця')}
       <button class="x" data-del="${j}" aria-label="Прибрати інгредієнт">×</button><div class="ip"></div></div>`).join('')}</div>
+    ${p === renP ? `<div class="renb"><label>Назва частини<input class="ren" maxlength="60" value="${esc(p.name)}" placeholder="наприклад, Ганаш кавовий"></label><button class="btn sm" data-renok>Готово</button></div>` : ''}
     <p class="pbtn"><button class="btn ghost sm" data-add>+ Інгредієнт</button><button class="btn ghost sm" data-ren>Змінити назву</button><button class="btn ghost sm" data-delp>Видалити всю частину</button>${i ? `<button class="btn ghost sm" data-up aria-label="Перемістити вище: ${esc(p.name)}">↑ Вище</button>` : ''}${i < C.rec.length - 1 ? `<button class="btn ghost sm" data-down aria-label="Перемістити нижче: ${esc(p.name)}">↓ Нижче</button>` : ''}</p>
   </details>`).join('');
 }
@@ -922,7 +928,7 @@ $('parts').addEventListener('change', e => {
   const t = e.target, row = t.closest('.it'); if (!row) return;
   const it = C.rec[+t.closest('.part').dataset.p].items[+row.dataset.j];
   if (t.dataset.f === 'u') it.u = t.value;
-  else if (t.dataset.f === 'n') { if (eggKind(it.n) && !num(it.q)) it.u = 'шт'; row.querySelector('select').value = it.u; }
+  else if (t.dataset.f === 'n') { if (!eggKind(it.n) || num(it.q) || it.u === 'шт') return; it.u = 'шт'; row.querySelector('select').value = it.u; }
   else return;
   touch(); renderPrices(); calc();
 });
@@ -953,18 +959,21 @@ $('parts').addEventListener('click', e => {
     const ins = document.querySelectorAll(`#parts [data-p="${pi}"] [data-f=n]`); ins[ins.length - 1].focus();
   } else if (b.hasAttribute('data-up') || b.hasAttribute('data-down')) {
     const to = pi + (b.hasAttribute('data-up') ? -1 : 1); c.rec.splice(to, 0, c.rec.splice(pi, 1)[0]); redo(c); flashTo(document.querySelector(`#parts [data-p="${to}"]`));
-  } else if (b.hasAttribute('data-ren')) renamePart(el);
+  } else if (b.hasAttribute('data-ren')) renP === p ? renameEnd() : renamePart(p);
+  else if (b.hasAttribute('data-renok')) renameEnd();
 });
-function renamePart(el) {
-  const p = C.rec[+el.dataset.p], inp = document.createElement('input');
-  inp.value = p.name; inp.className = 'ren'; inp.maxLength = 60; inp.setAttribute('aria-label', 'Назва частини');
-  el.querySelector('.pbtn').before(inp); inp.focus(); inp.select();
-  inp.addEventListener('input', () => { if (!C) return; p.name = inp.value; el.querySelector('.pn').textContent = p.name || 'Без назви'; touch(); });
-  inp.addEventListener('blur', () => inp.remove()); inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') inp.blur(); });
+function renamePart(p) {
+  renP = p; renderParts(); updParts(); const inp = $('parts').querySelector('input.ren'); if (inp) { inp.focus(); inp.select(); }
 }
+function renameEnd() { renP = null; renderParts(); updParts(); }
+$('parts').addEventListener('input', e => {
+  if (!e.target.classList.contains('ren')) return; const el = e.target.closest('.part'), p = C.rec[+el.dataset.p];
+  p.name = e.target.value; el.querySelector('.pn').textContent = p.name || 'Без назви'; touch();
+});
+$('parts').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('ren')) renameEnd(); });
 $('addPart').addEventListener('click', () => {
-  C.rec.push({ name: 'Нова частина', open: true, items: [{ n: '', q: '', u: 'г' }, { n: '', q: '', u: 'г' }] }); redo(C);
-  const all = document.querySelectorAll('#parts .part'); renamePart(all[all.length - 1]);
+  const p = { name: 'Нова частина', open: true, items: [{ n: '', q: '', u: 'г' }, { n: '', q: '', u: 'г' }] };
+  C.rec.push(p); redo(C); renamePart(p);
 });
 
 /* «Вершки», коли вже є «Вершки 33%»: лише питаємо, бо бувають і 10%, і 20% */
@@ -1054,7 +1063,8 @@ $('cPack').addEventListener('change', e => {
   const t = e.target, el = t.closest('.pk2'); if (!el) return; const o = C.pack[+el.dataset.i];
   /* щойно вписали першу ціну — ставимо «взяли 1», щоб її не забули порахувати */
   if (t.dataset.f === 'p' && !t.dataset.was && num(t.value) && !o.q.trim()) { o.q = '1'; el.querySelector('[data-f=q]').value = '1'; touch(); updPack(); calc(); }
-  if (t.dataset.f === 'n' && o.own && pkey(o.n)) { const k = pkey(o.n); if (!hasP(db.packP[k])) { db.packP[k] = { ...o.own, t: Date.now() }; delete o.own; touch(); } renderPack(); calc(); }
+  if (t.dataset.f === 'n' && o.own && pkey(o.n)) { const k = pkey(o.n); if (!hasP(db.packP[k])) { db.packP[k] = { ...o.own, t: Date.now() }; delete o.own; touch(); } }
+  if (t.dataset.f === 'n') { const p = packPrice(o) || {}; ['p', 'w'].forEach(f => { el.querySelector(`[data-f=${f}]`).value = str(p[f]); }); updPack(); calc(); }
 });
 $('cPack').addEventListener('click', e => {
   const c = C, sh = e.target.closest('[data-shared]'); if (sh) { delete C.pack[+sh.closest('.pk2').dataset.i].own; touch(); renderPack(); calc(); return; }
