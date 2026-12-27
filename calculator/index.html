@@ -87,6 +87,8 @@ tr.sec select{display:inline-block;width:auto;max-width:100%;min-height:40px;mar
 #toast.hide,section .hide,.box.hide,.res.hide{display:none}
 @media(prefers-reduced-motion:no-preference){.seg button{transition:background .15s}}
 #vRec .row{align-items:end}
+.priv{margin:18px 0 0;padding:0 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;font-size:15px;line-height:1.5}
+.priv summary{cursor:pointer;min-height:48px;padding:12px 0;font-weight:800}.priv p{margin:0 0 12px}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>.tg-back{display:inline-block;margin:14px 0 0;color:var(--acc);font:800 15px Manrope,sans-serif;text-decoration:none;min-height:44px;line-height:44px}html.in-tg .tg-back{display:none}</style>
@@ -120,6 +122,11 @@ window.__back = function () { location.href = '../'; };
 <button class="go" data-tool="paska"><span><b>Паска</b><small>скільки тіста класти у форму</small></span><i>›</i></button>
 </div>
 <p class="small" id="cloudNote"></p>
+<details class="priv"><summary>🔒 Ваші рецепти бачите тільки ви</summary>
+<p>Рецепти, розрахунки, ціни й дані клієнтів, які ви вписуєте, зберігаються лише на вашому пристрої та у вашому акаунті Telegram.</p>
+<p>Людмила та інші користувачі бота їх не бачать і не отримують.</p>
+<p>Їх зможе відкрити той, хто користується вашим телефоном чи вашим акаунтом Telegram, або кому ви самі надішлете скопійований розрахунок.</p>
+</details>
 <p style="margin:24px 0 0;text-align:center;color:var(--mute);font-size:14px">Хочете навчитися більшого? <a href="../courses/" style="color:var(--acc)">Мої курси</a></p>
 </section>
 
