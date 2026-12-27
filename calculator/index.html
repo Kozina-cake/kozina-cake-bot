@@ -42,6 +42,7 @@ tr.sec td{font-weight:800;padding-top:14px}
 .pd{font-weight:600;font-size:14px;color:var(--mute);display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
 .pd input{display:inline-block;width:64px;min-height:40px;margin:0;padding:6px 8px;text-align:center}
 .btn{border:0;background:var(--acc);color:var(--on-acc);border-radius:12px;min-height:46px;padding:0 18px;font:800 15px Manrope,sans-serif;cursor:pointer}
+.lnk{border:0;background:none;padding:4px 0;color:var(--acc);font:700 14px Manrope,sans-serif;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
 .btn.ghost{background:transparent;color:var(--acc);border:2px solid var(--acc)}
 .small{font-size:13px;color:var(--mute)}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
@@ -73,7 +74,7 @@ summary{cursor:pointer;min-height:28px;font-size:17px}
 .svo b{display:block}.svo span{display:block;font-size:14px;color:var(--mute)}.svo span.to{color:var(--acc);font-weight:800}
 .svm{flex:none;width:52px;border:0;background:none;color:var(--acc);font:800 22px Manrope,sans-serif;cursor:pointer}
 .mn{display:grid;gap:8px;padding:4px 12px 12px}
-.ngr{margin:8px 0 0;display:flex;gap:8px;align-items:center}.ngr input{margin:0;flex:1}.ngr .btn{flex:none}
+.ngr{margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ngr input{margin:0;flex:1 1 100%;min-width:0}.ngr .btn{flex:none}
 .ok{margin:10px 0 0;font-size:14px;font-weight:700;color:var(--mute)}.ok:empty{display:none}
 .need{border:2px solid var(--acc);background:var(--soft)}.need p{margin:0 0 6px}.need p:last-child{margin:0}
 .lnk{border:0;background:none;padding:6px 0;color:var(--acc);font:700 15px Manrope,sans-serif;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
@@ -121,7 +122,7 @@ window.__back = function () { location.href = '../'; };
 <button class="go" data-tool="square"><span><b>Кругла ↔ квадратна</b><small>яка форма такої самої площі</small></span><i>›</i></button>
 <button class="go" data-tool="paska"><span><b>Паска</b><small>скільки тіста класти у форму</small></span><i>›</i></button>
 </div>
-<p class="small" id="cloudNote"></p>
+<p class="small" data-cloud></p>
 <details class="priv"><summary>🔒 Ваші рецепти бачите тільки ви</summary>
 <p>Рецепти, розрахунки, ціни й дані клієнтів, які ви вписуєте, зберігаються лише на вашому пристрої та у вашому акаунті Telegram.</p>
 <p>Людмила та інші користувачі бота їх не бачать і не отримують.</p>
@@ -144,7 +145,7 @@ window.__back = function () { location.href = '../'; };
 <div class="box">
 <label>Назва торта<input id="cName" maxlength="60" placeholder="наприклад, Медовик класичний"></label>
 <label style="margin-top:10px">Вид<select id="cKind"></select></label>
-<p id="kindNewRow" class="ngr hide"><input id="kindNew" placeholder="наприклад, Чизкейки" maxlength="40" aria-label="Назва нового виду"><button class="btn sm" id="kindNewOk">Додати</button></p>
+<p id="kindNewRow" class="ngr hide"><input id="kindNew" placeholder="наприклад, Чизкейки" maxlength="40" aria-label="Назва нового виду"><button class="btn sm" id="kindNewOk">Додати</button><button class="btn ghost sm" id="kindNewNo">Скасувати</button></p>
 <p class="ok" id="savedNote" aria-live="polite"></p>
 </div>
 
@@ -634,7 +635,7 @@ const RF = ['r1s', 'r1a', 'r1b', 'r1h', 'n1', 'c1', 'r2s', 'r2a', 'r2b', 'r2h', 
 const REC0 = { r1s: 'r', r2s: 'r' };
 const parse = t => { try { const o = JSON.parse(t); return isO(o) ? o : null; } catch (e) { return null; } };
 const ls = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-const fresh = () => ({ v: 4, saves: [], kinds: [], dead: [], bad: [], ui: {}, eggG: false, slot: '' });
+const fresh = () => ({ v: 4, saves: [], kinds: [], dead: [], bad: [], ui: {}, eggG: false });
 function normSave(s) {
   const t = TOOLS[s.t] ? s.t : 'recipe', r = { id: str(s.id) || uid(), u: num(s.u), t, name: str(s.name), k: str(s.k), date: str(s.date) }, d = isO(s.d) ? s.d : {};
   if (t !== 'recipe') { r.d = clone(d); return r; }
@@ -691,7 +692,8 @@ function kindsOf() {
   const l = KINDS.map(([k, name]) => ({ k, name })), c = parse(ls('kozina-cost-v2') || ''), add = o => { if (isO(o) && o.k && !l.some(x => x.k === o.k || pkey(x.name) === pkey(o.name))) l.push({ k: str(o.k), name: str(o.name) }); };
   db.kinds.filter(o => db.saves.some(s => s.k === o.k)).forEach(add);
   if (c && isO(c.kinds)) arr(c.kinds.cake).forEach(add);
-  return l;
+  /* прибране в «Собівартості» не показуємо, поки в цьому виді немає рецептів */
+  const h = c && isO(c.hide) ? c.hide : {}; return l.filter(o => !(isO(h['cake|' + o.k]) && h['cake|' + o.k].h) || db.saves.some(s => s.k === o.k) || (C && C.k === o.k));
 }
 const kindName = k => (kindsOf().find(x => x.k === k) || { name: 'Без виду' }).name;
 const byId = id => db.saves.find(s => s.id === id);
@@ -775,7 +777,7 @@ $('savesList').addEventListener('click', e => {
   if (e.target.closest('[data-copy]')) { const c = clone(s); c.id = uid(); c.u = Date.now(); c.date = today(); c.name = uniq((s.name.trim() || 'Без назви') + ' копія'); db.saves.unshift(c); menuId = c.id; store(); cloudPush(); renderList(); toast('Копію створено.'); return; }
   if (e.target.closest('[data-del]')) {
     const i = db.saves.indexOf(s); db.saves.splice(i, 1); db.dead.push(s.id); menuId = ''; store(); cloudPush(); renderList();
-    toast(`Видалено «${s.name || 'Без назви'}».`, () => { s.u = Date.now(); db.dead = db.dead.filter(x => x !== s.id); db.saves.splice(i, 0, s); store(); cloudPush(); if (S.v === 'list' || S.v === 'home') render(); });
+    toast(`Видалено «${s.name || 'Без назви'}».`, () => { s.id = uid(); /* старий номер уже міг розійтись як видалений */ s.u = Date.now(); db.saves.splice(i, 0, s); store(); cloudPush(); if (S.v === 'list' || S.v === 'home') render(); });
   }
 });
 $('savesList').addEventListener('change', e => {
@@ -785,7 +787,7 @@ $('savesList').addEventListener('change', e => {
 });
 
 /* ===== Рецепт. C — рівно один відкритий запис ===== */
-function touch(x) { x.u = Date.now(); if (!byId(x.id)) db.saves.unshift(x); store(); cloudPush(); if (x === C) savedUI(); }
+function touch(x) { if (db.dead.includes(x.id)) x.id = uid(); /* видалено на іншому пристрої, а тут ще правлять: лишаємо окремо */ x.u = Date.now(); if (!byId(x.id)) db.saves.unshift(x); store(); cloudPush(); if (x === C) savedUI(); }
 function savedUI() {
   const on = !!byId(C.id);
   $('savedNote').textContent = on ? '✓ Зберігається само' : 'Почніть заповнювати, і рецепт збережеться сам.';
@@ -814,6 +816,7 @@ function addKind() {
   if (!x) db.kinds.push(x = { k: 'g:' + pkey(v).slice(0, 60), name: v });
   C.k = x.k; $('kindNew').value = ''; $('kindNewRow').classList.add('hide'); touch(C); kindSel();
 }
+$('kindNewNo').addEventListener('click', () => { $('kindNew').value = ''; $('kindNewRow').classList.add('hide'); });
 $('kindNewOk').addEventListener('click', addKind);
 $('kindNew').addEventListener('keydown', e => { if (e.key === 'Enter') addKind(); });
 document.querySelectorAll('[data-r]').forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
@@ -1293,26 +1296,99 @@ function svSuggest() {
 }
 function calc() { if (S.v !== 'tool') return; ({ weight: calcWeight, layers: calcLayers, square: calcSquare, paska: calcPaska })[S.tool](); svSuggest(); }
 
-/* ===== Хмара Telegram: копія розрахунків в акаунті людини ===== */
-const PFX = 'f4', CHUNK = 3800;
-var CS = tg && tg.CloudStorage && tg.initData && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9') ? tg.CloudStorage : null;
-var pushT, ready, busy, again, tries;
-const cNote = t => $('cloudNote').textContent = t;
-/* два набори ключів по черзі: поки новий не записався повністю, старий лишається цілим */
-function cloudPush() { if (!CS || !ready) return; clearTimeout(pushT); pushT = setTimeout(pushNow, 1500); }
-function pushNow() {
-  if (busy) { again = true; return; } busy = true;
-  const blob = JSON.stringify({ v: 4, saves: db.saves, kinds: db.kinds, dead: db.dead.slice(-300) }), ps = [];
-  for (let i = 0; i < blob.length; i += CHUNK) ps.push(blob.slice(i, i + CHUNK));
-  const fin = ok => { busy = false; cNote(ok ? 'Розрахунки збережені у вашому Telegram: вони будуть і на іншому телефоні з вашим акаунтом.' : 'Розрахунки є на цьому пристрої. У Telegram запишуться пізніше.'); if (again) { again = false; cloudPush(); } };
-  if (ps.length > 100) { fin(false); return; }
-  const slot = db.slot === PFX + 'a' ? PFX + 'b' : PFX + 'a'; let left = ps.length, bad = false;
-  ps.forEach((p, i) => CS.setItem(slot + i, p, err => {
-    if (err) bad = true; if (--left) return; if (bad) { fin(false); return; }
-    CS.setItem(PFX + 'meta', JSON.stringify({ n: ps.length, s: slot, t: Date.now() }), e2 => { if (!e2) { db.slot = slot; store(); } fin(!e2); });
-  }));
+/* ===== Синхронізація через Telegram: однаковий блок у cost/ і calculator/ =====
+   Telegram може не відповісти зовсім, відмовити або віддати старе, тому:
+   пишемо лише після вдалого читання і злиття; кожен запит має час очікування і повтори;
+   частини йдуть у запасний набір ключів, перечитуються, і тільки тоді meta показує на них. */
+const CS = tg && tg.CloudStorage && tg.initData && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9') ? tg.CloudStorage : null;
+/* текст пошкоджений (запис обірвався) — дістаємо всі цілі розрахунки */
+function salvage(t) {
+  const o = { saves: [] }; let i = t.indexOf('"saves":['); if (i < 0) return o; i += 9;
+  while (t[i] === '{') {
+    let d = 0, q = false, j = i;
+    for (; j < t.length; j++) { const c = t[j]; if (q) { if (c === '\\') j++; else if (c === '"') q = false; } else if (c === '"') q = true; else if (c === '{') d++; else if (c === '}' && !--d) break; }
+    const s = parse(t.slice(i, j + 1)); if (!s) break; o.saves.push(s); i = j + 1; if (t[i] === ',') i++;
+  }
+  return o;
+}
+/* o: meta, slots [a, b], max частин, data(), merge(d), newer(d) — чи є тут щось, чого нема в d, note(стан), first(read) — разове перенесення */
+function cloudSync(o) {
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  let busy = false, again = false, timer = 0, fails = 0, seen = '', remote = null, torn = false, force = false;
+  const once = (m, a) => new Promise((ok, no) => {
+    const t = setTimeout(() => no(new Error('timeout ' + m)), 8000);
+    try { CS[m](...a, (e, v) => { clearTimeout(t); if (e) no(new Error(m + ': ' + e)); else ok(v); }); } catch (e) { clearTimeout(t); no(e); }
+  });
+  const ask = async (m, ...a) => { for (let i = 0; ; i++) try { return await once(m, a); } catch (e) { if (i > 1) throw e; await wait(500 * (i + 1)); } };
+  const hash = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h; };
+  /* межа Telegram 4096; рахуємо в байтах (кирилична літера = 2) і не ріжемо емодзі та біля пробілів */
+  const split = t => {
+    const r = []; let b = 0, s = 0;
+    for (let i = 0; i < t.length; i++) {
+      const c = t.charCodeAt(i), n = c < 128 ? 1 : c < 2048 || (c >= 0xD800 && c < 0xE000) ? 2 : 3;
+      if (b + n > 3600 && !(c >= 0xDC00 && c < 0xE000) && !/\s/.test(t[i - 1] + t[i])) { r.push(t.slice(s, i)); s = i; b = 0; }
+      b += n;
+    }
+    r.push(t.slice(s)); return r;
+  };
+  const read = async (pre, n) => {
+    const ks = Array.from({ length: Math.min(n, 1024) }, (_, i) => pre + i); let t = '';
+    for (let i = 0; i < ks.length; i += 40) { const b = ks.slice(i, i + 40), r = await ask('getItems', b); if (!isO(r)) throw new Error('getItems'); t += b.map(k => r[k] || '').join(''); }
+    return t;
+  };
+  const getMeta = async k => { const v = await ask('getItem', k), m = v && parse(v); return m && m.n > 0 ? m : null; };
+  const idOf = m => m ? [m.s, m.t, m.n].join('|') : '';
+  async function pull() {
+    const m = await getMeta(o.meta), id = idOf(m);
+    if (!m) { seen = ''; remote = null; return m; }
+    if (id === seen) return m;
+    const t = await read(m.s, m.n); let d = parse(t);
+    if (!d || (m.h !== undefined && m.h !== hash(t))) {
+      if (!torn) { torn = true; throw new Error('torn'); } /* може, інший пристрій саме пише: перечитаємо */
+      if (!d) d = salvage(t); force = true;
+    }
+    torn = false; o.merge(d); remote = d; seen = id; return m;
+  }
+  async function push(m) {
+    const t = JSON.stringify(o.data()), ps = split(t); if (ps.length > o.max) return 'big';
+    const slot = m && m.s === o.slots[0] ? o.slots[1] : o.slots[0]; let i = 0;
+    const work = async () => { while (i < ps.length) { const j = i++; await ask('setItem', slot + j, ps[j]); } };
+    await Promise.all([work(), work(), work()]);
+    if (await read(slot, ps.length) !== t) throw new Error('verify');
+    if (idOf(await getMeta(o.meta)) !== idOf(m)) { again = true; return 'race'; } /* поки писали, записав інший пристрій: спершу злити */
+    const nm = { n: ps.length, s: slot, t: Date.now(), h: hash(t) };
+    await ask('setItem', o.meta, JSON.stringify(nm)); seen = idOf(nm); remote = JSON.parse(t); force = false; return 'ok';
+  }
+  async function run() {
+    if (busy) { again = true; return; } busy = true; clearTimeout(timer); timer = 0; again = false;
+    let st = 'ok';
+    try {
+      if (o.first) { await o.first(async (k, pre) => { const m = await getMeta(k); if (!m) return null; const t = await read(pre, m.n); return parse(t) || salvage(t); }); o.first = null; }
+      const m = await pull(); if (force || o.newer(remote)) { o.note('busy'); st = await push(m); }
+      fails = 0;
+    } catch (e) { console.warn('cloud', e && e.message); st = 'fail'; fails++; }
+    busy = false; if (st !== 'race') o.note(st);
+    if (st === 'fail') timer = setTimeout(run, Math.min(60000, 1500 * 2 ** fails)); else if (again) later();
+  }
+  function later() { if (busy) { again = true; return; } clearTimeout(timer); timer = setTimeout(run, 800); }
+  /* згортають бот — дописуємо відразу; повертаються або просто тримають відкритим — забираємо нове */
+  document.addEventListener('visibilitychange', () => { if (!document.hidden || timer) run(); });
+  window.addEventListener('pagehide', () => { if (timer) run(); });
+  setInterval(() => { if (!document.hidden && !timer && !busy) run(); }, 30000);
+  return { run, later };
 }
 const typing = () => { const a = document.activeElement; return !!a && /INPUT|SELECT|TEXTAREA/.test(a.tagName); };
+function cNote(st) {
+  const time = new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+  const t = !CS ? 'Розрахунки зберігаються лише на цьому пристрої.' : {
+    busy: 'Записую розрахунки у ваш Telegram…', read: 'Звіряю розрахунки з вашим Telegram…',
+    ok: `✓ Усе записано у ваш Telegram, перевірено о ${time}. На іншому пристрої з цим самим акаунтом розрахунки з'являться, коли відкриєте там бот.`,
+    fail: '⚠️ Розрахунки є на цьому пристрої, але Telegram зараз не відповідає, тому на іншому пристрої їх ще може не бути. Бот пробує ще раз сам.',
+    big: '⚠️ Розрахунків уже дуже багато, і в Telegram вони не вміщаються. На цьому пристрої вони збережені. Видаліть зайві копії.'
+  }[st];
+  document.querySelectorAll('[data-cloud]').forEach(e => { e.textContent = t + ' '; if (CS && st !== 'busy' && st !== 'read') { const b = document.createElement('button'); b.className = 'lnk'; b.textContent = 'Звірити зараз'; b.onclick = () => { cNote('read'); cloud.run(); }; e.append(b); } });
+}
+const cloudPush = () => { if (cloud) cloud.later(); };
 function merge(d) {
   const src = fromV4(d), dead = new Set([...db.dead, ...src.dead]);
   src.saves.forEach(s => {
@@ -1322,21 +1398,20 @@ function merge(d) {
   db.saves = db.saves.filter(s => s === C || s === T || !dead.has(s.id)).sort((a, b) => b.u - a.u); db.dead = [...dead];
   src.kinds.forEach(k => { if (!db.kinds.some(x => x.k === k.k)) db.kinds.push(k); });
 }
-function cloudPull() {
-  if (!CS) { cNote('Розрахунки зберігаються на цьому пристрої.'); return; }
-  const fail = () => { cNote('Розрахунки є на цьому пристрої. Telegram зараз не відповідає.'); tries = (tries || 0) + 1; if (tries < 6) setTimeout(cloudPull, 4000 * tries); };
-  const done = d => { try { if (d) merge(d); } catch (e) { console.error(e); fail(); return; } ready = true; store(); if (!typing()) render(); cloudPush(); };
-  CS.getItem(PFX + 'meta', (err, v) => {
-    if (err) { fail(); return; } const m = v && parse(v); if (!m || !(m.n > 0)) { done(); return; }
-    CS.getItems(Array.from({ length: Math.min(m.n, 100) }, (_, i) => m.s + i), (e2, r) => {
-      if (e2 || !r) { fail(); return; } db.slot = m.s; let t = ''; for (let i = 0; i < m.n; i++) t += r[m.s + i] || ''; const o = parse(t); if (o) done(o); else fail();
-    });
-  });
+const deadOut = () => db.dead.slice().sort().slice(-1000);
+const cloudData = () => ({ v: 4, saves: db.saves, kinds: db.kinds, dead: deadOut() });
+/* чи є на цьому пристрої щось новіше, ніж у Telegram (дзеркало merge) */
+function newer(d) {
+  if (!d) return db.saves.length > 0;
+  const by = {}, gone = new Set(arr(d.dead)); arr(d.saves).forEach(s => { if (isO(s)) by[s.id] = s; });
+  return db.saves.some(s => !gone.has(s.id) && (!by[s.id] || s.u > num(by[s.id].u))) || deadOut().some(x => !gone.has(x)) || db.kinds.some(k => !arr(d.kinds).some(x => isO(x) && x.k === k.k));
 }
+function take(d) { const was = JSON.stringify(cloudData()); merge(d); store(); if (JSON.stringify(cloudData()) !== was && !typing()) render(); }
+const cloud = CS && cloudSync({ meta: 'f4meta', slots: ['f4a', 'f4b'], max: 100, data: cloudData, merge: take, newer, note: cNote });
 
 let lastW = 0;
 new ResizeObserver(() => { const w = document.body.clientWidth; if (w !== lastW) { lastW = w; calc(); } }).observe(document.body);
-store(); go('home'); cloudPull();
+store(); go('home'); cNote('read'); if (cloud) cloud.run();
 window.__ok = true;
 }
 </script>
