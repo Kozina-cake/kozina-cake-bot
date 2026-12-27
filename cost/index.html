@@ -124,7 +124,7 @@ td .bar{height:6px;border-radius:3px;background:var(--acc);margin-top:4px}
 .sv select[data-mv]{width:auto;max-width:170px;min-height:40px;margin:0;padding:6px 8px;font-size:13px}
 .srch input{margin-top:4px}
 
-.ngr{margin:8px 0 0;display:flex;gap:8px;align-items:center}.ngr input{margin:0;flex:1;min-width:0}.ngr .btn{flex:none}.ngr.hide{display:none}
+.ngr{margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ngr input{margin:0;flex:1 1 100%;min-width:0}.ngr .btn{flex:none}.ngr.hide{display:none}
 .help{display:inline-flex;align-items:center;margin:10px 0 0;padding:0 14px;min-height:40px;border:1.5px solid var(--acc);border-radius:20px;color:var(--acc);font:800 14px Manrope,sans-serif;text-decoration:none}
 .tplb{margin:8px 0 0;display:flex;gap:8px;flex-wrap:wrap}
 .openbar{margin:0 0 6px;padding:12px 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--acc);line-height:1.4}.openbar.flash{animation:fl 1.6s ease}@keyframes fl{0%,40%{background:var(--acc);color:var(--on-acc)}100%{background:var(--card)}}
@@ -147,6 +147,8 @@ section.on{display:block}
 .go{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px 16px;min-height:60px;cursor:pointer;font:16px Manrope,sans-serif}
 .go b{display:block;font-size:17px;font-weight:800}.go small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.go small:empty{display:none}
 .go i{font:800 26px/1 Manrope,sans-serif;color:var(--acc);flex:none}
+.go.own{min-height:76px;margin-bottom:16px}.go.cutr{cursor:default}.go.cutr .btn{flex:none}
+.cutb{padding-bottom:70px;margin-top:14px}.gone{margin-top:14px}.gone summary{cursor:pointer;font-weight:700;padding:8px 0}.gone p{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0;padding:6px 0;border-top:1px solid var(--line)}.gone .btn{flex:none}
 .go.big3{border-color:var(--acc);background:var(--soft);min-height:92px}.go.big3 b{font:600 20px/1.2 Unbounded,system-ui,sans-serif}
 .backl{border:0;background:none;color:var(--acc);font:800 16px Manrope,sans-serif;min-height:44px;padding:0;margin:10px 0 0;cursor:pointer;text-align:left}
 .sub{font-weight:600;margin:12px 0 8px}
@@ -216,7 +218,7 @@ window.__back = function () { location.href = '../'; };
 <p class="small">Вибираєте один раз для всіх розрахунків. Суми не перераховуються за курсом, змінюється лише позначка.</p>
 </div>
 <p><a class="help" href="help.html">❓ Як рахувати</a></p>
-<p class="small" id="cloudNote"></p>
+<p class="small" data-cloud></p>
 <details class="priv"><summary>🔒 Ваші рецепти бачите тільки ви</summary>
 <p>Рецепти, розрахунки, ціни й дані клієнтів, які ви вписуєте, зберігаються лише на вашому пристрої та у вашому акаунті Telegram.</p>
 <p>Людмила та інші користувачі бота їх не бачать і не отримують.</p>
@@ -229,8 +231,9 @@ window.__back = function () { location.href = '../'; };
 <button class="backl" data-back></button>
 <header><h1 id="kindsH"></h1><p id="kindsP"></p></header>
 <div class="opts" id="kindsList"></div>
-<p style="margin-top:14px"><button class="btn ghost" id="kindAdd">+ Додати свій вид</button></p>
-<p id="kindNewRow" class="ngr hide"><input id="kindNew" placeholder="наприклад, Чизкейки" maxlength="40" aria-label="Назва виду"><button class="btn sm" id="kindNewOk">Додати</button></p>
+<p style="margin-top:14px" id="kindAddP"><button class="btn ghost" id="kindAdd">+ Додати свій вид</button></p>
+<p id="kindNewRow" class="ngr hide"><input id="kindNew" placeholder="наприклад, Чизкейки" maxlength="40" aria-label="Назва виду"><button class="btn sm" id="kindNewOk">Додати</button><button class="btn ghost sm" id="kindNewNo">Скасувати</button></p>
+<div id="kindsCut" class="cutb"></div>
 </section>
 
 <section id="vKind">
@@ -240,8 +243,11 @@ window.__back = function () { location.href = '../'; };
 <p id="newToggleP"><button class="btn" id="newToggle">+ Новий розрахунок</button></p>
 <div id="newBox">
 <p class="sub" id="newP"></p>
+<button class="go big3 own" id="ownRec"><span><b>Свій рецепт</b><small>порожній: частини, продукти й назву впишете самі</small></span><i>›</i></button>
+<p class="sub" id="varsP">Або почніть із готового варіанта:</p>
 <div class="opts" id="variants"></div>
-<p class="small">У готових варіантах уже вписані назви продуктів. Скільки грамів, ви пишете самі за своїм рецептом. Зайві продукти приберете хрестиком.</p>
+<p class="small" id="varsHint">У готових варіантах уже вписані назви продуктів. Скільки грамів, ви пишете самі за своїм рецептом. Зайві продукти приберете хрестиком.</p>
+<div id="varsCut" class="cutb"></div>
 </div>
 <div id="kindSaves" class="opts svl"></div>
 </section>
@@ -253,6 +259,7 @@ window.__back = function () { location.href = '../'; };
 <div id="find"><label class="srch">Пошук за назвою<input id="savesQ" type="search" placeholder="🔍 наприклад, наполеон" autocomplete="off"></label>
 <div class="chips" id="modeChips" style="margin:10px 0"></div></div>
 <div id="savesList" class="opts svl"></div>
+<p class="small" data-cloud></p>
 </section>
 
 <section id="vCalc">
@@ -272,13 +279,13 @@ window.__back = function () { location.href = '../'; };
 <p class="tplb"><button class="btn ghost sm" id="resizeBtn">Перерахувати на інший розмір</button></p>
 <div id="resizeRow" class="hide"><div class="row"><label>Нова форма<select id="nShape"><option value="round">Кругла</option><option value="sq">Квадратна</option></select></label>
 <label>Новий розмір, см<input id="nSize" inputmode="decimal" placeholder="наприклад, 20"></label></div>
-<p class="small">Висота торта лишається та сама. Вийде новий окремий розрахунок, а цей не зміниться.</p>
-<p class="tplb"><button class="btn sm" id="resizeGo">Перерахувати</button></p></div>
+<p class="small">Висота торта лишається та сама. Вийде новий окремий розрахунок, а цей не зміниться. Відкрили випадково? Натисніть «Скасувати» або ще раз «Перерахувати на інший розмір».</p>
+<p class="tplb"><button class="btn sm" id="resizeGo">Перерахувати</button><button class="btn ghost sm" id="resizeNo">Скасувати</button></p></div>
 <p class="small" id="resizeMsg" aria-live="polite"></p>
 </div>
 
 <h2 class="step">1. Рецепт по частинах</h2>
-<p class="small">Впишіть, скільки чого берете. Чого у вас немає, залиште порожнім: воно не порахується.</p>
+<p class="small">Впишіть, скільки чого берете. Чого у вас немає, залиште порожнім (воно не порахується) або приберіть хрестиком × праворуч. Прибрали випадково? Унизу відразу з'явиться «Повернути».</p>
 <details class="tip"><summary>Одиниці: г, мл, шт</summary><p class="small">Усе можна писати в грамах, навіть молоко й олію. Якщо зручніше інакше, натисніть на «г» біля продукту і виберіть «мл» або «шт». Грами й мілілітри калькулятор вважає однаковими. Чайна ложка: соди приблизно 5 г, солі 6 г, розпушувача 4 г. Лимон, цедру з одного лимона або стручок ванілі пишіть як 1 шт.</p></details>
 <div id="parts"></div>
 <p style="margin:0 0 18px"><button class="btn ghost" id="addPart">+ Додати частину</button></p>
@@ -470,7 +477,7 @@ const packPh = n => { const k = pkey(n); return /плівк/.test(k) ? 'напр
 const KEY = 'kozina-cost-v2', KEY1 = 'kozina-cost-v1'; /* v1 — старі дані, їх ніколи не стираємо */
 const SET0 = { eKw: '2', eT: '4,32', eOther: '20', tR: '150', oM: '3000', oN: '30', amC: '40000', amY: '5', eduY: '6000', mP: '30', tax: '5' };
 const OWN0 = { eH: '1,5', tH: '4', tMin: '', pcs: '12', cKg: '', cakeN: '', fShape: 'round', fSize: '', yieldN: '' };
-const fresh = () => ({ v: 2, cur: 'UAH', curOwn: '', eggW: '', eggT: 0, prices: {}, packP: {}, set: { ...SET0 }, kinds: { cake: [], piece: [] }, saves: [], dead: [], bad: [], c1: 0, slot: '' });
+const fresh = () => ({ v: 2, cur: 'UAH', curOwn: '', eggW: '', eggT: 0, prices: {}, packP: {}, set: { ...SET0 }, kinds: { cake: [], piece: [] }, hide: {}, saves: [], dead: [], bad: [], c1: 0 });
 const UNITS = ['г', 'мл', 'шт'];
 const LIQ = /молок(о|а)(?![а-яіїєґ])|вершки|вод[аи](?![а-яіїєґ])|олі[яї](?![а-яіїєґ])|(^|\s)сік|(^|\s)ром(?![а-яіїєґ])|алког|коньяк|лікер|кава|кефір|сироп|рідк|есенц/i;
 const DRY = /сух/i;
@@ -577,7 +584,8 @@ function fromV2(o) {
   const db = Object.assign(fresh(), o), src = arr(o.saves);
   ['prices', 'packP'].forEach(k => { const m = isO(o[k]) ? o[k] : {}; db[k] = {}; Object.keys(m).forEach(n => { if (isO(m[n])) db[k][n] = m[n]; }); });
   db.set = { ...SET0, ...(isO(o.set) ? o.set : {}) };
-  db.kinds = { cake: [], piece: [] }; ['cake', 'piece'].forEach(m => arr(isO(o.kinds) && o.kinds[m]).forEach(k => { if (isO(k) && k.k) db.kinds[m].push({ k: str(k.k), name: str(k.name) || 'Свій вид' }); }));
+  db.kinds = { cake: [], piece: [] }; ['cake', 'piece'].forEach(m => arr(isO(o.kinds) && o.kinds[m]).forEach(k => { if (isO(k) && k.k) db.kinds[m].push({ k: str(k.k), name: str(k.name) || 'Свій вид', u: num(k.u) }); }));
+  db.hide = {}; Object.entries(isO(o.hide) ? o.hide : {}).forEach(([k, h]) => { if (isO(h)) db.hide[k] = { h: h.h ? 1 : 0, t: num(h.t) }; });
   db.dead = arr(o.dead); db.bad = arr(o.bad); if (!CUR[db.cur]) db.cur = 'UAH';
   db.saves = []; src.forEach(s => { try { if (isO(s)) db.saves.push(normSave(s)); } catch (e) { db.bad.push(s); } });
   return db;
@@ -595,7 +603,7 @@ function load() {
 let db = load(), warned = false;
 function store() {
   try { localStorage.setItem(KEY, JSON.stringify(db)); }
-  catch (e) { if (!warned && !CS) { warned = true; toast('На цьому пристрої не вдалося зберегти дані. Скопіюйте розрахунок текстом.'); } }
+  catch (e) { if (!warned) { warned = true; toast('На цьому пристрої не вдалося зберегти дані. Скопіюйте розрахунок текстом.'); } }
 }
 
 /* ===== Валюта ===== */
@@ -667,12 +675,17 @@ const kindsOf = m => KINDS[m].map(([k, name, vs]) => ({ k, name, vs })).concat(d
 const kindName = (m, k) => (kindsOf(m).find(x => x.k === k) || { name: 'Без виду' }).name;
 const inKind = (m, k) => db.saves.filter(s => s.mode === m && (k ? s.k === k : !kindsOf(m).some(x => x.k === s.k)));
 const byId = id => db.saves.find(s => s.id === id);
+/* прибрані зі списку види (торт|honey) і готові варіанти (торт|honey|назва); нічого не стирається */
+const hid = key => !!(db.hide[key] && db.hide[key].h);
+const setHid = (key, h) => { db.hide[key] = { h: h ? 1 : 0, t: Date.now() }; store(); cloudPush(); };
+const showKind = (m, k) => { if (k && hid(m + '|' + k)) setHid(m + '|' + k, 0); };
+const shown = (m, k) => kindsOf(m).filter(x => x.k === k || !hid(m + '|' + x.k));
 
 /* ===== Екрани ===== */
 let S = { v: 'home', m: 'cake', k: '', from: 'home' }, C = null, menuId = '', newOpen = false, modeF = '';
 const VIEWS = { home: 'vHome', kinds: 'vKinds', kind: 'vKind', list: 'vList', calc: 'vCalc' };
 function go(v, o, keep) {
-  Object.assign(S, o, { v }); menuId = ''; if (v !== 'calc') C = null;
+  Object.assign(S, o, { v }); menuId = ''; cut = false; if (v !== 'calc') C = null;
   Object.entries(VIEWS).forEach(([k, id]) => $(id).classList.toggle('on', k === v));
   render(); if (!keep) window.scrollTo(0, 0);
 }
@@ -705,18 +718,39 @@ function renderHome() {
 }
 document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => go('kinds', { m: b.dataset.mode })));
 $('hList').addEventListener('click', () => { $('savesQ').value = ''; modeF = ''; go('list'); });
-function renderKinds() {
-  $('kindsH').textContent = MODE[S.m]; $('kindsP').textContent = S.m === 'cake' ? 'Який торт рахуємо?' : 'Що рахуємо?';
-  const row = (k, name, n, sub) => `<button class="go" data-kind="${esc(k)}"><span><b>${esc(name)}${n ? ' · ' + n : ''}</b><small>${esc(sub)}</small></span><i>›</i></button>`;
-  const lost = inKind(S.m, '').length;
-  $('kindsList').innerHTML = (lost ? row('', 'Без виду', lost, 'Старі розрахунки. Виберіть, куди їх покласти') : '') + kindsOf(S.m).map(x => row(x.k, x.name, inKind(S.m, x.k).length, x.vs.length > 1 ? x.vs.map(v => v.name.replace(/^(Медовик|Наполеон|Зефір|Капкейки|Макарон|Печиво|Мусові тістечка|Мусовий торт|Тарталетки|Бенто|Торт) /, '')).join(', ').toLowerCase() : '')).join('');
+let cut = false; /* режим «прибрати зайве» */
+/* нижній рядок списку: прибрати зайве і повернути прибране */
+const cutBar = (gone, what, left) => (cut ? '<button class="btn" data-cutend>Готово</button>' : left ? `<button class="btn ghost" data-cut>Прибрати ${what}</button>` : '')
+  + (gone.length ? `<details class="gone"${cut ? ' open' : ''}><summary>Прибрані · ${gone.length}</summary>${gone.map(([key, name, n]) => `<p><span>${esc(name)}${n ? ' · ' + calcs(n) : ''}</span><button class="btn ghost sm" data-unhide="${esc(key)}">Повернути</button></p>`).join('')}</details>` : '');
+const goRow = (attr, key, name, sub, cls) => cut && key ? `<div class="go cutr"><span><b>${esc(name)}</b></span><button class="btn ghost sm" data-hide="${esc(key)}" aria-label="Прибрати ${esc(name)}">Прибрати</button></div>`
+  : `<button class="go${cls || ''}" ${attr}><span><b>${esc(name)}</b><small>${esc(sub)}</small></span><i>›</i></button>`;
+function cutClick(e) {
+  const b = e.target.closest('button'); if (!b) return false; const d = b.dataset;
+  if ('cut' in d) cut = true; else if ('cutend' in d) { cut = false; $('toast').classList.add('hide'); }
+  else if (d.unhide) { setHid(d.unhide, 0); toast('Повернуто на своє місце.'); }
+  else if (d.hide) {
+    const [m, k, v] = d.hide.split('|'), n = v ? 0 : inKind(m, k).length; setHid(d.hide, 1);
+    toast(`«${v || kindName(m, k)}» прибрано зі списку.` + (n ? ` ${calcs(n)}: усе ціле, шукайте в «Мої розрахунки».` : ''), () => { setHid(d.hide, 0); render(); });
+  } else return false;
+  render(); return true;
 }
-$('kindsList').addEventListener('click', e => { const b = e.target.closest('[data-kind]'); if (b) { newOpen = false; go('kind', { k: b.dataset.kind }); } });
+function renderKinds() {
+  $('kindsH').textContent = MODE[S.m]; $('kindsP').textContent = cut ? 'Приберіть те, чого не робите. Повернути можна будь-коли.' : S.m === 'cake' ? 'Який торт рахуємо?' : 'Що рахуємо?';
+  const lost = inKind(S.m, '').length, all = kindsOf(S.m), key = x => S.m + '|' + x.k, cnt = x => inKind(S.m, x.k).length;
+  $('kindsList').innerHTML = (lost && !cut ? goRow('data-kind=""', '', 'Без виду · ' + lost, 'Старі розрахунки. Виберіть, куди їх покласти') : '')
+    + all.filter(x => !hid(key(x))).map(x => goRow(`data-kind="${esc(x.k)}"`, key(x), x.name + (cnt(x) ? ' · ' + cnt(x) : ''), x.vs.length > 1 ? x.vs.filter(v => !hid(key(x) + '|' + v.name)).map(v => v.name.replace(/^(Медовик|Наполеон|Зефір|Капкейки|Макарон|Печиво|Мусові тістечка|Мусовий торт|Тарталетки|Бенто|Торт) /, '')).join(', ').toLowerCase() : '')).join('');
+  const gone = all.filter(x => hid(key(x)));
+  $('kindsCut').innerHTML = cutBar(gone.map(x => [key(x), x.name, cnt(x)]), 'зайві види', gone.length < all.length);
+  $('kindAddP').classList.toggle('hide', cut);
+}
+$('kindsCut').addEventListener('click', cutClick);
+$('kindsList').addEventListener('click', e => { if (cutClick(e)) return; const b = e.target.closest('[data-kind]'); if (b) { newOpen = false; go('kind', { k: b.dataset.kind }); } });
 $('kindAdd').addEventListener('click', () => { $('kindNewRow').classList.remove('hide'); $('kindNew').focus(); });
 function addKind() {
   const v = $('kindNew').value.trim(); if (!v) return;
-  const k = ownKind(db, S.m, v); db.dead = db.dead.filter(d => d !== k); $('kindNew').value = ''; $('kindNewRow').classList.add('hide'); store(); cloudPush(); newOpen = false; go('kind', { k });
+  const k = ownKind(db, S.m, v); showKind(S.m, k); $('kindNew').value = ''; $('kindNewRow').classList.add('hide'); store(); cloudPush(); newOpen = false; go('kind', { k });
 }
+$('kindNewNo').addEventListener('click', () => { $('kindNew').value = ''; $('kindNewRow').classList.add('hide'); });
 $('kindNewOk').addEventListener('click', addKind);
 $('kindNew').addEventListener('keydown', e => { if (e.key === 'Enter') addKind(); });
 
@@ -724,7 +758,7 @@ $('kindNew').addEventListener('keydown', e => { if (e.key === 'Enter') addKind()
 function rowHtml(s) {
   const r = compute(s), known = kindsOf(s.mode).some(x => x.k === s.k), g = known ? '' : guess(s.mode, s.name);
   const info = !r.has ? 'рецепт ще порожній' : r.miss.length ? `<span class="bad">неповна: бракує цін (${r.miss.length})</span>` : `собівартість ${money(r.total)} · ціна ${money(r.price)}`;
-  const opts = m => kindsOf(m).map(x => `<option value="${m}|${esc(x.k)}"${s.mode === m && s.k === x.k ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
+  const opts = m => shown(m, s.mode === m ? s.k : '').map(x => `<option value="${m}|${esc(x.k)}"${s.mode === m && s.k === x.k ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
   const sel = `<select data-mv aria-label="Вид"><option value="">Вибрати вид…</option><optgroup label="${MODE.cake}">${opts('cake')}</optgroup><optgroup label="${MODE.piece}">${opts('piece')}</optgroup></select>`;
   return `<div class="sv" data-id="${esc(s.id)}"><div class="svr"><button class="svo" data-open><b>${esc(s.name.trim() || 'Без назви')}</b><span>${info}</span>${s.date ? `<span>${esc(s.date)}</span>` : ''}</button><button class="svm" data-more aria-label="Ще дії: ${esc(s.name)}" aria-expanded="${menuId === s.id}">⋯</button></div>`
     + (menuId === s.id ? `<div class="mn"><label>Назва<input data-rn maxlength="60" value="${esc(s.name)}"></label><label>Вид${sel}</label><button class="btn ghost sm" data-copy>Зробити копію</button><button class="btn ghost sm" data-del>Видалити</button></div>`
@@ -733,27 +767,33 @@ function rowHtml(s) {
 function renderKind() {
   const x = kindsOf(S.m).find(x => x.k === S.k), l = inKind(S.m, S.k);
   $('kindH').textContent = x ? x.name : 'Без виду';
-  $('kindTools').innerHTML = x && x.own ? '<button class="btn ghost sm" data-kr>Змінити назву</button><button class="btn ghost sm" data-kd>Прибрати вид</button>' : '';
+  $('kindTools').innerHTML = (x && x.own ? '<button class="btn ghost sm" data-kr>Змінити назву</button>' : '') + (x ? hid(S.m + '|' + x.k) ? '<button class="btn ghost sm" data-ku>Повернути вид у список</button>' : x.own ? '<button class="btn ghost sm" data-kd>Прибрати вид</button>' : '' : '');
   const show = !!x && (!l.length || newOpen);
   $('newToggleP').classList.toggle('hide', !x || show); $('newBox').classList.toggle('hide', !show);
-  $('newP').textContent = x && x.vs.length ? 'Новий розрахунок. Виберіть, з чого почати:' : 'Новий розрахунок:';
-  $('variants').innerHTML = (x ? x.vs : []).map((v, i) => `<button class="go" data-var="${i}"><span><b>${esc(v.name)}</b><small>${esc(v.parts.map(p => p[0].toLowerCase()).join(', '))}</small></span><i>›</i></button>`).join('') + '<button class="go" data-var="-1"><span><b>Свій рецепт</b><small>порожній, продукти впишете самі</small></span><i>›</i></button>';
+  const key = S.m + '|' + S.k, vs = (x ? x.vs : []).map((v, i) => [v, i, key + '|' + v.name]), on = vs.filter(v => !hid(v[2])), gone = vs.filter(v => hid(v[2]));
+  $('newP').textContent = cut ? 'Приберіть варіанти, яких не робите. Повернути можна будь-коли.' : 'Новий розрахунок:';
+  $('ownRec').classList.toggle('hide', cut); $('varsP').classList.toggle('hide', cut || !on.length); $('varsHint').classList.toggle('hide', cut || !on.length);
+  $('variants').innerHTML = on.map(([v, i, k]) => goRow(`data-var="${i}"`, k, v.name, v.parts.map(p => p[0].toLowerCase()).join(', '))).join('');
+  $('varsCut').innerHTML = vs.length ? cutBar(gone.map(v => [v[2], v[0].name]), 'зайві варіанти', on.length) : '';
   $('kindSaves').innerHTML = l.length ? (x ? `<h3 class="gh">Мої розрахунки · ${l.length}</h3>` : '<p class="small">Ці розрахунки збережені раніше. Виберіть вид, і вони перейдуть туди. Нічого не зникне.</p>') + l.map(rowHtml).join('') : '';
 }
 $('newToggle').addEventListener('click', () => { newOpen = true; renderKind(); });
 $('kindTools').addEventListener('click', e => {
+  if (e.target.closest('[data-ku]')) { setHid(S.m + '|' + S.k, 0); renderKind(); toast('Вид повернуто у список.'); return; }
   const o = db.kinds[S.m].find(k => k.k === S.k); if (!o) return;
   if (e.target.closest('[data-kr]')) {
     const inp = document.createElement('input'); inp.className = 'ren'; inp.value = o.name; inp.maxLength = 40; inp.setAttribute('aria-label', 'Нова назва виду');
     $('kindTools').replaceChildren(inp); inp.focus(); inp.select();
-    const done = () => { if (inp.value.trim()) o.name = inp.value.trim(); store(); cloudPush(); if (S.v === 'kind') renderKind(); };
+    const done = () => { if (inp.value.trim() && inp.value.trim() !== o.name) { o.name = inp.value.trim(); o.u = Date.now(); } store(); cloudPush(); if (S.v === 'kind') renderKind(); };
     inp.addEventListener('blur', done); inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') inp.blur(); });
   } else if (e.target.closest('[data-kd]')) {
-    const m = S.m, i = db.kinds[m].indexOf(o); db.kinds[m].splice(i, 1); db.dead.push(o.k); store(); cloudPush(); go('kinds');
-    toast(`Вид «${o.name}» прибрано, розрахунки лишились.`, () => { db.kinds[m].splice(i, 0, o); db.dead = db.dead.filter(d => d !== o.k); store(); cloudPush(); render(); });
+    const key = S.m + '|' + o.k; setHid(key, 1); go('kinds');
+    toast(`«${o.name}» прибрано. Розрахунки лишились у «Мої розрахунки».`, () => { setHid(key, 0); render(); });
   }
 });
-$('variants').addEventListener('click', e => { const b = e.target.closest('[data-var]'); if (b) newCalc(kindsOf(S.m).find(x => x.k === S.k).vs[+b.dataset.var]); });
+$('varsCut').addEventListener('click', cutClick);
+$('ownRec').addEventListener('click', () => newCalc());
+$('variants').addEventListener('click', e => { if (cutClick(e)) return; const b = e.target.closest('[data-var]'); if (b) newCalc(kindsOf(S.m).find(x => x.k === S.k).vs[+b.dataset.var]); });
 const uniq = n => { if (!n) return n; const has = x => db.saves.some(s => pkey(s.name) === pkey(x)); if (!has(n)) return n; let i = 2; while (has(n + ' ' + i)) i++; return n + ' ' + i; };
 const today = () => new Date().toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric' });
 function newCalc(v) {
@@ -782,7 +822,7 @@ const rerows = () => { if (S.v === 'list') renderList(); else if (S.v === 'kind'
 function moveTo(s, v) {
   const [m, ...r] = v.split('|'), k = r.join('|'); if (!k) return;
   if (m !== s.mode) { s.mode = m; if (m === 'piece' && !s.boxes) s.boxes = BOX0(); }
-  s.k = k; s.u = Date.now(); store(); cloudPush();
+  s.k = k; s.u = Date.now(); showKind(m, k); store(); cloudPush();
 }
 ['kindSaves', 'savesList'].forEach(id => {
   $(id).addEventListener('click', e => {
@@ -793,7 +833,7 @@ function moveTo(s, v) {
     if (e.target.closest('[data-copy]')) { const c = clone(s); c.id = uid(); c.u = Date.now(); c.date = today(); c.name = uniq((s.name.trim() || 'Без назви') + ' копія'); db.saves.unshift(c); menuId = c.id; store(); cloudPush(); rerows(); toast('Копію створено.'); return; }
     if (e.target.closest('[data-del]')) {
       db.saves = db.saves.filter(z => z !== s); db.dead.push(s.id); menuId = ''; store(); cloudPush(); rerows();
-      toast(`Видалено «${s.name}».`, () => { s.u = Date.now(); db.dead = db.dead.filter(d => d !== s.id); db.saves.unshift(s); store(); cloudPush(); if (S.v !== 'calc') render(); });
+      toast(`Видалено «${s.name}».`, () => { s.id = uid(); /* старий номер уже міг розійтись як видалений */ s.u = Date.now(); db.saves.unshift(s); store(); cloudPush(); if (S.v !== 'calc') render(); });
     }
   });
   $(id).addEventListener('change', e => {
@@ -805,6 +845,7 @@ function moveTo(s, v) {
 
 /* ===== Розрахунок. C — рівно один відкритий запис, усі зміни йдуть тільки в нього ===== */
 function touch() {
+  if (db.dead.includes(C.id)) C.id = uid(); /* видалено на іншому пристрої, а тут ще правлять: лишаємо окремо */
   C.u = Date.now();
   if (!byId(C.id)) { db.saves.unshift(C); savedUI(); }
   store(); cloudPush();
@@ -818,7 +859,7 @@ function savedUI() {
 function renderCalc() {
   const piece = C.mode === 'piece';
   $('crumb').textContent = MODE[C.mode]; $('cName').value = C.name;
-  $('cKind').innerHTML = (kindsOf(C.mode).some(x => x.k === C.k) ? '' : '<option value="">Вибрати вид…</option>') + kindsOf(C.mode).map(x => `<option value="${esc(x.k)}"${x.k === C.k ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
+  $('cKind').innerHTML = (kindsOf(C.mode).some(x => x.k === C.k) ? '' : '<option value="">Вибрати вид…</option>') + shown(C.mode, C.k).map(x => `<option value="${esc(x.k)}"${x.k === C.k ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
   document.querySelectorAll('#vCalc [data-k]').forEach(el => el.value = C.f[el.dataset.k]);
   ['sizeBox', 'kgL', 'cakeNBox'].forEach(i => $(i).classList.toggle('hide', piece));
   ['pcsL', 'boxBox', 'tMinBox'].forEach(i => $(i).classList.toggle('hide', !piece));
@@ -1098,6 +1139,7 @@ $('cCopy').addEventListener('click', async () => { try { await navigator.clipboa
 /* інший розмір = новий окремий розрахунок */
 const area = (sh, s) => sh === 'sq' ? s * s : Math.PI * s * s / 4;
 $('resizeBtn').addEventListener('click', () => { if (!$('resizeRow').classList.toggle('hide')) { $('nShape').value = C.f.fShape; $('nSize').focus(); } });
+$('resizeNo').addEventListener('click', () => { $('resizeRow').classList.add('hide'); $('nSize').value = ''; $('resizeMsg').textContent = ''; });
 $('resizeGo').addEventListener('click', () => {
   const s0 = num(C.f.fSize), s1 = num($('nSize').value), sh1 = $('nShape').value, src = C;
   if (!s0) { $('resizeMsg').textContent = 'Спершу впишіть вище, на який розмір зараз рецепт.'; document.querySelector('[data-k=fSize]').focus(); return; }
@@ -1112,28 +1154,11 @@ $('resizeGo').addEventListener('click', () => {
   toast(`Новий розрахунок «${c.name}»: продукти ×${fmt(k, 2)}. Попередній не змінився. Години, упаковку і декор перевірте.`);
 });
 
-/* ===== Хмара Telegram ===== */
-const PUB = tg && tg.CloudStorage && tg.initData && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9');
-var CS = PUB ? tg.CloudStorage : null;
-const CHUNK = 3800;
-let pushT = 0, ready = false, busy = false, again = false, tries = 0;
-const cNote = t => $('cloudNote').textContent = t;
-/* два набори ключів по черзі: поки новий не записався повністю, старий лишається цілим */
-function cloudPush() {
-  if (!CS || !ready) return; clearTimeout(pushT); pushT = setTimeout(pushNow, 1500);
-}
-function pushNow() {
-  if (busy) { again = true; return; } busy = true;
-  const blob = JSON.stringify({ v: 2, saves: db.saves, kinds: db.kinds, prices: db.prices, packP: db.packP, eggW: db.eggW, eggT: db.eggT, dead: db.dead.slice(-500) });
-  const parts = []; for (let i = 0; i < blob.length; i += CHUNK) parts.push(blob.slice(i, i + CHUNK));
-  const fin = ok => { busy = false; cNote(ok ? 'Розрахунки збережені у вашому Telegram: вони будуть і на іншому телефоні з вашим акаунтом.' : 'Розрахунки є на цьому пристрої. У Telegram запишуться пізніше.'); if (again) { again = false; cloudPush(); } };
-  if (parts.length > 400) { fin(false); return; }
-  const slot = db.slot === 'k2a' ? 'k2b' : 'k2a'; let left = parts.length, bad = false;
-  parts.forEach((p, i) => CS.setItem(slot + i, p, err => {
-    if (err) bad = true; if (--left) return; if (bad) { fin(false); return; }
-    CS.setItem('k2meta', JSON.stringify({ n: parts.length, s: slot, t: Date.now() }), e2 => { if (!e2) { db.slot = slot; store(); } fin(!e2); });
-  }));
-}
+/* ===== Синхронізація через Telegram: однаковий блок у cost/ і calculator/ =====
+   Telegram може не відповісти зовсім, відмовити або віддати старе, тому:
+   пишемо лише після вдалого читання і злиття; кожен запит має час очікування і повтори;
+   частини йдуть у запасний набір ключів, перечитуються, і тільки тоді meta показує на них. */
+const CS = tg && tg.CloudStorage && tg.initData && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9') ? tg.CloudStorage : null;
 /* текст пошкоджений (запис обірвався) — дістаємо всі цілі розрахунки */
 function salvage(t) {
   const o = { saves: [] }; let i = t.indexOf('"saves":['); if (i < 0) return o; i += 9;
@@ -1144,16 +1169,84 @@ function salvage(t) {
   }
   return o;
 }
-function cloudRead(metaKey, pre, cb) { /* cb(помилка, дані або null) */
-  CS.getItem(metaKey, (err, v) => {
-    if (err) { cb(true); return; } const m = v && parse(v); if (!m || !(m.n > 0)) { cb(false, null); return; }
-    const p = pre || m.s, keys = Array.from({ length: Math.min(m.n, 1024) }, (_, i) => p + i), got = {}, bk = [];
-    for (let i = 0; i < keys.length; i += 50) bk.push(keys.slice(i, i + 50));
-    let left = bk.length, bad = false;
-    bk.forEach(b => CS.getItems(b, (e2, r) => { if (e2 || !r) bad = true; else Object.assign(got, r); if (--left) return; if (bad) { cb(true); return; } const t = keys.map(k => got[k] || '').join(''); if (m.s) db.slot = m.s; cb(false, parse(t) || salvage(t)); }));
+/* o: meta, slots [a, b], max частин, data(), merge(d), newer(d) — чи є тут щось, чого нема в d, note(стан), first(read) — разове перенесення */
+function cloudSync(o) {
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  let busy = false, again = false, timer = 0, fails = 0, seen = '', remote = null, torn = false, force = false;
+  const once = (m, a) => new Promise((ok, no) => {
+    const t = setTimeout(() => no(new Error('timeout ' + m)), 8000);
+    try { CS[m](...a, (e, v) => { clearTimeout(t); if (e) no(new Error(m + ': ' + e)); else ok(v); }); } catch (e) { clearTimeout(t); no(e); }
   });
+  const ask = async (m, ...a) => { for (let i = 0; ; i++) try { return await once(m, a); } catch (e) { if (i > 1) throw e; await wait(500 * (i + 1)); } };
+  const hash = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h; };
+  /* межа Telegram 4096; рахуємо в байтах (кирилична літера = 2) і не ріжемо емодзі та біля пробілів */
+  const split = t => {
+    const r = []; let b = 0, s = 0;
+    for (let i = 0; i < t.length; i++) {
+      const c = t.charCodeAt(i), n = c < 128 ? 1 : c < 2048 || (c >= 0xD800 && c < 0xE000) ? 2 : 3;
+      if (b + n > 3600 && !(c >= 0xDC00 && c < 0xE000) && !/\s/.test(t[i - 1] + t[i])) { r.push(t.slice(s, i)); s = i; b = 0; }
+      b += n;
+    }
+    r.push(t.slice(s)); return r;
+  };
+  const read = async (pre, n) => {
+    const ks = Array.from({ length: Math.min(n, 1024) }, (_, i) => pre + i); let t = '';
+    for (let i = 0; i < ks.length; i += 40) { const b = ks.slice(i, i + 40), r = await ask('getItems', b); if (!isO(r)) throw new Error('getItems'); t += b.map(k => r[k] || '').join(''); }
+    return t;
+  };
+  const getMeta = async k => { const v = await ask('getItem', k), m = v && parse(v); return m && m.n > 0 ? m : null; };
+  const idOf = m => m ? [m.s, m.t, m.n].join('|') : '';
+  async function pull() {
+    const m = await getMeta(o.meta), id = idOf(m);
+    if (!m) { seen = ''; remote = null; return m; }
+    if (id === seen) return m;
+    const t = await read(m.s, m.n); let d = parse(t);
+    if (!d || (m.h !== undefined && m.h !== hash(t))) {
+      if (!torn) { torn = true; throw new Error('torn'); } /* може, інший пристрій саме пише: перечитаємо */
+      if (!d) d = salvage(t); force = true;
+    }
+    torn = false; o.merge(d); remote = d; seen = id; return m;
+  }
+  async function push(m) {
+    const t = JSON.stringify(o.data()), ps = split(t); if (ps.length > o.max) return 'big';
+    const slot = m && m.s === o.slots[0] ? o.slots[1] : o.slots[0]; let i = 0;
+    const work = async () => { while (i < ps.length) { const j = i++; await ask('setItem', slot + j, ps[j]); } };
+    await Promise.all([work(), work(), work()]);
+    if (await read(slot, ps.length) !== t) throw new Error('verify');
+    if (idOf(await getMeta(o.meta)) !== idOf(m)) { again = true; return 'race'; } /* поки писали, записав інший пристрій: спершу злити */
+    const nm = { n: ps.length, s: slot, t: Date.now(), h: hash(t) };
+    await ask('setItem', o.meta, JSON.stringify(nm)); seen = idOf(nm); remote = JSON.parse(t); force = false; return 'ok';
+  }
+  async function run() {
+    if (busy) { again = true; return; } busy = true; clearTimeout(timer); timer = 0; again = false;
+    let st = 'ok';
+    try {
+      if (o.first) { await o.first(async (k, pre) => { const m = await getMeta(k); if (!m) return null; const t = await read(pre, m.n); return parse(t) || salvage(t); }); o.first = null; }
+      const m = await pull(); if (force || o.newer(remote)) { o.note('busy'); st = await push(m); }
+      fails = 0;
+    } catch (e) { console.warn('cloud', e && e.message); st = 'fail'; fails++; }
+    busy = false; if (st !== 'race') o.note(st);
+    if (st === 'fail') timer = setTimeout(run, Math.min(60000, 1500 * 2 ** fails)); else if (again) later();
+  }
+  function later() { if (busy) { again = true; return; } clearTimeout(timer); timer = setTimeout(run, 800); }
+  /* згортають бот — дописуємо відразу; повертаються або просто тримають відкритим — забираємо нове */
+  document.addEventListener('visibilitychange', () => { if (!document.hidden || timer) run(); });
+  window.addEventListener('pagehide', () => { if (timer) run(); });
+  setInterval(() => { if (!document.hidden && !timer && !busy) run(); }, 30000);
+  return { run, later };
 }
-const typing = () => { const a = document.activeElement; return !!a && /INPUT|SELECT/.test(a.tagName); };
+const typing = () => { const a = document.activeElement; return !!a && /INPUT|SELECT|TEXTAREA/.test(a.tagName); };
+function cNote(st) {
+  const time = new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+  const t = !CS ? 'Розрахунки зберігаються лише на цьому пристрої.' : {
+    busy: 'Записую розрахунки у ваш Telegram…', read: 'Звіряю розрахунки з вашим Telegram…',
+    ok: `✓ Усе записано у ваш Telegram, перевірено о ${time}. На іншому пристрої з цим самим акаунтом розрахунки з'являться, коли відкриєте там бот.`,
+    fail: '⚠️ Розрахунки є на цьому пристрої, але Telegram зараз не відповідає, тому на іншому пристрої їх ще може не бути. Бот пробує ще раз сам.',
+    big: '⚠️ Розрахунків уже дуже багато, і в Telegram вони не вміщаються. На цьому пристрої вони збережені. Видаліть зайві копії.'
+  }[st];
+  document.querySelectorAll('[data-cloud]').forEach(e => { e.textContent = t + ' '; if (CS && st !== 'busy' && st !== 'read') { const b = document.createElement('button'); b.className = 'lnk'; b.textContent = 'Звірити зараз'; b.onclick = () => { cNote('read'); cloud.run(); }; e.append(b); } });
+}
+const cloudPush = () => { if (cloud) cloud.later(); };
 function merge(d, v1) {
   let src;
   if (v1) { const o = fresh(); o.kinds = db.kinds; arr(d.saves).forEach(s => { try { if (isO(s) && !(byId(s.id) && num(byId(s.id).u) >= num(s.u))) o.saves.push(saveFromV1(o, s)); } catch (e) { db.bad.push(s); } }); pricesFromV1(o, d.prices, arr(d.saves).filter(isO).map(s => s.rec), db.eggW); sharePack(o, o.saves); /* ціна в самому розрахунку лишається, якщо спільна на цьому пристрої інша */ o.saves.forEach(s => s.pack.forEach(x => { const a = o.packP[pkey(x.n)], b = db.packP[pkey(x.n)]; if (!x.own && a && hasP(b) && (num(a.p) !== num(b.p) || (num(a.w) || 1) !== (num(b.w) || 1))) x.own = { p: a.p, w: a.w }; })); o.dead = arr(d.dead); src = o; }
@@ -1165,22 +1258,27 @@ function merge(d, v1) {
     else if (s.u > m.u && !(m === C && typing())) { Object.keys(m).forEach(k => delete m[k]); Object.assign(m, s); }
   });
   db.saves = db.saves.filter(s => s === C || !dead.has(s.id)).sort((a, b) => b.u - a.u); db.dead = [...dead];
-  ['cake', 'piece'].forEach(m => { src.kinds[m].forEach(k => { if (!db.kinds[m].some(x => x.k === k.k)) db.kinds[m].push(k); }); db.kinds[m] = db.kinds[m].filter(k => !dead.has(k.k)); });
+  ['cake', 'piece'].forEach(m => { src.kinds[m].forEach(k => { const x = db.kinds[m].find(x => x.k === k.k); if (!x) db.kinds[m].push(k); else if (num(k.u) > num(x.u)) { x.name = k.name; x.u = k.u; } }); });
   ['prices', 'packP'].forEach(n => Object.entries(src[n]).forEach(([k, p]) => { const m = db[n][k]; if (!hasP(m) ? hasP(p) : num(p.t) > num(m.t)) db[n][k] = p; }));
+  Object.entries(src.hide).forEach(([k, h]) => { if (num(h.t) > num((db.hide[k] || {}).t)) db.hide[k] = h; });
   if (num(src.eggT) > num(db.eggT)) { db.eggW = str(src.eggW); db.eggT = src.eggT; }
 }
-function cloudPull() {
-  if (!CS) { cNote('Розрахунки зберігаються на цьому пристрої.'); return; }
-  const fail = () => { cNote('Розрахунки є на цьому пристрої. Telegram зараз не відповідає.'); if (++tries < 6) setTimeout(cloudPull, 4000 * tries); };
-  cloudRead('k2meta', '', (e, d) => {
-    if (e) { fail(); return; }
-    const done = (d1) => {
-      try { if (d) merge(d); if (d1) merge(d1, true); } catch (x) { console.error(x); fail(); return; }
-      db.c1 = 1; ready = true; store(); if (!typing()) render(); cloudPush();
-    };
-    if (db.c1) done(); else cloudRead('cmeta', 'c', (e1, d1) => e1 ? fail() : done(d1));
-  });
+/* чи є на цьому пристрої щось новіше, ніж у Telegram (дзеркало merge) */
+function newer(d) {
+  if (!d) return db.saves.length > 0 || Object.keys(db.hide).length > 0 || Object.keys(db.prices).length > 0 || Object.keys(db.packP).length > 0;
+  const by = {}, gone = new Set(arr(d.dead)), P = (n, k) => isO(d[n]) && isO(d[n][k]) ? d[n][k] : null; arr(d.saves).forEach(s => { if (isO(s)) by[s.id] = s; });
+  return db.saves.some(s => !gone.has(s.id) && (!by[s.id] || s.u > num(by[s.id].u))) || deadOut().some(x => !gone.has(x))
+    || ['cake', 'piece'].some(m => db.kinds[m].some(k => { const x = arr(isO(d.kinds) && d.kinds[m]).find(x => isO(x) && x.k === k.k); return !x || num(k.u) > num(x.u); }))
+    || ['prices', 'packP'].some(n => Object.entries(db[n]).some(([k, p]) => { const c = P(n, k); return !hasP(c) ? hasP(p) : num(p.t) > num(c.t); }))
+    || Object.entries(db.hide).some(([k, h]) => num(h.t) > num((P('hide', k) || {}).t)) || num(db.eggT) > num(d.eggT);
 }
+const deadOut = () => db.dead.slice().sort().slice(-1000);
+const cloudData = () => ({ v: 2, saves: db.saves, kinds: db.kinds, hide: db.hide, prices: db.prices, packP: db.packP, eggW: db.eggW, eggT: db.eggT, dead: deadOut() });
+function take(d, v1) { const was = JSON.stringify(cloudData()); merge(d, v1); store(); if (JSON.stringify(cloudData()) !== was && !typing()) render(); }
+const cloud = CS && cloudSync({
+  meta: 'k2meta', slots: ['k2a', 'k2b'], max: 300, data: cloudData, merge: d => take(d), newer, note: cNote,
+  first: async read => { if (db.c1) return; const d = await read('cmeta', 'c'); if (d) take(d, true); db.c1 = 1; store(); } /* розрахунки зі старої версії */
+});
 
 /* рецепт із «Перерахунку форм»: завжди новий окремий розрахунок */
 function fromForms() {
@@ -1188,13 +1286,13 @@ function fromForms() {
   try { localStorage.removeItem('kozina-forms-to-cost'); } catch (e) { return false; }
   const o = parse(raw); if (!o || !arr(o.rec).length || Date.now() - num(o.t) > 600000) return false;
   const k = KINDS.cake.some(x => x[0] === o.k) ? o.k : str(o.kind).trim() ? ownKind(db, 'cake', str(o.kind).trim()) : '';
-  db.dead = db.dead.filter(d => d !== k);
+  showKind('cake', k);
   C = normSave({ id: uid(), name: uniq(str(o.name)), mode: 'cake', k, date: today(), rec: arr(o.rec).map(p => ({ ...p, open: true })), pack: PACK0.cake.map(n => ({ n, q: '' })), f: { ...OWN0, ...db.set, fShape: o.shape === 'q' ? 'sq' : 'round', fSize: str(o.size), yieldN: str(o.n) } });
   touch(); go('calc', { from: 'forms', m: 'cake', k });
   toast('Рецепт перенесено. Лишилось вписати ціни.' + (o.spoons ? ' Ложки перераховано в грами приблизно, перевірте їх.' : ''));
   return true;
 }
-store(); if (!fromForms()) go('home'); cloudPull();
+store(); if (!fromForms()) go('home'); cNote('read'); if (cloud) cloud.run();
 window.__ok = true;
 }
 </script>
