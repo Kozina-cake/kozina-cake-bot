@@ -111,8 +111,10 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 .help{display:inline-flex;align-items:center;margin:10px 0 0;padding:0 14px;min-height:44px;border:1.5px solid var(--acc);border-radius:22px;color:var(--acc);font:800 14px Manrope,sans-serif;text-decoration:none}
 .ord{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .ord .item{border:0;border-radius:0;background:none}
-.ord .give{display:block;width:calc(100% - 28px);margin:0 14px 12px;min-height:46px;border:2px solid var(--ok);border-radius:12px;background:transparent;color:var(--ok);font:800 15px Manrope,sans-serif;cursor:pointer}
-.ord .give:active{background:light-dark(#e3f4e4,#1d3320)}
+.ord .give{display:block;width:calc(100% - 28px);margin:0 14px 12px;min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:600 15px Manrope,sans-serif;cursor:pointer}
+.ord .give:active{background:var(--soft)}
+.ord .tag{font-size:14px;padding:3px 11px;margin-top:5px}
+.half{border:1.5px solid var(--acc);background:transparent;color:var(--acc);border-radius:999px;min-height:44px;padding:0 16px;font:800 14px Manrope,sans-serif;cursor:pointer;margin-top:8px}.half[aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
 .given>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:800;color:var(--mute)}
 .given>summary::before{content:'▸';margin-right:8px;color:var(--acc)}.given[open]>summary::before{content:'▾'}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
@@ -496,7 +498,7 @@ function vHome() {
     <button data-tab="cal" aria-pressed="${tab === 'cal'}">Календар${soon ? `<span class="n">${soon}</span>` : ''}</button>
     <button data-tab="all" aria-pressed="${tab === 'all'}">Клієнти<span class="n">${db.clients.length || ''}</span></button>
   </div>
-  <p class="hint">${({ orders: 'Торти, які треба віддати. Найближчі зверху. Віддали торт — натисніть «✓ Видано».', cal: 'Дні народження, річниці і замовлення по місяцях. Зверху ті, кому вже час написати.', all: 'Усі ваші клієнти. Натисніть на ім\'я, щоб відкрити картку: контакти, важливі дати, історія замовлень.' })[tab]}</p>
+  <p class="hint">${({ orders: 'Торти, які треба віддати. Найближчі зверху. Віддали торт — натисніть «Позначити виданим».', cal: 'Дні народження, річниці і замовлення по місяцях. Зверху ті, кому вже час написати.', all: 'Усі ваші клієнти. Натисніть на ім\'я, щоб відкрити картку: контакти, важливі дати, історія замовлень.' })[tab]}</p>
   <div class="search ${tab === 'all' ? '' : 'hide'}"><input id="q" type="search" placeholder="Пошук: ім'я, телефон, Instagram" value="${esc(query)}" aria-label="Пошук клієнта"></div>
   <div id="list" class="list" style="margin-top:12px"></div>
   <p class="note"><span data-cloud></span><br><button class="link" data-a="backup">⚙️ Налаштування і збереження</button></p>
@@ -520,7 +522,7 @@ function orderRow(o, names) {
     <span class="tx"><b>${names ? esc(c ? c.name : 'Клієнта не вибрано') : what}</b>${names ? `<span class="s">${what}</span>` : ''}${info ? `<span class="s">${info}</span>` : ''}
     <span class="tag ${late ? 'late' : o.status}">${late ? 'Прострочено · ' : ''}${done ? '✓ Видано' + (o.doneAt ? ' ' + fmtD(o.doneAt) : '') : STATUS[o.status]}${dd !== null && !late && !done ? ' · ' + whenTxt(dd) : ''}</span></span>
     ${price ? `<span class="rt ${done || left <= 0 ? 'mute' : ''}">${money(price)}${done ? '' : `<br><span class="small">${left > 0 ? 'ще ' + money(left) : 'оплачено'}</span>`}</span>` : ''}
-  </button>${done ? '' : `<button class="give" data-a="give" data-id="${o.id}">✓ Видано</button>`}</div>`;
+  </button>${done ? '' : `<button class="give" data-a="give" data-id="${o.id}">Позначити виданим</button>`}</div>`;
 }
 let givenOpen = false;
 function renderHomeList() {
@@ -625,6 +627,7 @@ function vEditOrder({ id, cid, draft }) {
     ${flat ? `<label id="flatL">Ціна за все, ${esc(curSym())}<input name="flat" inputmode="decimal" value="${esc(flat)}"><span class="tip">Так було вписано раніше. Якщо впишете вагу і ціну за 1 кг, бот порахує суму сам.</span></label>` : ''}
     <div id="sum" class="money"></div>
     <label>Передоплата, ${esc(curSym())}<input name="prepay" inputmode="decimal" value="${esc(o.prepay)}" placeholder="якщо була"></label>
+    <button type="button" class="half" data-a="half" style="justify-self:start;margin-top:-4px"></button>
     <div id="left" class="money"></div>
     <details class="mine" ${hasV(o.cost) ? 'open' : ''}><summary>Мій прибуток (необов'язково)</summary>
       <label>Скільки торт коштує вам, ${esc(curSym())}<input name="cost" inputmode="decimal" value="${esc(o.cost)}"><span class="tip">Ваші витрати: продукти, коробка, декор, час. Готову суму візьміть у розділі «Собівартість», рядок «Повна собівартість». Клієнт її не бачить.</span></label>
@@ -647,6 +650,10 @@ function updOrder() {
   $('sum').classList.toggle('hide', !need && !num(d.price));
   $('sum').innerHTML = need ? (u === 'kg' ? 'Впишіть вагу, і бот порахує суму' : 'Впишіть кількість, і бот порахує суму')
     : (byRate ? `<span class="calc">${q.n.toLocaleString('uk-UA', { maximumFractionDigits: 3 })} ${UNIT[u]} × ${money(num(d.rate))} = ${money(base)}</span>` : '') + (dec ? `<span class="calc">Декор: ${money(dec)}</span>` : '') + `Разом для клієнта: ${money(num(d.price))}`;
+  /* передоплату не вписуємо самі: вона означає вже отримані гроші */
+  const h = document.querySelector('.half'), half = Math.round(num(d.price) / 2);
+  h.classList.toggle('hide', !half || d.status === 'done'); h.dataset.v = half;
+  h.setAttribute('aria-pressed', num(d.prepay) === half); h.textContent = (num(d.prepay) === half ? '✓ ' : '') + `50% = ${money(half)}`;
   const p = num(d.price), l = p - num(f.prepay.value), done = f.status.value === 'done', e = $('left'), g = $('gain');
   e.classList.toggle('hide', !p); e.classList.toggle('paid', p > 0 && l <= 0);
   e.textContent = l > 0 ? (done ? 'Решта після передоплати: ' : 'Залишок до оплати: ') + money(l) : 'Оплачено повністю ✓';
@@ -712,6 +719,7 @@ document.addEventListener('click', e => {
   else if (a === 'openClient') { const f = theForm(); if (f) commitForm(f); stack.pop(); if (topV().v === 'client' && topV().id === id) { render(); scrollTo(0, 0); } else go('client', { id }); }
   else if (a === 'newOrder') go('editOrder', { cid: b.dataset.cid2 });
   else if (a === 'cancel') { dropDraft(); stack.pop(); render(); scrollTo(0, 0); toast('Не збережено'); }
+  else if (a === 'half') { $('fOrder').prepay.value = b.dataset.v; updOrder(); keepDraft(); }
   else if (a === 'give') give(id);
   else if (a === 'backup') go('backup');
   else if (a === 'write' || a === 'contacted') {
