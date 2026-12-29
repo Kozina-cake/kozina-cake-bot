@@ -239,31 +239,39 @@ window.__back = function () { location.href = '../'; };
 <!-- 2. Вага -->
 <section id="weight">
 <div class="box">
-<h2>Мій торт зараз</h2>
-<div class="row">
-<label>Діаметр форми, см<input id="w1d" inputmode="decimal" value="16"></label>
-<label>Вага торта, кг<input id="w1w" inputmode="decimal" value="2"></label>
-<label>Висота торта, см<input id="w1h" inputmode="decimal" value="12"></label>
+<h2>Що ви знаєте?</h2>
+<div class="seg" id="wMode">
+<button data-m="guests" aria-pressed="false">Кількість гостей</button>
+<button data-m="kg" aria-pressed="true">Вагу торта</button>
 </div>
-</div>
-<div class="box">
-<h2>Замовили</h2>
+<div id="wGuests">
+<p class="small" style="margin-top:0">Впишіть гостей, і бот скаже, скільки кілограмів має важити торт.</p>
 <div class="row">
-<label>Потрібна вага, кг<input id="w2w" inputmode="decimal" value="3"></label>
+<label>Дорослих<input id="gA" inputmode="numeric" placeholder="0"></label>
+<label>Дітей<input id="gC" inputmode="numeric" placeholder="0"></label>
 </div>
-<p class="small" style="margin:12px 0 6px">Не знаєте вагу? Порахуйте за кількістю гостей:</p>
-<div class="row">
+<div class="row" style="margin-top:10px">
 <label>Порція: дорослому / дитині<select id="gF">
 <option value="0.15,0.12" selected>є ще їжа чи інші десерти: 150 г / 120 г</option>
 <option value="0.2,0.12">торт єдине частування: 200 г / 120 г</option>
 </select></label>
 </div>
 <p class="small">Зазвичай рахують 150 г на дорослого: після святкового столу або коли є інші солодощі. По 200 г беріть, якщо, крім торта, нічого не буде, наприклад, лише чай із тортом.</p>
-<div class="row" style="margin-top:10px">
-<label>Дорослих<input id="gA" inputmode="numeric" placeholder="0"></label>
-<label>Дітей<input id="gC" inputmode="numeric" placeholder="0"></label>
 </div>
-<p class="small" id="gNote"></p>
+<div id="wKg">
+<p class="small" style="margin-top:0">Впишіть вагу, яку замовили, і бот скаже, на скільки людей її вистачить.</p>
+<label>Потрібна вага торта, кг<input id="w2w" inputmode="decimal" value="3"></label>
+</div>
+<p id="gNote" aria-live="polite" style="margin:12px 0 0"></p>
+</div>
+<div class="box">
+<h2>Який торт ви вже печете?</h2>
+<p class="small" style="margin-top:0">За ним бот підбере форму і скаже, на скільки помножити рецепт.</p>
+<div class="row">
+<label>Діаметр форми, см<input id="w1d" inputmode="decimal" value="16"></label>
+<label>Вага торта, кг<input id="w1w" inputmode="decimal" value="2"></label>
+<label>Висота торта, см<input id="w1h" inputmode="decimal" value="12"></label>
+</div>
 </div>
 <div class="res">
 <svg class="pic" id="wPic" aria-label="Схема форм у масштабі"></svg>
@@ -1002,6 +1010,7 @@ $('calcDone').addEventListener('click', () => { C = null; $('savesQ').value = ''
 /* ===== Інші калькулятори ===== */
 const toolEls = () => [...document.querySelectorAll('#vTool section input,#vTool section select')].filter(el => el.id);
 let qty = {}, lN = 4;
+const guestKg = (f, a, c) => { const [x, y] = str(f).split(',').map(Number); return Math.max(0.1, Math.round((a * x + c * y) * 10) / 10); };
 function fillTool() {
   saved = db.ui; qty = saved.qty || {}; lN = saved.lN || 4;
   toolEls().forEach(el => {
@@ -1014,10 +1023,11 @@ function fillTool() {
   if (!saved.gF) saved.gF = saved.gA || saved.gC ? '0.2,0.12' : '0.15,0.12';
   { const g = $('gF'), own = g.querySelector('[data-own]'); if (own) own.remove();
     if (![...g.options].some(o => o.value === saved.gF)) { const [a, c] = saved.gF.split(',').map(x => Math.round(num(x) * 1000)), o = new Option(`як було збережено: ${a} г / ${c} г`, saved.gF); o.dataset.own = 1; g.add(o); }
-    g.value = saved.gF; $('gNote').textContent = ''; }
+    g.value = saved.gF; }
+  if (!saved.wMode) { const a = num(saved.gA), c = num(saved.gC); saved.wMode = (a || c) && Math.abs(guestKg(saved.gF, a, c) - num(saved.w2w)) < 0.01 ? 'guests' : 'kg'; }
   /* у розрахунках, збережених раніше, порожній режим означав «кругла → квадратна» */
   if (!saved.sMode) saved.sMode = T && T.t === 'square' ? 'rq' : 'rr';
-  [['sMode', 'rr'], ['pMode', 'one'], ['cMode', 'yes'], ['skMode', 'yes']].forEach(([id, def]) => $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === (saved[id] || def))));
+  [['wMode', 'kg'], ['sMode', 'rr'], ['pMode', 'one'], ['cMode', 'yes'], ['skMode', 'yes']].forEach(([id, def]) => $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === (saved[id] || def))));
 }
 function renderTool() {
   $('toolH').textContent = TOOLS[S.tool];
@@ -1043,7 +1053,7 @@ function seg(id, key) {
   box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); saved[key] = b.dataset.m; toolStore(); calc(); }));
 }
 const mode = id => $(id).querySelector('[aria-pressed=true]').dataset.m;
-['sMode', 'cMode', 'pMode', 'skMode'].forEach(k => seg(k, k));
+['wMode', 'sMode', 'cMode', 'pMode', 'skMode'].forEach(k => seg(k, k));
 ['input', 'change'].forEach(ev => $('vTool').addEventListener(ev, e => { if (!e.target.closest('section section') || !e.target.id) return; saved[e.target.id] = e.target.value; toolStore(); calc(); }));
 
 /* схема форм у масштабі */
@@ -1069,22 +1079,27 @@ function draw(svg, forms) {
 }
 
 /* 2. Торт на вагу */
-function guests() {
-  const a = num($('gA').value), c = num($('gC').value);
-  if (!a && !c) { $('gNote').textContent = ''; return; }
-  const [ga, gc] = $('gF').value.split(',').map(Number);
-  const kg = Math.round((a * ga + c * gc) * 10) / 10;
-  $('w2w').value = String(kg).replace('.', ','); saved.w2w = $('w2w').value; toolStore();
-  $('gNote').innerHTML = `${fmt(a)} дорослих і ${fmt(c)} дітей — торт приблизно <b>${fmt(kg, 1)} кг</b>, вписано в «Потрібна вага».`;
+const people = n => pl(n, 'людину', 'людини', 'людей');
+/* гості → кілограми або кілограми → на скільки людей вистачить */
+function weightAsk() {
+  const g = mode('wMode') === 'guests', a = num($('gA').value), c = num($('gC').value);
+  $('wGuests').classList.toggle('hide', !g); $('wKg').classList.toggle('hide', g);
+  if (g) {
+    if (!a && !c) { $('gNote').textContent = ''; return 0; }
+    const kg = guestKg(saved.gF, a, c); $('w2w').value = saved.w2w = String(kg).replace('.', ',');
+    $('gNote').innerHTML = `Потрібен торт приблизно <b>${fmt(kg, 1)} кг</b>.`;
+    return kg;
+  }
+  const w = num($('w2w').value), n = q => Math.floor(w / q + 1e-6);
+  $('gNote').innerHTML = !w ? '' : `<b>${fmt(w, 2)} кг</b> вистачить приблизно:<br>на <b>${people(n(0.15))}</b> по 150 г, якщо є ще їжа чи інші десерти;<br>на <b>${people(n(0.2))}</b> по 200 г, якщо торт єдине частування.`;
+  return w;
 }
-['gA', 'gC'].forEach(id => $(id).addEventListener('input', guests));
-$('gF').addEventListener('change', guests);
 function calcWeight() {
-  const d1 = num($('w1d').value), w1 = num($('w1w').value), h1 = num($('w1h').value), w2 = num($('w2w').value);
-  if (!d1 || !w1 || !w2) { $('wD').textContent = '—'; $('wInfo').textContent = 'Заповніть діаметр і обидві ваги.'; $('wOpts').innerHTML = ''; return; }
+  const d1 = num($('w1d').value), w1 = num($('w1w').value), h1 = num($('w1h').value), w2 = weightAsk();
+  if (!d1 || !w1 || !w2) { $('wD').textContent = '—'; $('wInfo').textContent = !w2 ? (mode('wMode') === 'guests' ? 'Впишіть угорі кількість гостей.' : 'Впишіть угорі потрібну вагу торта.') : 'Впишіть діаметр і вагу торта, який ви вже печете.'; $('wOpts').innerHTML = ''; $('wRect').innerHTML = ''; $('wPic').innerHTML = ''; return; }
   const d2 = d1 * Math.sqrt(w2 / w1), k = w2 / w1;
   $('wD').textContent = fmt(d2, 1) + ' см';
-  $('wInfo').innerHTML = `Рецепт помножити на <b>×${fmt(k, 2)}</b>. Квадратна чи прямокутна форма такої ж площі — нижче. Це приблизно ${fmt(Math.round(w2 / 0.15))} порцій по 150 г.`;
+  $('wInfo').innerHTML = `Рецепт помножити на <b>×${fmt(k, 2)}</b>. Квадратна чи прямокутна форма такої ж площі — нижче.`;
   draw($('wPic'), [{ s: 'r', a: d1, label: fmt(d1, 1) + ' см · ' + fmt(w1, 2) + ' кг' }, { s: 'r', a: d2, label: fmt(d2, 1) + ' см · ' + fmt(w2, 2) + ' кг' }]);
   let lo = STD.filter(x => x <= d2).pop(), hi = STD.find(x => x >= d2);
   const list = [...new Set([lo, hi].filter(Boolean))];
