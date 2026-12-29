@@ -135,7 +135,7 @@ window.__back = function () { location.href = '../'; };
 </div>
 <h2 class="h3 hh">Інші калькулятори</h2>
 <div class="lines">
-<button data-tool="weight"><span><b>Торт на вагу</b><small>яка форма потрібна на 3 кг або на 20 гостей</small></span><i>›</i></button>
+<button data-tool="weight"><span><b>Торт на кілограми чи на кількість людей</b><small>яку форму взяти, наприклад, на 3 кг або на 20 гостей</small></span><i>›</i></button>
 <button data-tool="layers"><span><b>Коржі і крем</b><small>висота торта, скільки крему, точно під вагу</small></span><i>›</i></button>
 <button data-tool="paska"><span><b>Паска</b><small>скільки тіста класти у форму</small></span><i>›</i></button>
 </div>
@@ -253,12 +253,12 @@ window.__back = function () { location.href = '../'; };
 </div>
 <p class="small" style="margin:12px 0 6px">Не знаєте вагу? Порахуйте за кількістю гостей:</p>
 <div class="row">
-<label>Як подають торт (на дорослого / на дитину)<select id="gF">
-<option value="0.15,0.1">після банкету: 150 г / 100 г</option>
-<option value="0.2,0.12" selected>головний десерт: 200 г / 120 г</option>
-<option value="0.25,0.15">лише чай і торт: 250 г / 150 г</option>
+<label>Порція: дорослому / дитині<select id="gF">
+<option value="0.15,0.12" selected>є ще їжа чи інші десерти: 150 г / 120 г</option>
+<option value="0.2,0.12">торт єдине частування: 200 г / 120 г</option>
 </select></label>
 </div>
+<p class="small">Зазвичай рахують 150 г на дорослого: після святкового столу або коли є інші солодощі. По 200 г беріть, якщо, крім торта, нічого не буде, наприклад, лише чай із тортом.</p>
 <div class="row" style="margin-top:10px">
 <label>Дорослих<input id="gA" inputmode="numeric" placeholder="0"></label>
 <label>Дітей<input id="gC" inputmode="numeric" placeholder="0"></label>
@@ -652,7 +652,7 @@ const EXAMPLE = `Бісквіт (діаметр 16 см)
 const KINDS = [['biscuit', 'Бісквітні'], ['honey', 'Медовики'], ['napoleon', 'Наполеони'], ['author', 'Авторські'], ['classic', 'Класика'], ['gf', 'Безглютенові'], ['mousse', 'Мусові'], ['bento', 'Бенто'], ['plyatsok', 'Пляцки']];
 const WORDS = [[/медов/, 'honey'], [/наполеон/, 'napoleon'], [/київськ|естерхазі|(^|\s)прага/, 'classic'], [/бенто/, 'bento'], [/мусов/, 'mousse'], [/глютен/, 'gf'], [/пляц/, 'plyatsok'], [/бісквіт|оксамит|снікерс/, 'biscuit']];
 const guess = n => { const w = WORDS.find(([r]) => r.test(pkey(n))); return w ? w[1] : ''; };
-const TOOLS = { weight: 'Торт на вагу', layers: 'Коржі і крем', square: 'З форми на форму', paska: 'Паска' };
+const TOOLS = { weight: 'Торт на кілограми чи на кількість людей', layers: 'Коржі і крем', square: 'З форми на форму', paska: 'Паска' };
 const RF = ['r1s', 'r1a', 'r1b', 'r1h', 'n1', 'c1', 'r2s', 'r2a', 'r2b', 'r2h', 'n2', 'c2'];
 const REC0 = { r1s: 'r', r2s: 'r' };
 const parse = t => { try { const o = JSON.parse(t); return isO(o) ? o : null; } catch (e) { return null; } };
@@ -1010,6 +1010,11 @@ function fillTool() {
     else el.value = el.defaultValue;
   });
   renderFills();
+  /* раніше типовою була порція 200 г; у вже порахованому її не міняємо */
+  if (!saved.gF) saved.gF = saved.gA || saved.gC ? '0.2,0.12' : '0.15,0.12';
+  { const g = $('gF'), own = g.querySelector('[data-own]'); if (own) own.remove();
+    if (![...g.options].some(o => o.value === saved.gF)) { const [a, c] = saved.gF.split(',').map(x => Math.round(num(x) * 1000)), o = new Option(`як було збережено: ${a} г / ${c} г`, saved.gF); o.dataset.own = 1; g.add(o); }
+    g.value = saved.gF; $('gNote').textContent = ''; }
   /* у розрахунках, збережених раніше, порожній режим означав «кругла → квадратна» */
   if (!saved.sMode) saved.sMode = T && T.t === 'square' ? 'rq' : 'rr';
   [['sMode', 'rr'], ['pMode', 'one'], ['cMode', 'yes'], ['skMode', 'yes']].forEach(([id, def]) => $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === (saved[id] || def))));
