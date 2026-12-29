@@ -161,6 +161,7 @@ window.__back = function () { location.href = '../'; };
 <p id="kindNewRow" class="ngr hide"><input id="kindNew" placeholder="наприклад, Чизкейки" maxlength="40" aria-label="Назва нового виду"><button class="btn sm" id="kindNewOk">Додати</button><button class="btn ghost sm" id="kindNewNo">Скасувати</button></p>
 <p class="ok" id="savedNote" aria-live="polite"></p>
 </div>
+<div class="need box hide" id="noIng"><p><b>Рецепт відкрито, але продуктів у ньому ще немає.</b> Збережені лише розміри. Допишіть інгредієнти, і внизу з'являться нові грами кожного продукту.</p><p><button class="btn sm" id="noIngGo">Вписати інгредієнти</button></p></div>
 
 <h2 class="step">1. Мій рецепт зараз</h2>
 <div class="box">
@@ -791,10 +792,10 @@ function fromTo(s) {
 function rowHtml(s) {
   let info;
   if (s.t !== 'recipe') info = `<span>${esc(TOOLS[s.t])}</span>`;
-  else { const [a, b] = fromTo(s); info = a ? `<span class="${b ? 'to' : ''}">${esc(a)}${b ? ' → ' + esc(b) : ''}</span>` : '<span>розмір ще не вписаний</span>'; }
+  else { const [a, b] = fromTo(s); info = (a ? `<span class="${b ? 'to' : ''}">${esc(a)}${b ? ' → ' + esc(b) : ''}</span>` : '<span>розмір ще не вписаний</span>') + (s.d.text.trim() ? '' : '<span>продукти ще не вписані</span>'); }
   const sel = s.t === 'recipe' ? `<label>Вид<select data-mv><option value="">Без виду</option>${kindsOf().map(x => `<option value="${esc(x.k)}"${x.k === s.k ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : '';
   return `<div class="sv" data-id="${esc(s.id)}"><div class="svr"><button class="svo" data-open><b>${esc(s.name.trim() || 'Без назви')}</b>${info}${s.date ? `<span>${esc(s.date)}</span>` : ''}</button><button class="svm" data-more aria-label="Ще дії: ${esc(s.name)}" aria-expanded="${menuId === s.id}">⋯</button></div>` +
-    (menuId === s.id ? `<div class="mn"><label>Назва<input data-rn maxlength="60" value="${esc(s.name)}"></label>${sel}<button class="btn ghost sm" data-copy>Зробити копію</button><button class="btn ghost sm" data-del>Видалити</button></div>` : '') + '</div>';
+    (menuId === s.id ? `<div class="mn"><label>Назва<input data-rn maxlength="60" value="${esc(s.name)}"></label>${sel}<button class="btn sm" data-open>Відкрити</button><button class="btn ghost sm" data-copy>Зробити копію</button><button class="btn ghost sm" data-del>Видалити</button></div>` : '') + '</div>';
 }
 const groupOf = s => s.t !== 'recipe' ? 't:' + s.t : kindsOf().some(x => x.k === s.k) ? s.k : '-';
 function renderList() {
@@ -840,10 +841,12 @@ function renderRec() {
   $('cName').value = C.name; kindSel(); $('kindNewRow').classList.add('hide');
   document.querySelectorAll('[data-r]').forEach(el => el.value = C.d[el.dataset.r]);
   $('rText').value = C.d.text; $('txtBox').open = !C.d.text.trim(); $('hBox').open = !!(C.d.r1h || C.d.r2h);
+  $('noIng').classList.toggle('hide', !byId(C.id) || !!C.d.text.trim());
   wantD.clear(); savedUI(); calcR(); fit();
 }
 const fit = () => { const t = $('rText'); t.style.height = 'auto'; if (t.scrollHeight) t.style.height = Math.max(190, t.scrollHeight + 4) + 'px'; };
 $('txtBox').addEventListener('toggle', fit);
+$('noIngGo').addEventListener('click', () => { $('txtBox').open = true; $('rText').scrollIntoView({ block: 'center' }); $('rText').focus({ preventScroll: true }); });
 $('cName').addEventListener('input', e => { C.name = e.target.value; touch(C); });
 $('cName').addEventListener('change', () => { const g = !C.k && guess(C.name); if (g) { C.k = g; touch(C); kindSel(); } });
 $('cKind').addEventListener('change', e => {
@@ -879,7 +882,7 @@ function calcR() {
   ph('r2a', same(d.r1a)); ph('n2', same(R.hasN ? fmt(R.perB, 1) : d.n1)); ph('c2', same(d.c1 || '1'));
   const nIng = R.parts.reduce((s, p) => s + p.lines.length, 0);
   $('txtSum').textContent = nIng ? `Інгредієнти: ${nIng}. Подивитись або змінити` : 'Інгредієнти';
-  $('exRow').classList.toggle('hide', !!d.text.trim());
+  $('exRow').classList.toggle('hide', !!d.text.trim()); if (d.text.trim()) $('noIng').classList.add('hide');
   $('rNeed').innerHTML = R.need.map(([f, t]) => `<p><button class="lnk" data-go="${f}">${esc(t)}</button></p>`).join('');
   $('rNeed').classList.toggle('hide', !R.need.length);
   $('rTabBox').classList.toggle('hide', !nIng || !R.k); $('rHero').classList.toggle('hide', !R.k); $('rBatch').classList.add('hide');
