@@ -88,7 +88,6 @@ tr.sec select{display:inline-block;width:auto;max-width:100%;min-height:40px;mar
 #toast.hide,section .hide,.box.hide,.res.hide{display:none}
 @media(prefers-reduced-motion:no-preference){.seg button{transition:background .15s}}
 #vRec .row{align-items:end}
-#sMode{display:grid;grid-template-columns:1fr 1fr}#sMode button{padding:6px;min-height:52px}
 .btn:disabled{opacity:.45}
 /* перша сторінка: рожевим виділено лише «Мої розрахунки» */
 .home1{margin-top:16px}.main1{background:var(--soft);border-color:transparent;min-height:76px}
@@ -98,7 +97,6 @@ tr.sec select{display:inline-block;width:auto;max-width:100%;min-height:40px;mar
 .lines button:first-child{border-top:0}.lines button:focus-visible{outline-offset:-3px}
 .lines span{flex:1}.lines b{display:block;font-weight:600}.lines small{display:block;color:var(--mute);font-size:13px}
 .lines i{font:600 22px/1 Manrope,sans-serif;color:var(--mute);flex:none}
-.lines svg{flex:none;width:60px;height:24px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .priv{margin:18px 0 0;padding:0 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;font-size:15px;line-height:1.5}
 .priv summary{cursor:pointer;min-height:48px;padding:12px 0;font-weight:800}.priv p{margin:0 0 12px}
 </style>
@@ -125,14 +123,7 @@ window.__back = function () { location.href = '../'; };
 <div class="opts home1">
 <button class="go main1" id="hList"><span><b>Мої розрахунки</b><small id="hAll"></small></span><i>›</i></button>
 <button class="go" id="hNew"><span><b>Перерахувати весь рецепт</b><small>нові грами кожного продукту, інша кількість коржів чи висота</small></span><i>›</i></button>
-</div>
-<h2 class="h3 hh">З якої форми на яку?</h2>
-<div class="lines" id="hModes">
-<button data-sm="rr"><svg viewBox="0 0 80 32" aria-hidden="true"><circle cx="17" cy="16" r="10"/><path d="M34 16h10m-4-4 4 4-4 4"/><circle cx="64" cy="16" r="14"/></svg><span><b>З круглої на круглу</b></span><i>›</i></button>
-<button data-sm="rq"><svg viewBox="0 0 80 32" aria-hidden="true"><circle cx="17" cy="16" r="10"/><path d="M34 16h10m-4-4 4 4-4 4"/><rect x="52" y="5" width="22" height="22" rx="2"/></svg><span><b>З круглої на квадратну</b></span><i>›</i></button>
-<button data-sm="rp"><svg viewBox="0 0 80 32" aria-hidden="true"><circle cx="17" cy="16" r="10"/><path d="M34 16h10m-4-4 4 4-4 4"/><rect x="50" y="8" width="29" height="16" rx="2"/></svg><span><b>З круглої на прямокутну</b></span><i>›</i></button>
-<button data-sm="qr"><svg viewBox="0 0 80 32" aria-hidden="true"><rect x="7" y="6" width="20" height="20" rx="2"/><path d="M34 16h10m-4-4 4 4-4 4"/><circle cx="64" cy="16" r="13"/></svg><span><b>З квадратної на круглу</b></span><i>›</i></button>
-<button data-sm="qq"><svg viewBox="0 0 80 32" aria-hidden="true"><rect x="8" y="7" width="18" height="18" rx="2"/><path d="M34 16h10m-4-4 4 4-4 4"/><rect x="51" y="3" width="26" height="26" rx="2"/></svg><span><b>З квадратної на квадратну</b></span><i>›</i></button>
+<button class="go" data-tool="square"><span><b>З форми на форму</b><small>на скільки множити рецепт: кругла, квадратна, прямокутна, більша чи менша</small></span><i>›</i></button>
 </div>
 <h2 class="h3 hh">Торт на кілограми чи на кількість людей</h2>
 <div class="lines">
@@ -396,32 +387,34 @@ window.__back = function () { location.href = '../'; };
 <!-- 3. Кругла ↔ квадратна -->
 <section id="square">
 <div class="box">
-<div class="seg" id="sMode">
-<button data-m="rr" aria-pressed="true">З круглої на круглу</button>
-<button data-m="rq" aria-pressed="false">З круглої на квадратну</button>
-<button data-m="rp" aria-pressed="false">З круглої на прямокутну</button>
-<button data-m="qr" aria-pressed="false">З квадратної на круглу</button>
-<button data-m="qq" aria-pressed="false">З квадратної на квадратну</button>
-</div>
+<h2>Форма в рецепті</h2>
 <div class="row">
-<label id="sAl">Діаметр круглої, см<input id="sA" inputmode="decimal" value="18"></label>
-<label id="sCl">Треба: діаметр, см<input id="sC" inputmode="decimal" value="20"></label>
-<label id="sBl" class="hide">Одна сторона рамки, см<input id="sB" inputmode="decimal" value="20"></label>
+<label>Форма<select id="x1s"><option value="r">Кругла</option><option value="q">Квадратна</option><option value="p">Прямокутна</option></select></label>
+<label><span id="x1l">Діаметр, см</span><input id="x1a" inputmode="decimal" value="18"></label>
+<label id="x1bl" class="hide">Друга сторона, см<input id="x1b" inputmode="decimal"></label>
 </div>
-</div>
-<div class="res">
-<svg class="pic" id="sPic" aria-label="Схема форм у масштабі"></svg>
-<p id="sLead">Така сама площа, той самий рецепт:</p>
-<div class="big" id="sRes"></div>
-<p id="sSay"></p>
-<p class="small">Висота торта лишається та сама.</p>
-<p style="margin-top:12px"><button class="btn" id="sGo">Перерахувати мій рецепт</button></p>
-<p class="small">Розміри вже будуть вписані, ви додасте лише інгредієнти.</p>
 </div>
 <div class="box">
-<h2 id="sListH"></h2>
-<table id="sTab"><thead><tr><th>Форма</th><th class="n">Рецепт помножити на</th></tr></thead><tbody></tbody></table>
+<h2>Моя форма</h2>
+<div class="row">
+<label>Форма<select id="x2s"><option value="r">Кругла</option><option value="q">Квадратна</option><option value="p">Прямокутна</option></select></label>
+<label><span id="x2l">Діаметр, см</span><input id="x2a" inputmode="decimal" value="20"></label>
+<label id="x2bl" class="hide">Друга сторона, см<input id="x2b" inputmode="decimal"></label>
 </div>
+</div>
+<div class="res" aria-live="polite">
+<p id="sLead"></p>
+<div class="big" id="sRes"></div>
+<p id="sSay"></p>
+<svg class="pic" id="sPic" aria-label="Схема форм у масштабі"></svg>
+<p style="margin-top:12px"><button class="btn" id="sGo">Перерахувати мій рецепт</button></p>
+<p class="small">Розміри вже будуть вписані, ви додасте лише інгредієнти. Висота торта лишається та сама.</p>
+</div>
+<p style="margin:0 0 14px"><button class="btn ghost sm" id="sSwap">⇄ Порахувати навпаки</button></p>
+<details class="priv" style="margin:0 0 14px"><summary>Показати інші розміри</summary>
+<p id="sEq"></p>
+<table id="sTab" style="margin-bottom:14px"><thead><tr><th>Моя форма</th><th class="n">Рецепт помножити на</th></tr></thead><tbody></tbody></table>
+</details>
 </section>
 
 <!-- 4. Паска -->
@@ -777,7 +770,6 @@ function renderHome() {
 $('hNew').addEventListener('click', () => newRec('home'));
 $('listNew').addEventListener('click', () => newRec('list'));
 $('hList').addEventListener('click', () => { $('savesQ').value = ''; chip = ''; go('list'); });
-$('hModes').addEventListener('click', e => { const b = e.target.closest('[data-sm]'); if (!b) return; T = null; db.ui.sMode = b.dataset.sm; store(); go('tool', { tool: 'square', from: 'home' }); });
 document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => { T = null; if (b.dataset.wm) { db.ui.wMode = b.dataset.wm; store(); } go('tool', { tool: b.dataset.tool, from: 'home' }); }));
 $('tellCopy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText($('tellTxt').textContent); toast('Скопійовано. Відкрийте чат із клієнтом і натисніть «Вставити».'); }
@@ -1030,6 +1022,11 @@ let qty = {}, lN = 4;
 const guestKg = (f, a, c) => { const [x, y] = str(f).split(',').map(Number); return Math.max(0.1, Math.round((a * x + c * y) * 10) / 10); };
 function fillTool() {
   saved = db.ui; qty = saved.qty || {}; lN = saved.lN || 4;
+  /* раніше були готові пари «з круглої на квадратну»; тепер форма й розмір окремо з обох боків */
+  if (S.tool === 'square' && !saved.x1s) {
+    const m = saved.sMode || (T ? 'rq' : 'rr'), v = (k, d) => saved[k] === undefined ? d : saved[k];
+    Object.assign(saved, { x1s: m[0], x1a: v('sA', '18'), x1b: '', x2s: m[1], x2a: m[0] === m[1] ? v('sC', '20') : m === 'rp' ? v('sB', '20') : '', x2b: '' });
+  }
   toolEls().forEach(el => {
     if (saved[el.id] !== undefined) el.value = saved[el.id];
     else if (el.tagName === 'SELECT') { const o = [...el.options].find(o => o.defaultSelected) || el.options[0]; el.value = o.value; }
@@ -1042,9 +1039,7 @@ function fillTool() {
     if (![...g.options].some(o => o.value === saved.gF)) { const [a, c] = saved.gF.split(',').map(x => Math.round(num(x) * 1000)), o = new Option(`як було збережено: ${a} г / ${c} г`, saved.gF); o.dataset.own = 1; g.add(o); }
     g.value = saved.gF; }
   if (!saved.wMode) { const a = num(saved.gA), c = num(saved.gC); saved.wMode = (a || c) && Math.abs(guestKg(saved.gF, a, c) - num(saved.w2w)) < 0.01 ? 'guests' : 'kg'; }
-  /* у розрахунках, збережених раніше, порожній режим означав «кругла → квадратна» */
-  if (!saved.sMode) saved.sMode = T && T.t === 'square' ? 'rq' : 'rr';
-  [['wMode', 'kg'], ['sMode', 'rr'], ['pMode', 'one'], ['cMode', 'yes'], ['skMode', 'yes']].forEach(([id, def]) => $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === (saved[id] || def))));
+  [['wMode', 'kg'], ['pMode', 'one'], ['cMode', 'yes'], ['skMode', 'yes']].forEach(([id, def]) => $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === (saved[id] || def))));
 }
 function renderTool() {
   $('toolH').textContent = TOOLS[S.tool];
@@ -1070,7 +1065,7 @@ function seg(id, key) {
   box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); saved[key] = b.dataset.m; toolStore(); calc(); }));
 }
 const mode = id => $(id).querySelector('[aria-pressed=true]').dataset.m;
-['wMode', 'sMode', 'cMode', 'pMode', 'skMode'].forEach(k => seg(k, k));
+['wMode', 'cMode', 'pMode', 'skMode'].forEach(k => seg(k, k));
 ['input', 'change'].forEach(ev => $('vTool').addEventListener(ev, e => { if (!e.target.closest('section section') || !e.target.id) return; saved[e.target.id] = e.target.value; toolStore(); calc(); }));
 
 /* схема форм у масштабі */
@@ -1137,53 +1132,46 @@ function calcWeight() {
     `<p class="small" style="margin-top:8px">Рецепт той самий, що й на круглу ${fmt(d2, 1)} см (×${fmt(k, 2)}). Але крему чи ганашу на покриття піде більше: боки квадрата довші приблизно на ${more(q, q)}%${rect ? `, прямокутника ${fmt(side, 1)}×${fmt(rect, 1)} — на ${more(side, rect)}%` : ''}, і кути вирівнюються товстішим шаром.</p>`;
 }
 
-/* 3. Кругла ↔ квадратна */
+/* 3. З форми на форму */
 let sForms = null;
 function calcSquare() {
-  const m = mode('sMode'), a = num($('sA').value), b = num($('sB').value), same = m === 'rr' || m === 'qq', qq = m === 'qq';
-  $('toolH').textContent = $('sMode').querySelector('[aria-pressed=true]').textContent;
-  $('sAl').firstChild.textContent = m === 'rr' ? 'Було: діаметр, см' : qq ? 'Було: сторона, см' : m === 'qr' ? 'Сторона квадратної, см' : 'Діаметр круглої, см';
-  $('sCl').firstChild.textContent = qq ? 'Треба: сторона, см' : 'Треба: діаметр, см';
-  $('sCl').classList.toggle('hide', !same); $('sSay').textContent = ''; sForms = null;
-  $('sLead').textContent = same ? 'Кожен продукт помножити на' : 'Така сама площа, той самий рецепт:';
-  $('sListH').textContent = qq ? 'На інші розміри' : m === 'rr' ? 'На інші діаметри' : 'Якщо взяти стандартну форму';
-  $('sBl').classList.toggle('hide', m !== 'rp');
-  const rows = [];
-  $('sPic').innerHTML = ''; $('sGo').disabled = true;
-  if (!a) { $('sRes').textContent = '—'; $('sSay').textContent = 'Впишіть розмір форми.'; $('sTab').tBodies[0].innerHTML = ''; return; }
-  if (same) {
-    const sh = qq ? 'q' : 'r', nm = x => qq ? `${fmt(x, 1)}×${fmt(x, 1)}` : fmt(x, 1);
-    const c = num($('sC').value), k = (c / a) ** 2;
-    $('sRes').textContent = c ? '×' + fmt(k, 2) : '—';
-    $('sSay').innerHTML = !c ? `Впишіть, на який ${qq ? 'розмір' : 'діаметр'} треба перерахувати.` : c === a ? `${qq ? 'Розмір' : 'Діаметр'} той самий, рецепт не змінюється.` : `Продуктів треба <b>${c > a ? 'більше' : 'менше'}</b>. Приклад: було 100 г борошна, стане ${fmt(100 * k)} г.`;
-    if (c) { draw($('sPic'), [{ s: sh, a, label: 'було ' + nm(a) + ' см' }, { s: sh, a: c, label: 'треба ' + nm(c) + ' см' }]); sForms = [sh, a, sh, c]; }
-    STD.filter(x => x !== a && x !== c && Math.abs(x - a) <= 8).forEach(x => rows.push([`з ${nm(a)} на ${nm(x)} см`, (x / a) ** 2]));
-  } else if (m === 'rq') {
-    const q = a * Math.sqrt(Math.PI) / 2;
-    $('sRes').textContent = `${fmt(q, 1)}×${fmt(q, 1)} см`;
-    draw($('sPic'), [{ s: 'r', a, label: 'кругла ' + fmt(a, 1) + ' см' }, { s: 'q', a: q, label: fmt(q, 1) + '×' + fmt(q, 1) }]);
-    sForms = ['r', a, 'q', q];
-    STD.filter(x => Math.abs(x - q) <= 4).forEach(x => rows.push([`квадрат ${x}×${x} см`, area('q', x) / area('r', a)]));
-  } else if (m === 'qr') {
-    const d = 2 * a / Math.sqrt(Math.PI);
-    $('sRes').textContent = `кругла ${fmt(d, 1)} см`;
-    draw($('sPic'), [{ s: 'q', a, label: fmt(a, 1) + '×' + fmt(a, 1) }, { s: 'r', a: d, label: 'кругла ' + fmt(d, 1) + ' см' }]);
-    sForms = ['q', a, 'r', d];
-    STD.filter(x => Math.abs(x - d) <= 4).forEach(x => rows.push([`кругла ${x} см`, area('r', x) / area('q', a)]));
+  const F = [1, 2].map(n => {
+    const s = $(`x${n}s`).value, a = num($(`x${n}a`).value), b = s === 'p' ? num($(`x${n}b`).value) : 0;
+    $(`x${n}l`).textContent = s === 'r' ? 'Діаметр, см' : s === 'q' ? 'Сторона, см' : 'Перша сторона, см';
+    $(`x${n}bl`).classList.toggle('hide', s !== 'p'); return { s, a, b, ok: a && (s !== 'p' || b) };
+  }), [f1, f2] = F, sz = f => f.s === 'r' ? `Ø${fmt(f.a, 1)}` : `${fmt(f.a, 1)}×${fmt(f.s === 'q' ? f.a : f.b, 1)}`;
+  const show = (lead, res, say) => { $('sLead').innerHTML = lead; $('sRes').textContent = res; $('sSay').innerHTML = say; };
+  sForms = null; $('sPic').innerHTML = ''; $('sPic').classList.add('hide'); $('sEq').innerHTML = ''; $('sTab').tBodies[0].innerHTML = '';
+  $('sGo').disabled = true; $('sSwap').disabled = !f1.ok || !f2.ok;
+  if (!f1.ok) { show('Впишіть розмір форми з рецепта.', '—', ''); return; }
+  const A = area(f1.s, f1.a, f1.b), D = 2 * Math.sqrt(A / Math.PI), Q = Math.sqrt(A);
+  $('sEq').innerHTML = `Стільки ж тіста, як у вашому рецепті, вміщають: кругла <b>Ø${fmt(D, 1)}</b> і квадратна <b>${fmt(Q, 1)}×${fmt(Q, 1)}</b> см.`;
+  let t = f2;
+  if (f2.ok) {
+    const k = area(f2.s, f2.a, f2.b) / A;
+    if (Math.abs(k - 1) < 0.005) show('Продуктів треба <b>стільки ж</b>.', '×1', 'Рецепт не змінюється.');
+    else show(`Продуктів треба <b>${k > 1 ? 'більше' : 'менше'}</b>. Множте все на`, '×' + fmt(k, 2), `Приклад: було 100 г борошна, стане ${fmt(100 * k)}&nbsp;г.`);
   } else {
-    const other = b ? area('r', a) / b : 0;
-    $('sRes').textContent = b ? `${fmt(b, 1)}×${fmt(other, 1)} см` : '—';
-    if (b) sForms = ['r', a, 'p', b, other];
-    if (b) draw($('sPic'), [{ s: 'r', a, label: 'кругла ' + fmt(a, 1) + ' см' }, { s: 'p', a: b, b: other, label: fmt(b, 1) + '×' + fmt(other, 1) }]);
-    [[20, 30], [25, 35], [30, 40], [20, 20], [30, 30]].forEach(([x, y]) => rows.push([`рамка ${x}×${y} см`, area('p', x, y) / area('r', a)]));
+    /* своєї форми ще немає: підказуємо ту, на яку рецепт не треба змінювати */
+    t = f2.s === 'r' ? { s: 'r', a: D } : f2.s === 'q' ? { s: 'q', a: Q } : f2.a || f2.b ? { s: 'p', a: f2.a || A / f2.b, b: f2.b || A / f2.a } : null;
+    if (t) show('Щоб не змінювати рецепт, візьміть форму', sz(t) + ' см', 'Маєте іншу? Впишіть її розмір, і бот скаже, на скільки множити.');
+    else show('Впишіть хоча б одну сторону своєї форми.', '—', 'Другу бот підкаже.');
   }
-  $('sTab').tBodies[0].innerHTML = rows.map(([n, k]) => `<tr><td>${esc(n)}</td><td class="n now">×${fmt(k, 2)}</td></tr>`).join('');
-  $('sGo').disabled = !sForms;
+  if (t) {
+    $('sPic').classList.remove('hide'); draw($('sPic'), [{ ...f1, label: 'у рецепті ' + sz(f1) + ' см' }, { ...t, label: (f2.ok ? 'моя ' : 'підійде ') + sz(t) + ' см' }]);
+    sForms = [f1, t]; $('sGo').disabled = false;
+  }
+  const near = f2.s === 'r' ? D : Q, all = f2.s === 'p' ? [[20, 30], [25, 35], [30, 40], [20, 20], [30, 30]].map(([a, b]) => ({ s: 'p', a, b })) : STD.filter(x => Math.abs(x - near) <= 8).map(a => ({ s: f2.s, a }));
+  $('sTab').tBodies[0].innerHTML = all.map(f => `<tr><td>${sz(f)} см</td><td class="n now">×${fmt(area(f.s, f.a, f.b) / A, 2)}</td></tr>`).join('');
 }
+$('sSwap').addEventListener('click', () => {
+  ['s', 'a', 'b'].forEach(k => { const x = $('x1' + k).value; $('x1' + k).value = saved['x1' + k] = $('x2' + k).value; $('x2' + k).value = saved['x2' + k] = x; });
+  toolStore(); calc();
+});
 /* ті самі розміри одразу в новому рецепті */
 $('sGo').addEventListener('click', () => {
-  if (!sForms) return; const z = v => String(+v.toFixed(1)).replace('.', ','), [s1, a, s2, c, d] = sForms;
-  T = null; newRec('home', { r1s: s1, r1a: z(a), r2s: s2, r2a: z(c), r2b: d ? z(d) : '' });
+  if (!sForms) return; const z = v => v ? String(+v.toFixed(1)).replace('.', ',') : '', [f, t] = sForms;
+  T = null; newRec('home', { r1s: f.s, r1a: z(f.a), r1b: z(f.s === 'p' && f.b), r2s: t.s, r2a: z(t.a), r2b: z(t.s === 'p' && t.b) });
 });
 
 /* 4. Паска */
@@ -1371,12 +1359,17 @@ $('fills').addEventListener('click', e => {
   $('fillUndo').onclick = () => { saved.fills.splice(i, 0, gone); toolStore(); renderFills(); calcLayers(); $('fillMsg').textContent = ''; };
 });
 $('fillAdd').addEventListener('click', () => { saved.fills.push({ n: '', g: '' }); toolStore(); renderFills(); calcLayers(); $('fills').querySelectorAll('.fn')[saved.fills.length - 1].focus(); });
+function squareName() {
+  const g = n => { const s = $(`x${n}s`).value, a = v(`x${n}a`), b = v(`x${n}b`); return [{ r: 'кругла', q: 'квадратна', p: 'прямокутна' }[s], s === 'p' && a && b ? a + '×' + b : a]; };
+  const v = id => $(id).value.trim(), [n1, a] = g(1), [n2, b] = g(2);
+  return `${n1[0].toUpperCase() + n1.slice(1)} ${a || '?'}${n1 === n2 && b ? '' : ' см'} → ${n1 === n2 && b ? '' : n2 + (b ? ' ' : '')}${b ? b + ' см' : ''}`;
+}
 function svSuggest() {
   const t = S.tool, v = id => $(id).value.trim();
   const sn = { r: 'Ø', q: 'кв.', p: 'рамка' }[$('lS').value];
   $('rSvName').placeholder = t === 'weight' ? `Торт ${v('w2w') || '?'} кг (з ${v('w1d')} см)`
     : t === 'layers' ? `Коржі і крем: ${sn} ${v('lD')}${$('lS').value === 'p' ? '×' + v('lB') : ''} см, ${korzh(lN)}`
-    : t === 'square' ? ({ rr: `Кругла ${v('sA')} → ${v('sC')} см`, qq: `Квадратна ${v('sA')} → ${v('sC')} см`, qr: `Квадратна ${v('sA')} см → кругла`, rp: `Кругла ${v('sA')} см → прямокутна` })[mode('sMode')] || `Кругла ${v('sA')} см → квадратна`
+    : t === 'square' ? squareName()
     : `Паска ${v('pD')}×${v('pH')} см`;
 }
 function calc() { if (S.v !== 'tool') return; ({ weight: calcWeight, layers: calcLayers, square: calcSquare, paska: calcPaska })[S.tool](); svSuggest(); }
