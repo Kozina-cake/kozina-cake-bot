@@ -133,9 +133,13 @@ window.__back = function () { location.href = '../'; };
 <button data-sm="rp"><svg viewBox="0 0 80 32" aria-hidden="true"><circle cx="17" cy="16" r="10"/><path d="M34 16h10m-4-4 4 4-4 4"/><rect x="50" y="8" width="29" height="16" rx="2"/></svg><span><b>З круглої на прямокутну</b></span><i>›</i></button>
 <button data-sm="qr"><svg viewBox="0 0 80 32" aria-hidden="true"><rect x="7" y="6" width="20" height="20" rx="2"/><path d="M34 16h10m-4-4 4 4-4 4"/><circle cx="64" cy="16" r="13"/></svg><span><b>З квадратної на круглу</b></span><i>›</i></button>
 </div>
+<h2 class="h3 hh">Торт на кілограми чи на кількість людей</h2>
+<div class="lines">
+<button data-tool="weight" data-wm="guests"><span><b>Знаю кількість гостей</b><small>скільки кілограмів має бути торт і яку форму взяти</small></span><i>›</i></button>
+<button data-tool="weight" data-wm="kg"><span><b>Знаю вагу торта</b><small>на скільки людей вистачить і яку форму взяти</small></span><i>›</i></button>
+</div>
 <h2 class="h3 hh">Інші калькулятори</h2>
 <div class="lines">
-<button data-tool="weight"><span><b>Торт на кілограми чи на кількість людей</b><small>яку форму взяти, наприклад, на 3 кг або на 20 гостей</small></span><i>›</i></button>
 <button data-tool="layers"><span><b>Коржі і крем</b><small>висота торта, скільки крему, точно під вагу</small></span><i>›</i></button>
 <button data-tool="paska"><span><b>Паска</b><small>скільки тіста класти у форму</small></span><i>›</i></button>
 </div>
@@ -241,8 +245,8 @@ window.__back = function () { location.href = '../'; };
 <div class="box">
 <h2>Що ви знаєте?</h2>
 <div class="seg" id="wMode">
-<button data-m="guests" aria-pressed="false">Кількість гостей</button>
-<button data-m="kg" aria-pressed="true">Вагу торта</button>
+<button data-m="guests" aria-pressed="false">Знаю кількість гостей</button>
+<button data-m="kg" aria-pressed="true">Знаю вагу торта</button>
 </div>
 <div id="wGuests">
 <p class="small" style="margin-top:0">Впишіть гостей, і бот скаже, скільки кілограмів має важити торт.</p>
@@ -264,6 +268,13 @@ window.__back = function () { location.href = '../'; };
 </div>
 <p id="gNote" aria-live="polite" style="margin:12px 0 0"></p>
 </div>
+<details class="priv" style="margin:0 0 14px"><summary>Як порахувати самостійно і пояснити клієнту</summary>
+<p><b>Скільки торта на людину</b><br>Є ще їжа чи інші десерти: 150 г дорослому, 120 г дитині.<br>Торт єдине частування: 200 г дорослому, 120 г дитині.</p>
+<p><b>Знаєте гостей</b><br>Помножте дорослих на 150, дітей на 120 і додайте. 20 дорослих і 5 дітей: 3000 + 600 = 3600 г, тобто торт 3,6 кг.</p>
+<p><b>Знаєте вагу</b><br>Поділіть грами на порцію. Торт 3 кг: 3000 : 150 = 20 людей. Якщо торт єдине частування: 3000 : 200 = 15 людей.</p>
+<p><b>Що написати клієнту</b><br><span id="tellTxt">Підкажіть, будь ласка, скільки буде дорослих і дітей та чи будуть інші десерти. Якщо є ще їжа чи солодощі, рахуємо 150 г торта на дорослого і 120 г на дитину. Якщо торт буде єдиним частуванням, краще брати 200 г на дорослого. Наприклад, торта на 3 кг вистачить на 20 дорослих по 150 г або на 15 дорослих по 200 г.</span></p>
+<p><button class="btn ghost sm" id="tellCopy">Скопіювати текст для клієнта</button></p>
+</details>
 <div class="box">
 <h2>Який торт ви вже печете?</h2>
 <p class="small" style="margin-top:0">За ним бот підбере форму і скаже, на скільки помножити рецепт.</p>
@@ -765,7 +776,11 @@ $('hNew').addEventListener('click', () => newRec('home'));
 $('listNew').addEventListener('click', () => newRec('list'));
 $('hList').addEventListener('click', () => { $('savesQ').value = ''; chip = ''; go('list'); });
 $('hModes').addEventListener('click', e => { const b = e.target.closest('[data-sm]'); if (!b) return; T = null; db.ui.sMode = b.dataset.sm; store(); go('tool', { tool: 'square', from: 'home' }); });
-document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => { T = null; go('tool', { tool: b.dataset.tool, from: 'home' }); }));
+document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => { T = null; if (b.dataset.wm) { db.ui.wMode = b.dataset.wm; store(); } go('tool', { tool: b.dataset.tool, from: 'home' }); }));
+$('tellCopy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('tellTxt').textContent); toast('Скопійовано. Відкрийте чат із клієнтом і натисніть «Вставити».'); }
+  catch (e) { getSelection().selectAllChildren($('tellTxt')); toast('Текст виділено. Натисніть на нього і виберіть «Скопіювати».'); }
+});
 function newRec(from, d) { C = normSave({ name: '', date: today(), t: 'recipe', d: d || {} }); go('rec', { from }); }
 
 /* ===== Мої розрахунки: список ===== */
@@ -1003,7 +1018,7 @@ $('rCost').addEventListener('click', () => {
 $('rToW').addEventListener('click', () => {
   const R = factors(C.d);
   Object.assign(saved, { w1d: fmt(Math.sqrt(4 * R.A1 / Math.PI), 1), w1w: fmt(lastW1, 2) }); if (R.h1) saved.w1h = fmt(R.h1, 1);
-  T = null; store(); go('tool', { tool: 'weight', recFrom: S.from, from: 'rec' });
+  T = null; db.ui.wMode = 'kg'; store(); go('tool', { tool: 'weight', recFrom: S.from, from: 'rec' });
 });
 $('calcDone').addEventListener('click', () => { C = null; $('savesQ').value = ''; chip = ''; go(db.saves.length ? 'list' : 'home'); });
 
