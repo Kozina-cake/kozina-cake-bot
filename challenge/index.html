@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14 днів до 14 лютого</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1a1214);--ink:light-dark(#3a2422,#f6e9e6);--mute:light-dark(#86625d,#c7a8a3);
+--acc:light-dark(#d81b60,#ff6f9c);--on-acc:light-dark(#fff,#1a1214);--soft:light-dark(#fde4ec,#3a1f28);--line:light-dark(#f0d3da,#4a2c35);--card:light-dark(#fff7f9,#24181b)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;
+padding:0 max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+main{max-width:640px;margin:0 auto}
+.tg-back{display:inline-block;margin:14px 0 0;color:var(--acc);font:800 15px Manrope,sans-serif;text-decoration:none;min-height:44px;line-height:44px}
+html.in-tg .tg-back{display:none}
+header{padding:20px 0 12px}
+html.in-tg header{padding-top:28px}
+h1{font:700 clamp(28px,7vw,40px)/1.05 Unbounded,system-ui,sans-serif;margin:0 0 8px}
+header p{margin:0;color:var(--mute)}
+[hidden]{display:none!important}
+h1:focus,h2:focus{outline:none}
+h2{font:700 clamp(24px,6vw,32px)/1.15 Unbounded,system-ui,sans-serif;margin:0;padding:20px 0 12px}
+html.in-tg h2{padding-top:28px}
+h3{font:600 18px/1.3 Unbounded,system-ui,sans-serif;margin:0 0 6px}
+#photo{display:block;width:100%;border-radius:18px;margin:0 0 16px}
+section p{margin:0 0 14px}
+section ul{margin:0 0 16px;padding-left:22px}
+section li{margin:0 0 6px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 12px}
+.box p{margin:0}
+.box ul{margin:0}
+.box .btn{margin-top:14px}
+.sum{font-weight:800}
+.btns{display:grid;gap:10px;margin:20px 0 0}
+.btn{display:flex;width:100%;align-items:center;justify-content:center;min-height:50px;padding:8px 20px;border-radius:999px;font:800 16px Manrope,sans-serif;text-align:center;text-decoration:none;border:2px solid var(--acc);cursor:pointer;color:var(--acc);background:transparent}
+.btn.main{background:var(--acc);color:var(--on-acc)}
+.btn.quiet{border-color:transparent}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<a class="tg-back" id="back" href="../">← Меню</a>
+
+<section id="s-golovna">
+<header><h1 tabindex="-1">Челендж «14 днів до 14 лютого»</h1></header>
+<img id="photo" alt="Челендж «14 днів до 14 лютого»" hidden>
+<p>Десерти у вас є. А людина питає ціну і зникає. Ви чуєте «дорого» і не знаєте, що відповісти. Викладаєте торт, а пишуть лише «яка краса». І перед святом усе робиться в останню ніч.</p>
+<p>Знайомо хоч щось одне? Тоді вам сюди.</p>
+<p>За 14 днів ви навчитеся:</p>
+<ul>
+<li>показувати десерти різним покупцям, а не всім однаково;</li>
+<li>відповідати на «дорого» і «я подумаю»;</li>
+<li>доводити розмову до замовлення, а не до тиші;</li>
+<li>готуватися до свята заздалегідь.</li>
+</ul>
+<p>Щодня урок і завдання, яке ви одразу робите на своїй сторінці.</p>
+<p>Починаємо 11 січня, закінчуємо 24 січня. І лишається ще 3 тижні, щоб приймати замовлення до свята. У тарифі з перевіркою я поруч з вами до 14 лютого.</p>
+<p class="sum">Самостійно 950 грн. З моєю перевіркою 1490 грн.</p>
+<div class="btns">
+<button class="btn" data-go="bude">Що у мене буде</button>
+<button class="btn" data-go="dni">Що буде по днях</button>
+<button class="btn" data-go="pidiide">Чи підійде мені</button>
+<button class="btn main" data-go="taryfy">Обрати тариф</button>
+<a class="btn quiet" data-ask>Поставити запитання</a>
+</div>
+</section>
+
+<section id="s-bude" hidden>
+<h2 tabindex="-1">Що у вас буде після 14 днів</h2>
+<div class="box"><h3>Клієнти</h3>
+<ul>
+<li>База: хто купив, хто тільки питав і кому ви вже написали.</li>
+<li>Розуміння, хто купує ваші десерти, для кого і навіщо.</li>
+</ul>
+</div>
+<div class="box"><h3>Продаж</h3>
+<ul>
+<li>Прайс до свята і розуміння, з чого складається ціна: собівартість, ваш робочий час і скільки ви отримаєте з кожного десерту.</li>
+<li>Готова пропозиція на 14 лютого: що є, скільки коштує і як замовити.</li>
+<li>Свої відповіді на «скільки коштує», «дорого» і «я подумаю».</li>
+<li>Повідомлення для тих, хто вже купував, і для тих, хто питав і зник.</li>
+</ul>
+</div>
+<div class="box"><h3>Сторінка</h3>
+<ul>
+<li>Рілси, каруселі й сторіс для різних покупців.</li>
+<li>Оновлений профіль до свята.</li>
+<li>Відгуки, зібрані в папки, і дозвіл клієнтів їх показувати.</li>
+<li>Готовий текст про себе, щоб спокійно говорити «я кондитер».</li>
+</ul>
+</div>
+<div class="box"><h3>Організація</h3>
+<ul>
+<li>План підготовки: що зробити заздалегідь, що заморозити, що лишити на останній день.</li>
+<li>Таблиця часу, де видно, скільки годин ви справді працюєте над одним десертом.</li>
+</ul>
+</div>
+<div class="box"><h3>Помічник, у тарифі з перевіркою</h3>
+<p>Окремий бот, який ви налаштуєте під себе. У ньому буде ваш робочий час і позначки, кому ви вже написали, а до 17 січня додамо план підготовки й список того, що лежить у морозилці. Щоб внести свої дані, відведіть день-два. Якщо виникнуть запитання щодо бота, розберемося разом.</p>
+</div>
+<p>Уроки й матеріали лишаються у вас назавжди.</p>
+<div class="btns">
+<button class="btn" data-go="dni">Що буде по днях</button>
+<button class="btn main" data-go="taryfy">Обрати тариф</button>
+<button class="btn quiet" data-go="golovna">Назад</button>
+</div>
+</section>
+
+<section id="s-dni" hidden>
+<h2 tabindex="-1">Що буде по днях</h2>
+<div class="box"><h3>Дні 1-4. Вас починають помічати</h3>
+<p>Визначаємо вашу цільову аудиторію: хто може купити ваш торт, для кого і що цю людину зупиняє. Один торт беруть дитині, бабусі, в офіс або собі, і кожному потрібні свої слова. Складаємо план на 14 днів. Робимо рілс, карусель і розмовні сторіс.</p>
+</div>
+<div class="box"><h3>Дні 5-7. Ви знаєте, що продаєте</h3>
+<p>Складаємо асортимент до свята і рахуємо ціну кожного десерту. Вирішуємо, який буде декор, і заздалегідь підбираємо упаковку. Плануємо роботу по днях: що підготувати раніше, а що заморозити. Оновлюємо профіль.</p>
+</div>
+<div class="box"><h3>Дні 8-11. Вам довіряють, і ви знаєте, що відповісти</h3>
+<p>Вчимося просити відгук і дозвіл його показати, з аватаром чи без. Складаємо відгуки в папки й охайно показуємо їх у сторіс, каруселях і рілсах. Тренуємо відповіді на «скільки коштує», «дорого» і «я подумаю».</p>
+</div>
+<div class="box"><h3>Дні 12-14. Ви відкриваєте продажі</h3>
+<p>Вчимося презентувати себе, текст-заготовку ви отримаєте. Пишемо клієнтам з бази і позначаємо, кому вже надіслали. Клієнтів ще немає? Пишемо тим, хто питав або відповідав у сторіс. Показуємо готову пропозицію з ціною і запускаємо замовлення на 14 лютого.</p>
+</div>
+<div class="btns">
+<button class="btn" data-go="pidiide">Чи підійде мені</button>
+<button class="btn main" data-go="taryfy">Обрати тариф</button>
+<button class="btn quiet" data-go="golovna">Назад</button>
+</div>
+</section>
+
+<section id="s-pidiide" hidden>
+<h2 tabindex="-1">Чи підійде мені</h2>
+<p><b>Вам сюди, якщо ви:</b></p>
+<ul>
+<li>готуєте на замовлення, але клієнти приходять то густо, то пусто;</li>
+<li>тільки починаєте й не знаєте, за що взятися спершу;</li>
+<li>не знаєте, що викладати: рілс, карусель чи сторіс, і про що там говорити;</li>
+<li>хочете, щоб вас бачили і свої підписники, і нові люди;</li>
+<li>губитесь у переписці, коли питають ціну;</li>
+<li>не знаєте, як написати людині, яка вже щось у вас замовляла, щоб це не було нав'язливо;</li>
+<li>соромитесь розповідати про себе;</li>
+<li>перед святом робите все одночасно і не спите;</li>
+<li>не знаєте, скільки часу йде на один торт і чи враховано його в ціні.</li>
+</ul>
+<p><b>Що потрібно:</b> телефон, ваші десерти і приблизно 1-2 години на день. Великий блог не потрібен.</p>
+<p><b>Не підійде,</b> якщо ви шукаєте нові рецепти. Тут ми працюємо зі сторінкою, цінами, клієнтами й організацією.</p>
+<p>Скільки буде замовлень, чесно не обіцяю. Це залежить від міста, цін, ваших зусиль і бажання робити, а не лише дивитися.</p>
+<div class="btns">
+<button class="btn main" data-go="taryfy">Обрати тариф</button>
+<a class="btn" data-ask>Поставити запитання</a>
+<button class="btn quiet" data-go="golovna">Назад</button>
+</div>
+</section>
+
+<section id="s-taryfy" hidden>
+<h2 tabindex="-1">Тарифи й оплата</h2>
+<div class="box"><h3>Самостійно, 950 грн</h3>
+<ul>
+<li>Відеоуроки на 14 днів.</li>
+<li>Завдання на кожен день.</li>
+<li>Матеріали: пам'ятки, промпти, готові тексти, таблиці.</li>
+<li>Цей безкоштовний бот: тут ви рахуєте собівартість і ведете клієнтську базу. Робочий час, план підготовки й позначки, кому вже написали, ведете в простих таблицях.</li>
+<li>Проходите у своєму темпі, без перевірки.</li>
+</ul>
+<a class="btn main" data-pay="950" hidden>Оплатити 950 грн</a></div>
+<div class="box"><h3>З моєю перевіркою, 1490 грн</h3>
+<ul>
+<li>Відеоуроки на 14 днів.</li>
+<li>Завдання на кожен день.</li>
+<li>Матеріали: пам'ятки, промпти, готові тексти, таблиці.</li>
+<li>Цей безкоштовний бот: тут ви рахуєте собівартість і ведете клієнтську базу.</li>
+<li>14 днів я дивлюсь ваші звіти й завдання.</li>
+<li>Підказую, що посилити, виправити, додати або прибрати.</li>
+<li>Чат підтримки і постійний контакт зі мною.</li>
+<li>Окремий бот-помічник, який ви налаштуєте під себе: робочий час і позначки, кому вже написали, а до 17 січня ще план підготовки й морозилка. На те, щоб внести свої дані, потрібен день-два.</li>
+<li>Моя допомога з налаштуванням бота.</li>
+<li>Після 24 січня і до 14 лютого я лишаюся на зв'язку й відповідаю на ваші запитання, поки ви приймаєте замовлення.</li>
+</ul>
+<a class="btn main" data-pay="1490" hidden>Оплатити 1490 грн</a></div>
+<p>В обох тарифах матеріали лишаються у вас назавжди, їх можна передивлятися і після челенджу.</p>
+<p>Не знаєте, що обрати? Якщо звикли доводити справу до кінця без нагадувань, беріть перший. Якщо сумніваєтесь, відкладаєте або хочете, щоб хтось глянув збоку, беріть другий.</p>
+<p>Почали самостійно і зрозуміли, що хочете мій зворотний зв'язок? Напишіть мені особисто. Ви доплатите різницю, і я додам вас до групи з перевіркою.</p>
+<p data-paid hidden>Після оплати відкриється Telegram. Надішліть там запит на вступ, і я вас додам.</p>
+<div class="btns">
+<button class="btn" data-go="oplacheno" data-paid hidden>Оплату зроблено, що далі?</button>
+<a class="btn quiet" data-ask>Поставити запитання</a>
+<button class="btn quiet" data-go="golovna">Назад</button>
+</div>
+</section>
+
+<!-- Посилань на закритий канал і групу тут НЕ вписувати: сторінка публічна, їх побачить і той, хто не платив. -->
+<section id="s-oplacheno" hidden>
+<h2 tabindex="-1">Дякую, що ви з нами!</h2>
+<p>Після оплати мав відкритися Telegram: для 950 грн канал з уроками, для 1490 грн наша група. Надішліть там запит на вступ, і я вас додам. Telegram не відкрився? Напишіть мені й додайте знімок квитанції, я допоможу.</p>
+<p>Починаємо 11 січня. До цього часу перевірте, щоб профіль в Instagram був відкритий.</p>
+<div class="btns">
+<a class="btn" data-ask>Поставити запитання</a>
+<button class="btn quiet" data-go="golovna">Назад</button>
+</div>
+</section>
+</main>
+<script>
+(function () {
+  // Кнопки оплати: true = показати. Увімкнути, коли суми на обох сторінках WayForPay перевірено.
+  var PAY_ON = false;
+  var PAY = { '950': 'https://secure.wayforpay.com/button/bbe229e78a1f8', '1490': 'https://secure.wayforpay.com/button/bf6634a416c1a' };
+  // Фото для першого екрана: файл у папці challenge/, наприклад 'foto.jpg'.
+  var PHOTO = '';
+  var ASK = 'https://ig.me/m/liudmyla.kozina';
+
+  var tg = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData ? Telegram.WebApp : null;
+  var HOME = 'golovna', cur = HOME, back = document.getElementById('back');
+  var all = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  function fromHash() { var h = location.hash.slice(1); return /^[a-z]+$/.test(h) && document.getElementById('s-' + h) ? h : HOME; }
+  function show(name, move) {
+    cur = name;
+    all('main > section').forEach(function (s) { s.hidden = s.id !== 's-' + name; });
+    back.textContent = name === HOME ? '← Меню' : '← Назад';
+    window.scrollTo(0, 0);
+    if (move) document.querySelector('#s-' + name + ' [tabindex]').focus({ preventScroll: true });
+  }
+  function go(name) { show(name, true); location.hash = name; }
+  function goBack() { if (cur === HOME) location.href = '../'; else go(HOME); }
+  function outside(a, href) {
+    a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.hidden = false;
+    a.addEventListener('click', function (e) { if (tg) { e.preventDefault(); tg.openLink(href); } });
+  }
+
+  all('[data-go]').forEach(function (b) { b.addEventListener('click', function () { go(b.dataset.go); }); });
+  all('[data-ask]').forEach(function (a) { outside(a, ASK); });
+  all('[data-pay]').forEach(function (a) {
+    var u = PAY_ON ? PAY[a.dataset.pay] : '';
+    if (/^https:\/\/secure\.wayforpay\.com\//.test(u)) { outside(a, u); all('[data-paid]').forEach(function (e) { e.hidden = false; }); }
+  });
+  if (PHOTO) { var p = document.getElementById('photo'); p.onerror = function () { p.hidden = true; }; p.src = PHOTO; p.hidden = false; }
+  back.addEventListener('click', function (e) { e.preventDefault(); goBack(); });
+  window.addEventListener('hashchange', function () { var n = fromHash(); if (n !== cur) show(n, true); });
+  if (tg) { document.documentElement.classList.add('in-tg'); tg.ready(); tg.expand(); tg.BackButton.show(); tg.BackButton.onClick(goBack); }
+  show(fromHash());
+})();
+</script>
+</body>
+</html>
