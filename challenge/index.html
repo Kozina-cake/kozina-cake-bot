@@ -159,6 +159,7 @@ section li{margin:0 0 6px}
 
 <section id="s-taryfy" hidden>
 <h2 tabindex="-1">Тарифи й оплата</h2>
+<p class="sum" id="soon">Оплату скоро відкриємо.</p>
 <div class="box"><h3>Самостійно, 950 грн</h3>
 <ul>
 <li>Відеоуроки на 14 днів.</li>
@@ -236,7 +237,7 @@ section li{margin:0 0 6px}
   all('[data-ask]').forEach(function (a) { outside(a, ASK); });
   all('[data-pay]').forEach(function (a) {
     var u = PAY_ON ? PAY[a.dataset.pay] : '';
-    if (/^https:\/\/secure\.wayforpay\.com\//.test(u)) { outside(a, u); all('[data-paid]').forEach(function (e) { e.hidden = false; }); }
+    if (/^https:\/\/secure\.wayforpay\.com\//.test(u)) { outside(a, u); document.getElementById('soon').hidden = true; all('[data-paid]').forEach(function (e) { e.hidden = false; }); }
   });
   if (PHOTO) { var p = document.getElementById('photo'); p.onerror = function () { p.hidden = true; }; p.src = PHOTO; p.hidden = false; }
   back.addEventListener('click', function (e) { e.preventDefault(); goBack(); });
